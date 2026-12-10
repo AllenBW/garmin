@@ -191,7 +191,7 @@
   <p class="ethos">Every face and app here is free but the three Neon Pro faces, with no ads and nothing collected from you, and the free faces' source is <a href="https://github.com/AllenBW/garmin-widgets">open for anyone to read</a>. The Pros, $2.99 each, put your day on the Neon faces, and thank you to everyone who buys one. Want a face to do something it doesn't? Write to <a href="mailto:bluffworksllc@gmail.com">bluffworksllc@gmail.com</a> and, if it can be done, I'll make it, for you and everyone who has it.</p>
   <p class="how">To get one, tap it: it opens in Garmin's Connect IQ store. Install it from the Connect IQ app on your phone, then choose it on your watch.</p>
   <nav aria-label="About"><a href="https://github.com/AllenBW/garmin-widgets">Source</a><a href="mailto:bluffworksllc@gmail.com">bluffworksllc@gmail.com</a></nav>
-  <a class="teaser" href="#soon"><span class="thumbs"><img src="img/toastpro-cover.jpg" alt="" width="44" height="44"></span><span><strong>Coming soon</strong> Household: Toast first, and more coming.</span></a>
+  <a class="teaser" href="#soon"><span class="thumbs"></span><span><strong>Coming soon</strong> Household: more coming.</span></a>
 </header>
 <main>
 <div class="bar">
@@ -200,7 +200,7 @@
       <button type="button" data-view="families" aria-pressed="true"><span class="w">By family</span><span class="n">Family</span></button>
       <button type="button" data-view="kind" aria-pressed="false"><span class="w">By kind</span><span class="n">Kind</span></button>
     </div>
-    <nav class="chips" aria-label="Sections"><a class="chip" data-for="families" data-title="Terrain" data-count="3" href="#family-terrain">Terrain</a><a class="chip" data-for="families" data-title="Neon" data-count="6" href="#family-neon">Neon</a><a class="chip" data-for="families" data-title="The whole face" data-count="6" href="#family-whole">Whole face</a><a class="chip" data-for="families" data-title="The time is the picture" data-count="4" href="#family-picture">Time as picture</a><a class="chip" data-for="families" data-title="Sun and sky" data-count="5" href="#family-sky">Sun and sky</a><a class="chip" data-for="families" data-title="Every day" data-count="5" href="#family-everyday">Every day</a><a class="chip" data-for="families" data-title="Made for one job" data-count="8" href="#family-jobs">One job</a><a class="chip" data-for="kind" data-title="Paid faces" data-count="3" href="#pro">Paid faces</a><a class="chip" data-for="kind" data-title="Watch faces" data-count="25" href="#face">Watch faces</a><a class="chip" data-for="kind" data-title="Glances and apps" data-count="9" href="#app">Glances and apps</a></nav>
+    <nav class="chips" aria-label="Sections"><a class="chip" data-for="families" data-title="Household" data-count="1" href="#family-household">Household</a><a class="chip" data-for="families" data-title="Terrain" data-count="3" href="#family-terrain">Terrain</a><a class="chip" data-for="families" data-title="Neon" data-count="6" href="#family-neon">Neon</a><a class="chip" data-for="families" data-title="The whole face" data-count="6" href="#family-whole">Whole face</a><a class="chip" data-for="families" data-title="The time is the picture" data-count="4" href="#family-picture">Time as picture</a><a class="chip" data-for="families" data-title="Sun and sky" data-count="5" href="#family-sky">Sun and sky</a><a class="chip" data-for="families" data-title="Every day" data-count="5" href="#family-everyday">Every day</a><a class="chip" data-for="families" data-title="Made for one job" data-count="8" href="#family-jobs">One job</a><a class="chip" data-for="kind" data-title="Paid faces" data-count="4" href="#pro">Paid faces</a><a class="chip" data-for="kind" data-title="Watch faces" data-count="25" href="#face">Watch faces</a><a class="chip" data-for="kind" data-title="Glances and apps" data-count="9" href="#app">Glances and apps</a></nav>
     <details class="menu">
       <summary><span class="menu-now">Jump to</span></summary>
       <div class="menu-list"></div>
@@ -216,15 +216,33 @@
   <p class="told" role="status" aria-live="polite"></p>
 </div>
 <div id="families" class="view">
-  <p class="showing"><strong>37 faces and apps, by family.</strong> The newest family first.</p>
-  <section id="family-terrain" class="card featured">
+  <p class="showing"><strong>38 faces and apps, by family.</strong> The newest family first.</p>
+  <section id="family-household" class="card featured">
     <p class="when">Newest · December 2026</p>
+    <h2>Household</h2>
+    <p class="sub">Everyday things that show what your watch is sensing, and behave the way those things do. Toast is the first: your steps toast the bread, and it pops at your goal. More styles are coming to Toast (what else do you toast? Maybe a waffle), and more faces. $2.99 each, once, through Garmin's store.</p>
+    <ul class="three">
+      <li id="face-toast" data-face="toast">
+        <a href="https://apps.garmin.com/apps/408e38f4-0826-4278-be8d-82a1fa08981d">
+          <picture>
+            <source srcset="img/toastpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/toastpro-cover.png" data-moving="img/toastpro-cover.png" data-still="img/toastpro-cover.jpg" alt="" width="500" height="500" loading="eager" fetchpriority="high">
+          </picture>
+          <h3 class="name">Toast<span class="price">$2.99</span></h3>
+          <p>Your steps toast the bread. The slice in the toaster turns a shade browner for each fifth of your step goal, from pale bread to dark toast…</p>
+          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+        </a>
+      </li>
+    </ul>
+  </section>
+  <section id="family-terrain" class="card">
+    <p class="when">December 2026</p>
     <h2>Terrain</h2>
     <p class="sub">Land and water: the sea, a line of ridges and a topographic map, each lit by the Sun where it really is in your sky, and by the Moon at night. Three faces, all free.</p>
     <ul class="three">
       <li id="face-fathom" data-face="fathom">
         <a href="https://apps.garmin.com/apps/5d1c9299-4798-4379-bf92-77116c66c455">
-          <img src="img/fathom-cover.jpg" alt="" width="500" height="500" loading="eager" fetchpriority="high">
+          <img src="img/fathom-cover.jpg" alt="" width="500" height="500" loading="lazy">
           <h3 class="name">Fathom</h3>
           <p>The time under the sea, with the real Sun&#x27;s light coming down through the water.</p>
           <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
@@ -232,7 +250,7 @@
       </li>
       <li id="face-ridge" data-face="ridge">
         <a href="https://apps.garmin.com/apps/fa332057-88d4-45e1-b217-f9e73f958d5f">
-          <img src="img/ridge-cover.jpg" alt="" width="500" height="500" loading="eager" fetchpriority="high">
+          <img src="img/ridge-cover.jpg" alt="" width="500" height="500" loading="lazy">
           <h3 class="name">Ridge</h3>
           <p>The Sun where it really is in your sky, over the mountain you climbed today, in a land that takes the colours of the hour.</p>
           <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
@@ -240,7 +258,7 @@
       </li>
       <li id="face-contour" data-face="contour">
         <a href="https://apps.garmin.com/apps/f475bc53-22bf-4616-8952-4123d003b7d3">
-          <img src="img/contour-cover.jpg" alt="" width="500" height="500" loading="eager" fetchpriority="high">
+          <img src="img/contour-cover.jpg" alt="" width="500" height="500" loading="lazy">
           <h3 class="name">Contour</h3>
           <p>The time as high ground on a topographic map, lit from where the Sun really is.</p>
           <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
@@ -637,14 +655,25 @@
       </li>
     </ul>
   </section>
-  <p class="end">That's all 37.</p>
+  <p class="end">That's all 38.</p>
 </div>
 <div id="kind" class="view">
-  <p class="showing"><strong>The same 37, by kind.</strong> Pro faces, watch faces, then glances and apps; the newest first in each.</p>
+  <p class="showing"><strong>The same 38, by kind.</strong> Pro faces, watch faces, then glances and apps; the newest first in each.</p>
   <section id="pro" class="card">
     <h2>Paid faces</h2>
     <p class="sub">Neon with your day on it, six readings you choose in tube, and Household's faces as they come. $2.99 each, once.</p>
-    <ul class="three">
+    <ul>
+      <li data-face="toast">
+        <a href="https://apps.garmin.com/apps/408e38f4-0826-4278-be8d-82a1fa08981d">
+          <picture>
+            <source srcset="img/toastpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/toastpro-cover.png" data-moving="img/toastpro-cover.png" data-still="img/toastpro-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          </picture>
+          <h3 class="name">Toast<span class="price">$2.99</span></h3>
+          <p>Your steps toast the bread. The slice in the toaster turns a shade browner for each fifth of your step goal, from pale bread to dark toast…</p>
+          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+        </a>
+      </li>
       <li data-face="neon-sign-pro">
         <a href="https://apps.garmin.com/apps/b770631d-419e-4815-87cf-fe3a25656fe4">
           <picture>
@@ -1024,7 +1053,7 @@
       </li>
     </ul>
   </section>
-  <p class="end">That's all 37.</p>
+  <p class="end">That's all 38.</p>
 </div>
 <p class="apart"><span>Not out yet</span></p>
 <section id="soon" class="card">
@@ -1032,15 +1061,7 @@
   <p class="sub">What's being made now.</p>
   <div id="soon-household" class="series">
     <h3>Household</h3>
-    <p class="sub">Everyday things that show what your watch is sensing, and behave the way those things do: things you've never seen on a watch, that you understand at a glance. Toast is the first; more coming. More styles are coming to Toast too: what else do you toast? Maybe a waffle.</p>
-    <ul class="three">
-      <li>
-        <img src="img/toastpro-cover.jpg" alt="" width="500" height="500" loading="lazy">
-        <h4 class="name">Toast</h4>
-        <p>Your steps toast the bread. The slice in the toaster turns a shade browner for each fifth of your step goal, from pale bread to dark toast…</p>
-        <span class="go">Coming soon</span>
-      </li>
-    </ul>
+    <p class="sub">Everyday things that show what your watch is sensing, and behave the way those things do: things you've never seen on a watch, that you understand at a glance. Toast is out, and more styles are coming to it: what else do you toast? Maybe a waffle. More Household faces are coming too.</p>
   </div>
 </section>
 </main>
