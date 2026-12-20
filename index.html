@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AllenBW: Garmin watch faces, free and with no ads</title>
-<meta name="description" content="Watch faces and apps for Garmin's round AMOLED watches by AllenBW: free, with no ads and nothing collected, and three Neon Pro faces at $2.99.">
+<meta name="description" content="Watch faces and apps for Garmin's round AMOLED watches by AllenBW. Most are free, with no ads and nothing collected; Pro faces from $2.49.">
 <link rel="canonical" href="https://allenbw.github.io/garmin/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://allenbw.github.io/garmin/">
 <meta property="og:title" content="AllenBW: Garmin watch faces">
-<meta property="og:description" content="Watch faces and apps for Garmin's round AMOLED watches by AllenBW: free, with no ads and nothing collected, and three Neon Pro faces at $2.99.">
+<meta property="og:description" content="Watch faces and apps for Garmin's round AMOLED watches by AllenBW. Most are free, with no ads and nothing collected; Pro faces from $2.49.">
 <meta property="og:image" content="https://allenbw.github.io/garmin/img/sign-cover.jpg">
-<meta property="og:image:width" content="500">
-<meta property="og:image:height" content="500">
+<meta property="og:image:width" content="320">
+<meta property="og:image:height" content="320">
 <meta name="twitter:card" content="summary">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
@@ -30,10 +30,10 @@
   a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; border-radius: 4px; }
   .chip:focus-visible, .views button:focus-visible, .menu summary:focus-visible { border-radius: 999px; }
   header, section, footer { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
-  header { padding-top: 72px; padding-bottom: 40px; }
-  h1 { font-size: clamp(36px, 7vw, 64px); line-height: 1; margin: 0 0 12px; letter-spacing: -0.02em; font-weight: 700; }
+  header { padding-top: 48px; padding-bottom: 28px; }
+  h1 { font-size: clamp(34px, 5vw, 48px); line-height: 1; margin: 0 0 10px; letter-spacing: -0.02em; font-weight: 700; }
   .lede { color: var(--dim); font-size: 18px; margin: 0 0 28px; max-width: 42em; }
-  .ethos { max-width: 40em; font-size: 18px; margin: 0 0 16px; }
+  .ethos { max-width: 46em; font-size: 16px; margin: 0 0 12px; }
   .ethos a { text-decoration-color: var(--dim); text-underline-offset: 3px; }
   .how { max-width: 40em; color: var(--dim); margin: 0; }
   header nav { margin-top: 24px; display: flex; gap: 8px 20px; flex-wrap: wrap; color: var(--dim); }
@@ -154,9 +154,16 @@
   .thumbs img:first-child { margin-left: 0; }
   h2 { font-size: 28px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
   .sub { color: var(--dim); margin: 0 0 24px; max-width: 42em; }
-  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 32px 24px;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-  ul.three { grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 48px) / 3)), 1fr)); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  /* the covers at a set size, as many across as keeps the rows even (grid()); the newest family larger,
+     a family's Pros a row of small ones under its free faces (the page review, 2026-12-20) */
+  ul.grid { display: grid; gap: 28px 24px; grid-template-columns: repeat(var(--cols), minmax(0, 196px)); }
+  ul.grid.big { gap: 32px 28px; grid-template-columns: repeat(var(--cols), minmax(0, 290px)); }
+  ul.grid.small { gap: 20px 18px; grid-template-columns: repeat(var(--cols), minmax(0, 150px)); }
+  @media (max-width: 1000px) {
+    ul.grid, ul.grid.big { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    ul.grid.small { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); }
+  }
   li a { display: flex; flex-direction: column; height: 100%; text-decoration: none; border-radius: 8px; }
   li a:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; }
   li { scroll-margin-top: 96px; border-radius: 14px; }
@@ -169,7 +176,27 @@
   img.logo { border-radius: 22%; }
   .name { font-size: 17px; font-weight: 600; margin: 12px 0 4px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
   .price { font-size: 13px; color: var(--glow); border: 1px solid currentColor; border-radius: 6px; padding: 0 6px; }
-  li p { color: var(--dim); margin: 0 0 6px; font-size: 15px; }
+  li p { color: var(--dim); margin: 0; font-size: 14px; line-height: 1.45;
+         display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .grid .name { font-size: 16px; margin: 10px 0 2px; }
+  .grid.small .name { font-size: 14px; margin-top: 8px; }
+  .grid.small li p { font-size: 13px; }
+  .pros { margin-top: 32px !important; padding-top: 22px !important; }
+  /* the two doors under the header: Coming soon, and what should be next (the ideas) */
+  .doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; max-width: 1000px; }
+  .doors .teaser { margin-top: 0; max-width: none; }
+  .door { border: 1px solid rgba(255, 207, 90, 0.35); border-radius: 16px; padding: 10px 16px; }
+  .door-head { display: block; color: var(--dim); text-decoration: none; }
+  .door-head:hover, .door-head:focus-visible { color: var(--ink); }
+  .door-head strong { color: var(--glow); font-weight: 600; margin-right: 4px; }
+  .top-ideas { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .top-ideas .add { font-size: 14px; color: var(--glow); text-underline-offset: 3px; }
+  .door-said { margin: 6px 0 0; font-size: 14px; }
+  .door-said:empty { display: none; }
+  .chip.idea-chip { color: var(--ink); border-color: var(--line); flex: none; display: inline-flex; align-items: center; }
+  .chip.idea-chip.on { border-color: var(--ink); }
+  .end a { color: var(--glow); text-underline-offset: 3px; margin-left: 6px; }
+  .menu-list a.last { color: var(--glow); }
   .go { font-size: 14px; color: var(--dim); margin-top: auto; padding-top: 4px; }
   li a:hover .go, li a:focus-visible .go { color: var(--ink); }
   li a:hover .name { text-decoration: underline; text-underline-offset: 3px; }
@@ -201,9 +228,12 @@
     .motion { width: 36px; height: 36px; }
     .menu-list { left: 12px; right: 12px; }
     .thumbs img { width: 36px; height: 36px; margin-left: -10px; }
-    ul, ul.three { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+    ul.grid, ul.grid.big { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+    ul.grid.small { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
+    .doors { grid-template-columns: 1fr; }
+    .chip.idea-chip { display: none; }   /* no room on a phone's bar: the door at the top, the menu and the list's end lead there */
     .name { font-size: 15px; }
-    li p { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    li p { font-size: 13px; -webkit-line-clamp: 3; }
     .go { font-size: 13px; }
   }
 </style>
@@ -214,8 +244,15 @@
   <p class="lede">Watch faces and apps for Garmin's round AMOLED watches (fēnix 8 and 9, epix, Forerunner, Venu, vívoactive and more), from Bluff Works LLC.</p>
   <p class="ethos">Every face and app here is free but the Pros and Household's faces, with no ads and nothing collected from you, and the free faces' source is <a href="https://github.com/AllenBW/garmin-widgets">open for anyone to read</a>. A lot of hours go into each of these. If they've made you smile, a Pro is the way to support me making them. Thank you to everyone who has. Want a face to do something it doesn't? Write to <a href="mailto:bluffworksllc@gmail.com">bluffworksllc@gmail.com</a> and, if it can be done, I'll make it, for you and everyone who has it.</p>
   <p class="how">To get one, tap it: it opens in Garmin's Connect IQ store. Install it from the Connect IQ app on your phone, then choose it on your watch.</p>
-  <nav aria-label="About"><a href="#ideas">Suggest what's next</a><a href="https://github.com/AllenBW/garmin-widgets">Source</a><a href="mailto:bluffworksllc@gmail.com">bluffworksllc@gmail.com</a></nav>
-  <a class="teaser" href="#soon"><span class="thumbs"></span><span><strong>Coming soon</strong> Texture: six faces where the time is the texture, and Household: more coming.</span></a>
+  <nav aria-label="About"><a href="https://github.com/AllenBW/garmin-widgets">Source</a><a href="mailto:bluffworksllc@gmail.com">bluffworksllc@gmail.com</a></nav>
+  <div class="doors">
+    <a class="teaser" href="#soon"><span class="thumbs"><img src="img/scales-cover.jpg" alt="" width="44" height="44"><img src="img/sequins-cover.jpg" alt="" width="44" height="44"><img src="img/weave-cover.jpg" alt="" width="44" height="44"><img src="img/guilloche-cover.jpg" alt="" width="44" height="44"></span><span><strong>Coming soon</strong> Texture: six faces where the time is the texture, and Household: more coming.</span></a>
+    <div class="door ideas-door">
+      <a class="door-head" href="#ideas"><strong>What should be next?</strong> Tap an idea or add yours <span aria-hidden="true">↓</span></a>
+      <div class="top-ideas" role="group" aria-label="The most wanted ideas" hidden></div>
+      <p class="door-said" role="status" aria-live="polite"></p>
+    </div>
+  </div>
 </header>
 <main>
 <div class="bar">
@@ -235,6 +272,7 @@
         <svg class="i-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 2.6v10.8a.6.6 0 0 0 .9.5l8.6-5.4a.6.6 0 0 0 0-1L5.4 2.1a.6.6 0 0 0-.9.5z"/></svg>
       </button>
       <a class="chip soon" href="#soon"><span class="w">Coming soon</span><span class="n">Soon</span></a>
+      <a class="chip idea-chip" href="#ideas">Ideas</a>
     </div>
   </div>
   <p class="told" role="status" aria-live="polite"></p>
@@ -244,77 +282,71 @@
   <section id="family-garden" class="card featured">
     <p class="when">Newest · December 2026</p>
     <h2>Garden</h2>
-    <p class="sub">A garden on your wrist that grows with your day: seedlings in the morning, a stage taller with each fifth of your step goal, in flower when you pass it, and a new line-up each morning. Three free faces, under glass, on the horizon and as a wreath round the time, then a Pro of each with your readings in among the plants and six regions to grow: $2.49, once, through Garmin's store.</p>
-    <ul class="three">
+    <p class="sub">Plants that grow with your steps: a stage taller with each fifth of your goal, in flower when you pass it, and one plant changing each morning.</p>
+    <ul class="grid big" style="--cols:3">
       <li id="face-terrarium" data-face="terrarium">
         <a href="https://apps.garmin.com/apps/87347868-584b-43fb-a018-67a5b8c2fcf1">
           <picture>
             <source srcset="img/gardenterrarium-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenterrarium-cover.png" data-moving="img/gardenterrarium-cover.png" data-still="img/gardenterrarium-cover.jpg" alt="" width="500" height="500" loading="eager" fetchpriority="high">
+            <img src="img/gardenterrarium-cover.webp" data-moving="img/gardenterrarium-cover.webp" data-still="img/gardenterrarium-cover.jpg" alt="" width="320" height="320" loading="eager" fetchpriority="high">
           </picture>
           <h3 class="name">Terrarium</h3>
-          <p>A garden under glass that grows with your day: six plants in a terrarium&#x27;s earth, a stage taller with each fifth of your step goal…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A garden under glass that grows with your day</p>
         </a>
       </li>
       <li id="face-garden" data-face="garden">
         <a href="https://apps.garmin.com/apps/969676cf-108e-450d-82c8-4bb1c198275d">
           <picture>
             <source srcset="img/gardenlandscape-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenlandscape-cover.png" data-moving="img/gardenlandscape-cover.png" data-still="img/gardenlandscape-cover.jpg" alt="" width="500" height="500" loading="eager" fetchpriority="high">
+            <img src="img/gardenlandscape-cover.webp" data-moving="img/gardenlandscape-cover.webp" data-still="img/gardenlandscape-cover.jpg" alt="" width="320" height="320" loading="eager" fetchpriority="high">
           </picture>
           <h3 class="name">Garden</h3>
-          <p>A garden on the horizon that grows with your day, under a sun that keeps your own sunrise and sunset: six plants…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A garden on the horizon that grows with your day</p>
         </a>
       </li>
       <li id="face-wreath" data-face="wreath">
         <a href="https://apps.garmin.com/apps/0ccb53a5-4296-4cd9-8ed0-1eae4e2c77ba">
           <picture>
             <source srcset="img/gardenwreath-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenwreath-cover.png" data-moving="img/gardenwreath-cover.png" data-still="img/gardenwreath-cover.jpg" alt="" width="500" height="500" loading="eager" fetchpriority="high">
+            <img src="img/gardenwreath-cover.webp" data-moving="img/gardenwreath-cover.webp" data-still="img/gardenwreath-cover.jpg" alt="" width="320" height="320" loading="eager" fetchpriority="high">
           </picture>
           <h3 class="name">Wreath</h3>
-          <p>The time in a wreath that grows with your day: twelve plants round the screen, a stage taller with each fifth of your step goal…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The time in a wreath that grows with your day</p>
         </a>
       </li>
     </ul>
     <div class="pros" id="family-garden-pro">
       <h3>Garden Pro <span class="price">$2.49 each</span></h3>
-      <p class="sub">The same faces with more on them, bought once through Garmin's store. Thank you to everyone who has.</p>
-    <ul class="three">
+      <p class="sub">The same faces with your readings on them, bought once through Garmin's store.</p>
+    <ul class="grid small" style="--cols:3">
       <li id="face-terrarium-pro" data-face="terrarium-pro">
         <a href="https://apps.garmin.com/apps/c654ee1d-d0d3-4f68-8358-b2a51663d8c6">
           <picture>
             <source srcset="img/gardenterrariumpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenterrariumpro-cover.png" data-moving="img/gardenterrariumpro-cover.png" data-still="img/gardenterrariumpro-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/gardenterrariumpro-cover.webp" data-moving="img/gardenterrariumpro-cover.webp" data-still="img/gardenterrariumpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h4 class="name">Terrarium Pro<span class="price">$2.49</span></h4>
-          <p>Terrarium with four readings of your choosing, three in a row under the time and one down in the soil, and four more regions to grow.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Terrarium with four readings of your choosing</p>
         </a>
       </li>
       <li id="face-garden-pro" data-face="garden-pro">
         <a href="https://apps.garmin.com/apps/c640f9dc-6d8c-4f35-8316-665e4c473d39">
           <picture>
             <source srcset="img/gardenlandscapepro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenlandscapepro-cover.png" data-moving="img/gardenlandscapepro-cover.png" data-still="img/gardenlandscapepro-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/gardenlandscapepro-cover.webp" data-moving="img/gardenlandscapepro-cover.webp" data-still="img/gardenlandscapepro-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h4 class="name">Garden Pro<span class="price">$2.49</span></h4>
-          <p>Garden with three readings of your choosing, written on plant labels staked in the bed, and four more regions to grow.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Garden with three readings of your choosing</p>
         </a>
       </li>
       <li id="face-wreath-pro" data-face="wreath-pro">
         <a href="https://apps.garmin.com/apps/b5ee2e04-5c9f-4732-b34f-acb872a60f70">
           <picture>
             <source srcset="img/gardenwreathpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenwreathpro-cover.png" data-moving="img/gardenwreathpro-cover.png" data-still="img/gardenwreathpro-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/gardenwreathpro-cover.webp" data-moving="img/gardenwreathpro-cover.webp" data-still="img/gardenwreathpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h4 class="name">Wreath Pro<span class="price">$2.49</span></h4>
-          <p>Wreath with four readings of your choosing, set into four gaps in the ring at the top, the right, the bottom and the left…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Wreath with four readings of your choosing</p>
         </a>
       </li>
     </ul>
@@ -323,17 +355,16 @@
   <section id="family-household" class="card">
     <p class="when">December 2026</p>
     <h2>Household</h2>
-    <p class="sub">Everyday things that show what your watch is sensing, and behave the way those things do. Toast is the first: your steps toast the bread, and it pops at your goal. More styles are coming to Toast (what else do you toast? Maybe a waffle), and more faces. $2.99 each, once, through Garmin's store.</p>
-    <ul class="three">
+    <p class="sub">Everyday things that show what your watch is sensing. Toast is the first: your steps toast the bread, and it pops at your goal.</p>
+    <ul class="grid" style="--cols:1">
       <li id="face-toast" data-face="toast">
         <a href="https://apps.garmin.com/apps/408e38f4-0826-4278-be8d-82a1fa08981d">
           <picture>
             <source srcset="img/toastpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/toastpro-cover.png" data-moving="img/toastpro-cover.png" data-still="img/toastpro-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/toastpro-cover.webp" data-moving="img/toastpro-cover.webp" data-still="img/toastpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Toast<span class="price">$2.99</span></h3>
-          <p>Your steps toast the bread. The slice in the toaster turns a shade browner for each fifth of your step goal, from pale bread to dark toast…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Your steps toast the bread.</p>
         </a>
       </li>
     </ul>
@@ -341,30 +372,27 @@
   <section id="family-terrain" class="card">
     <p class="when">December 2026</p>
     <h2>Terrain</h2>
-    <p class="sub">Land and water: the sea, a line of ridges and a topographic map, each lit by the Sun where it really is in your sky, and by the Moon at night. Three faces, all free.</p>
-    <ul class="three">
+    <p class="sub">The sea, a line of ridges and a topographic map, each lit by the Sun where it really is in your sky, and by the Moon at night.</p>
+    <ul class="grid" style="--cols:3">
       <li id="face-fathom" data-face="fathom">
         <a href="https://apps.garmin.com/apps/5d1c9299-4798-4379-bf92-77116c66c455">
-          <img src="img/fathom-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/fathom-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Fathom</h3>
-          <p>The time under the sea, with the real Sun&#x27;s light coming down through the water.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The time under the sea, lit by the real Sun</p>
         </a>
       </li>
       <li id="face-ridge" data-face="ridge">
         <a href="https://apps.garmin.com/apps/fa332057-88d4-45e1-b217-f9e73f958d5f">
-          <img src="img/ridge-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/ridge-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Ridge</h3>
-          <p>The Sun where it really is in your sky, over the mountain you climbed today, in a land that takes the colours of the hour.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The Sun where it really is in your sky</p>
         </a>
       </li>
       <li id="face-contour" data-face="contour">
         <a href="https://apps.garmin.com/apps/f475bc53-22bf-4616-8952-4123d003b7d3">
-          <img src="img/contour-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/contour-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Contour</h3>
-          <p>The time as high ground on a topographic map, lit from where the Sun really is.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The time as high ground on a topographic map</p>
         </a>
       </li>
     </ul>
@@ -372,77 +400,71 @@
   <section id="family-neon" class="card">
     <p class="when">November 2026</p>
     <h2>Neon</h2>
-    <p class="sub">Every colour a tube a sign shop can bend, glowing on black. Three free faces, then a Pro of each with six readings of your choosing bent into its border: $2.99, once, through Garmin's store.</p>
-    <ul class="three">
+    <p class="sub">Every colour a tube a sign shop can bend, glowing on black.</p>
+    <ul class="grid" style="--cols:3">
       <li id="face-neon-sign" data-face="neon-sign">
         <a href="https://apps.garmin.com/apps/549071dd-005d-4d20-8505-b4926b390ae8">
           <picture>
             <source srcset="img/sign-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/sign-cover.png" data-moving="img/sign-cover.png" data-still="img/sign-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/sign-cover.webp" data-moving="img/sign-cover.webp" data-still="img/sign-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Neon Sign</h3>
-          <p>The time as a neon sign on a black wall: each numeral bent from one glass tube, the hours over the minutes…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The time as a neon sign on a black wall</p>
         </a>
       </li>
       <li id="face-neon-edge" data-face="neon-edge">
         <a href="https://apps.garmin.com/apps/dc81e858-10b9-46a6-8a01-0c01572033f0">
           <picture>
             <source srcset="img/edge-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/edge-cover.png" data-moving="img/edge-cover.png" data-still="img/edge-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/edge-cover.webp" data-moving="img/edge-cover.webp" data-still="img/edge-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Neon Edge</h3>
-          <p>The time in neon, and the numbers themselves left dark: only their edges are lit.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The time in neon, and the numbers themselves left dark</p>
         </a>
       </li>
       <li id="face-neon-noir" data-face="neon-noir">
         <a href="https://apps.garmin.com/apps/e463d238-7076-4949-9756-d3f59285d203">
           <picture>
             <source srcset="img/noir-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/noir-cover.png" data-moving="img/noir-cover.png" data-still="img/noir-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/noir-cover.webp" data-moving="img/noir-cover.webp" data-still="img/noir-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Neon Noir</h3>
-          <p>An analog dial in neon on black. The hands are loops of glowing tube, the hour hand short and the minute hand long…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>An analog dial in neon on black.</p>
         </a>
       </li>
     </ul>
     <div class="pros" id="family-neon-pro">
       <h3>Neon Pro <span class="price">$2.99 each</span></h3>
-      <p class="sub">The same faces with more on them, bought once through Garmin's store. Thank you to everyone who has.</p>
-    <ul class="three">
+      <p class="sub">The same faces with your readings on them, bought once through Garmin's store.</p>
+    <ul class="grid small" style="--cols:3">
       <li id="face-neon-sign-pro" data-face="neon-sign-pro">
         <a href="https://apps.garmin.com/apps/b770631d-419e-4815-87cf-fe3a25656fe4">
           <picture>
             <source srcset="img/signpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/signpro-cover.png" data-moving="img/signpro-cover.png" data-still="img/signpro-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/signpro-cover.webp" data-moving="img/signpro-cover.webp" data-still="img/signpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h4 class="name">Neon Sign Pro<span class="price">$2.99</span></h4>
-          <p>Neon Sign with six readings of your choosing set round it, each a tube of its own.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Neon Sign with six readings of your choosing set round it</p>
         </a>
       </li>
       <li id="face-neon-edge-pro" data-face="neon-edge-pro">
         <a href="https://apps.garmin.com/apps/53458f16-a5db-4ac1-bd62-847a1233d8a7">
           <picture>
             <source srcset="img/edgepro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/edgepro-cover.png" data-moving="img/edgepro-cover.png" data-still="img/edgepro-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/edgepro-cover.webp" data-moving="img/edgepro-cover.webp" data-still="img/edgepro-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h4 class="name">Neon Edge Pro<span class="price">$2.99</span></h4>
-          <p>Neon Edge with six readings of your choosing, set into a border round the time.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Neon Edge with six readings of your choosing</p>
         </a>
       </li>
       <li id="face-neon-noir-pro" data-face="neon-noir-pro">
         <a href="https://apps.garmin.com/apps/2d9d5021-afc8-4066-b1f7-5d32e1b3f867">
           <picture>
             <source srcset="img/noirpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/noirpro-cover.png" data-moving="img/noirpro-cover.png" data-still="img/noirpro-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/noirpro-cover.webp" data-moving="img/noirpro-cover.webp" data-still="img/noirpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h4 class="name">Neon Noir Pro<span class="price">$2.99</span></h4>
-          <p>Neon Noir with six readings of your choosing, set into the dial&#x27;s border.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Neon Noir with six readings of your choosing</p>
         </a>
       </li>
     </ul>
@@ -451,72 +473,66 @@
   <section id="family-whole" class="card">
     <p class="when">November 2026</p>
     <h2>The whole face</h2>
-    <p class="sub">The whole screen in numbers, every reading among them, coloured by what it is. Blocks, Wall and Lockup first; a week later Ticker, Shuttle and Orb, where whatever changed while you were away moves when you look.</p>
-    <ul class="three">
+    <p class="sub">The whole screen in numbers, every reading among them, coloured by what it is.</p>
+    <ul class="grid" style="--cols:3">
       <li id="face-blocks" data-face="blocks">
         <a href="https://apps.garmin.com/apps/48a46227-9510-4bc0-8c0c-e37f52a86181">
           <picture>
             <source srcset="img/blocks-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/blocks-cover.png" data-moving="img/blocks-cover.png" data-still="img/blocks-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/blocks-cover.webp" data-moving="img/blocks-cover.webp" data-still="img/blocks-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Blocks</h3>
-          <p>The whole screen in numbers, with no labels: colour tells them apart.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The whole screen in numbers, with no labels</p>
         </a>
       </li>
       <li id="face-wall" data-face="wall">
         <a href="https://apps.garmin.com/apps/d55670f3-8cf8-4ebf-9999-90a12664d0ce">
           <picture>
             <source srcset="img/wall-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/wall-cover.png" data-moving="img/wall-cover.png" data-still="img/wall-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/wall-cover.webp" data-moving="img/wall-cover.webp" data-still="img/wall-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Wall</h3>
-          <p>A wall of digits made from your readings, the time where they turn bright and bold.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A wall of digits made from your readings</p>
         </a>
       </li>
       <li id="face-lockup" data-face="lockup">
         <a href="https://apps.garmin.com/apps/0af0769d-af13-4187-9c5c-88439a84c033">
           <picture>
             <source srcset="img/lockup-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/lockup-cover.png" data-moving="img/lockup-cover.png" data-still="img/lockup-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/lockup-cover.webp" data-moving="img/lockup-cover.webp" data-still="img/lockup-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Lockup</h3>
-          <p>Rows of numbers to the edge of the screen, set like a wood-type poster.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Rows of numbers to the edge of the screen</p>
         </a>
       </li>
       <li id="face-ticker" data-face="ticker">
         <a href="https://apps.garmin.com/apps/d14f2c95-1ad6-454e-9636-d297ec1781d6">
           <picture>
             <source srcset="img/ticker-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/ticker-cover.png" data-moving="img/ticker-cover.png" data-still="img/ticker-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/ticker-cover.webp" data-moving="img/ticker-cover.webp" data-still="img/ticker-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Ticker</h3>
-          <p>The time as a tape of minutes, with a tape of readings above and below.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The time as a tape of minutes</p>
         </a>
       </li>
       <li id="face-shuttle" data-face="shuttle">
         <a href="https://apps.garmin.com/apps/94483fa6-207f-4439-b714-a4d1c7fa97c0">
           <picture>
             <source srcset="img/shuttle-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/shuttle-cover.png" data-moving="img/shuttle-cover.png" data-still="img/shuttle-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/shuttle-cover.webp" data-moving="img/shuttle-cover.webp" data-still="img/shuttle-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Shuttle</h3>
-          <p>Lockup&#x27;s rows of numbers, where only the digits that changed since you last looked slide sideways into place.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Rows of numbers whose digits slide</p>
         </a>
       </li>
       <li id="face-orb" data-face="orb">
         <a href="https://apps.garmin.com/apps/7d97715c-2e87-4cb6-acc7-db551a73dcfc">
           <picture>
             <source srcset="img/orb-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/orb-cover.png" data-moving="img/orb-cover.png" data-still="img/orb-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/orb-cover.webp" data-moving="img/orb-cover.webp" data-still="img/orb-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Orb</h3>
-          <p>Rows of numbers round a globe. Raise your wrist and each digit that changed since you last looked turns like a small globe of its own.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Rows of numbers round a globe.</p>
         </a>
       </li>
     </ul>
@@ -524,50 +540,46 @@
   <section id="family-picture" class="card">
     <p class="when">November 2026</p>
     <h2>The time is the picture</h2>
-    <p class="sub">The digits are the drawing: glasses that fill to your readings, a coin struck with the time, a poster of enormous hours, a split-flap clock.</p>
-    <ul>
+    <p class="sub">The digits are the drawing: glasses that fill, a coin, a poster of enormous hours, a split-flap clock.</p>
+    <ul class="grid" style="--cols:4">
       <li id="face-vessel" data-face="vessel">
         <a href="https://apps.garmin.com/apps/744760ba-2ee2-4c0d-ada9-12a7e502f9b6">
           <picture>
             <source srcset="img/vessel-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/vessel-cover.png" data-moving="img/vessel-cover.png" data-still="img/vessel-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/vessel-cover.webp" data-moving="img/vessel-cover.webp" data-still="img/vessel-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Vessel</h3>
-          <p>The time as two glasses that fill to your readings: the hours to the temperature, between today&#x27;s low and high…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The time as two glasses that fill to your readings</p>
         </a>
       </li>
       <li id="face-inscription" data-face="inscription">
         <a href="https://apps.garmin.com/apps/491cc91a-09e1-4fd9-b7f5-8dcc6eff0614">
           <picture>
             <source srcset="img/inscription-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/inscription-cover.png" data-moving="img/inscription-cover.png" data-still="img/inscription-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/inscription-cover.webp" data-moving="img/inscription-cover.webp" data-still="img/inscription-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Inscription</h3>
-          <p>A coin for your wrist: the time struck large in the middle, and round the rim, in spaced capitals like a coin&#x27;s legend…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A coin for your wrist: the time struck large in the middle</p>
         </a>
       </li>
       <li id="face-overlap" data-face="overlap">
         <a href="https://apps.garmin.com/apps/0b67fd07-dbf4-4bc6-974b-344c4d78593a">
           <picture>
             <source srcset="img/overlap-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/overlap-cover.png" data-moving="img/overlap-cover.png" data-still="img/overlap-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/overlap-cover.webp" data-moving="img/overlap-cover.webp" data-still="img/overlap-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Overlap</h3>
-          <p>A poster for your wrist: the hours enormous and quiet, cropped by the edge of the screen, and the minutes bright in front of them…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A poster for your wrist: the hours enormous and quiet</p>
         </a>
       </li>
       <li id="face-clack" data-face="clack">
         <a href="https://apps.garmin.com/apps/62844ea6-22aa-4bd7-9d01-4dfb8e048750">
           <picture>
             <source srcset="img/clack-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/clack-cover.png" data-moving="img/clack-cover.png" data-still="img/clack-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/clack-cover.webp" data-moving="img/clack-cover.webp" data-still="img/clack-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Clack</h3>
-          <p>A split-flap clock with no case: four leaves, one to a digit, that flip as the real mechanism does.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A split-flap clock with no case: four leaves</p>
         </a>
       </li>
     </ul>
@@ -575,46 +587,41 @@
   <section id="family-sky" class="card">
     <p class="when">November 2026</p>
     <h2>Sun and sky</h2>
-    <p class="sub">Worked out on the watch from where you are: the day's light, the next twelve hours, the stars overhead and the Sun's path. Only Horizon's rain and calendar need the phone.</p>
-    <ul class="three">
+    <p class="sub">Worked out on the watch from where you are: the day's light, the next twelve hours, the stars and the Sun's path.</p>
+    <ul class="grid" style="--cols:5">
       <li id="face-daylight" data-face="daylight">
         <a href="https://apps.garmin.com/apps/91c393da-910d-43e9-986f-8c2bbc84994c">
-          <img src="img/daylight-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/daylight-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Daylight</h3>
-          <p>A 24-hour sun dial: noon at the top, midnight at the foot…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A 24-hour sun dial: noon at the top, midnight at the foot</p>
         </a>
       </li>
       <li id="face-horizon" data-face="horizon">
         <a href="https://apps.garmin.com/apps/c4305cc0-41b2-4604-9ab0-87e40858e8a4">
-          <img src="img/horizon-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/horizon-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Horizon</h3>
-          <p>The bezel is your next twelve hours, one segment an hour from the hour you&#x27;re in: day or night, and lit where rain is forecast…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The bezel is your next twelve hours</p>
         </a>
       </li>
       <li id="face-night-sky" data-face="night-sky">
         <a href="https://apps.garmin.com/apps/a9a5898b-4678-42e7-bb82-3ac7f378b438">
-          <img src="img/nightsky-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/nightsky-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Night Sky</h3>
-          <p>The sky over you right now, worked out on the watch for this minute and the last place it knew: the Moon in its phase, Venus, Mars…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The sky over you right now</p>
         </a>
       </li>
       <li id="face-sun-and-moon" data-face="sun-and-moon">
         <a href="https://apps.garmin.com/apps/58e942b4-a87e-475d-a9d4-1cf8ec00551c">
-          <img src="img/sunmoon-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/sunmoon-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Sun and Moon</h3>
-          <p>Golden hour, blue hour and the Moon, worked out on the watch with no connection.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Golden hour, blue hour and the Moon</p>
         </a>
       </li>
       <li id="face-sun-compass" data-face="sun-compass">
         <a href="https://apps.garmin.com/apps/80bfaa63-896c-417b-be49-b961ed2b4af4">
-          <img src="img/suncompass-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/suncompass-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Sun Compass</h3>
-          <p>A compass rose that turns with the watch, with today&#x27;s path of the Sun drawn across it (tomorrow&#x27;s, once it has set)…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A compass rose that turns with the watch</p>
         </a>
       </li>
     </ul>
@@ -623,54 +630,49 @@
     <p class="when">November 2026</p>
     <h2>Every day</h2>
     <p class="sub">Faces to wear all day: the time large, and the readings you look at most.</p>
-    <ul class="three">
+    <ul class="grid" style="--cols:5">
       <li id="face-field" data-face="field">
         <a href="https://apps.garmin.com/apps/482f6139-7e6d-432c-b448-762fa167a467">
           <picture>
             <source srcset="img/field-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/field-cover.png" data-moving="img/field-cover.png" data-still="img/field-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/field-cover.webp" data-moving="img/field-cover.webp" data-still="img/field-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Field</h3>
-          <p>An everyday face: the time large and legible, inside a 24-hour ring of the day&#x27;s light with the Sun at the time now.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>An everyday face: the time large and legible</p>
         </a>
       </li>
       <li id="face-today" data-face="today">
         <a href="https://apps.garmin.com/apps/b954d6a3-123c-4d78-ac5b-f61db6fe90d9">
-          <img src="img/today-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/today-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Today</h3>
-          <p>One plain list, top to bottom, and nothing else: any alarms set, the next sunrise or sunset, the date, the time in 24-hour form…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>One plain list, top to bottom, and nothing else</p>
         </a>
       </li>
       <li id="face-strata" data-face="strata">
         <a href="https://apps.garmin.com/apps/b19aa78e-870c-4bdd-8060-1d9b9e0e6279">
           <picture>
             <source srcset="img/strata-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/strata-cover.png" data-moving="img/strata-cover.png" data-still="img/strata-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/strata-cover.webp" data-moving="img/strata-cover.webp" data-still="img/strata-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Strata</h3>
-          <p>The day&#x27;s readings set into a field of soil layers that part round each one like water round a stone, with the time cut cleanly out of them.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The day&#x27;s readings set into a field of soil layers</p>
         </a>
       </li>
       <li id="face-rings" data-face="rings">
         <a href="https://apps.garmin.com/apps/607da8f9-d15c-4116-982d-faa381de3d5f">
           <picture>
             <source srcset="img/rings-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/rings-cover.png" data-moving="img/rings-cover.png" data-still="img/rings-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/rings-cover.webp" data-moving="img/rings-cover.webp" data-still="img/rings-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Rings</h3>
-          <p>Your day in three rings: steps against your step goal, floors climbed against your floors goal and Body Battery out of 100…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Your day in three rings: steps against your step goal</p>
         </a>
       </li>
       <li id="face-readiness" data-face="readiness">
         <a href="https://apps.garmin.com/apps/78d01a69-12a3-46fa-b6ba-e79b440f833c">
-          <img src="img/readiness-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/readiness-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Readiness</h3>
-          <p>Your recovery, round the time, without opening a widget: Body Battery and stress as two gauges, the sleep score…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Your recovery, round the time, without opening a widget</p>
         </a>
       </li>
     </ul>
@@ -678,169 +680,154 @@
   <section id="family-jobs" class="card">
     <p class="when">November to December 2026</p>
     <h2>Made for one job</h2>
-    <p class="sub">A glance, an app or a face that does one thing well: the battery, a count, a sauna, a stretch, the room's noise, the bees, a baby's feeds.</p>
-    <ul>
+    <p class="sub">Glances and apps that each do one thing well: the battery, a count, a sauna, a stretch, the room's noise, the bees, a baby's feeds.</p>
+    <ul class="grid" style="--cols:4">
       <li id="face-battery-planner" data-face="battery-planner">
         <a href="https://apps.garmin.com/apps/2b0600c0-1bcd-41db-b00b-1181a7407c1d">
           <picture>
             <source srcset="img/battery-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/battery-cover.png" data-moving="img/battery-cover.png" data-still="img/battery-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/battery-cover.webp" data-moving="img/battery-cover.webp" data-still="img/battery-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Battery Planner</h3>
           <p>Tells you when to charge, from how you use your own watch.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
         </a>
       </li>
       <li id="face-chargelog" data-face="chargelog">
         <a href="https://apps.garmin.com/apps/ad9b2bae-dcae-4f47-b92f-709d309ebe91">
-          <img class="logo" src="img/chargelog-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img class="logo" src="img/chargelog-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">ChargeLog</h3>
-          <p>Records every charge your watch takes, and sends each one to its phone app.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Records every charge your watch takes</p>
         </a>
       </li>
       <li id="face-tally" data-face="tally">
         <a href="https://apps.garmin.com/apps/f638472c-694c-42fd-8d16-d51708d7640d">
           <picture>
             <source srcset="img/tally-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/tally-cover.png" data-moving="img/tally-cover.png" data-still="img/tally-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/tally-cover.webp" data-moving="img/tally-cover.webp" data-still="img/tally-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Tally</h3>
-          <p>Buttons you make, one tap to log, and the pattern they draw over two weeks.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Buttons you make, one tap to log</p>
         </a>
       </li>
       <li id="face-sauna-and-steam" data-face="sauna-and-steam">
         <a href="https://apps.garmin.com/apps/a5da0e99-f413-4173-8cb2-54e90a7ab815">
           <picture>
             <source srcset="img/sauna-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/sauna-cover.png" data-moving="img/sauna-cover.png" data-still="img/sauna-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/sauna-cover.webp" data-moving="img/sauna-cover.webp" data-still="img/sauna-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Sauna and Steam</h3>
-          <p>Times a sauna or steam-room visit round by round, and measures how fast your heart rate comes down after each round.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Times a sauna or steam-room visit round by round</p>
         </a>
       </li>
       <li id="face-stretching-god" data-face="stretching-god">
         <a href="https://apps.garmin.com/apps/23ceaee4-4ad6-4107-85dd-09e0e8deada4">
           <picture>
             <source srcset="img/stretch-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/stretch-cover.png" data-moving="img/stretch-cover.png" data-still="img/stretch-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/stretch-cover.webp" data-moving="img/stretch-cover.webp" data-still="img/stretch-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Stretching God</h3>
           <p>Guided stretching with a coach on your wrist.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
         </a>
       </li>
       <li id="face-sound-level" data-face="sound-level">
         <a href="https://apps.garmin.com/apps/9c478432-859b-4d73-9e76-8193771fdd66">
-          <img src="img/sound-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/sound-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Sound Level</h3>
-          <p>An approximate sound level meter from the watch&#x27;s microphone, and how long the room is safe. Experimental.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>An approximate sound level meter from the watch&#x27;s microphone</p>
         </a>
       </li>
       <li id="face-forage" data-face="forage">
         <a href="https://apps.garmin.com/apps/65afb30e-8950-471a-bfda-65b926d8828f">
-          <img src="img/forage-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/forage-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Forage</h3>
-          <p>For beekeepers: whether your bees are flying right now, and the next good hours to open the hive.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>For beekeepers: whether your bees are flying right now</p>
         </a>
       </li>
       <li id="face-burp" data-face="burp">
         <a href="https://apps.garmin.com/apps/4fedc452-8f12-4e23-8e71-488ebfd43fcd">
-          <img src="img/burp-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/burp-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Burp</h3>
-          <p>A feed timer that cues the burp. Tap L or R to time a breastfeed, or Bottle for a bottle; double-tap above the letters to burp her…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A feed timer that cues the burp.</p>
         </a>
       </li>
     </ul>
   </section>
-  <p class="end">That's all 44.</p>
+  <p class="end">That's all 44. <a href="#ideas">Not here? Suggest what's next</a></p>
 </div>
 <div id="kind" class="view">
   <p class="showing"><strong>The same 44, by kind.</strong> Pro faces, watch faces, then glances and apps; the newest first in each.</p>
   <section id="pro" class="card">
     <h2>Paid faces</h2>
     <p class="sub">Neon with your day on it, Household's faces as they come, and Garden with your readings in among the plants. $2.49 to $2.99 each, once.</p>
-    <ul>
+    <ul class="grid" style="--cols:4">
       <li data-face="terrarium-pro">
         <a href="https://apps.garmin.com/apps/c654ee1d-d0d3-4f68-8358-b2a51663d8c6">
           <picture>
             <source srcset="img/gardenterrariumpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenterrariumpro-cover.png" data-moving="img/gardenterrariumpro-cover.png" data-still="img/gardenterrariumpro-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/gardenterrariumpro-cover.webp" data-moving="img/gardenterrariumpro-cover.webp" data-still="img/gardenterrariumpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Terrarium Pro<span class="price">$2.49</span></h3>
-          <p>Terrarium with four readings of your choosing, three in a row under the time and one down in the soil, and four more regions to grow.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Terrarium with four readings of your choosing</p>
         </a>
       </li>
       <li data-face="garden-pro">
         <a href="https://apps.garmin.com/apps/c640f9dc-6d8c-4f35-8316-665e4c473d39">
           <picture>
             <source srcset="img/gardenlandscapepro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenlandscapepro-cover.png" data-moving="img/gardenlandscapepro-cover.png" data-still="img/gardenlandscapepro-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/gardenlandscapepro-cover.webp" data-moving="img/gardenlandscapepro-cover.webp" data-still="img/gardenlandscapepro-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Garden Pro<span class="price">$2.49</span></h3>
-          <p>Garden with three readings of your choosing, written on plant labels staked in the bed, and four more regions to grow.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Garden with three readings of your choosing</p>
         </a>
       </li>
       <li data-face="wreath-pro">
         <a href="https://apps.garmin.com/apps/b5ee2e04-5c9f-4732-b34f-acb872a60f70">
           <picture>
             <source srcset="img/gardenwreathpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenwreathpro-cover.png" data-moving="img/gardenwreathpro-cover.png" data-still="img/gardenwreathpro-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/gardenwreathpro-cover.webp" data-moving="img/gardenwreathpro-cover.webp" data-still="img/gardenwreathpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Wreath Pro<span class="price">$2.49</span></h3>
-          <p>Wreath with four readings of your choosing, set into four gaps in the ring at the top, the right, the bottom and the left…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Wreath with four readings of your choosing</p>
         </a>
       </li>
       <li data-face="toast">
         <a href="https://apps.garmin.com/apps/408e38f4-0826-4278-be8d-82a1fa08981d">
           <picture>
             <source srcset="img/toastpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/toastpro-cover.png" data-moving="img/toastpro-cover.png" data-still="img/toastpro-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/toastpro-cover.webp" data-moving="img/toastpro-cover.webp" data-still="img/toastpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Toast<span class="price">$2.99</span></h3>
-          <p>Your steps toast the bread. The slice in the toaster turns a shade browner for each fifth of your step goal, from pale bread to dark toast…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Your steps toast the bread.</p>
         </a>
       </li>
       <li data-face="neon-sign-pro">
         <a href="https://apps.garmin.com/apps/b770631d-419e-4815-87cf-fe3a25656fe4">
           <picture>
             <source srcset="img/signpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/signpro-cover.png" data-moving="img/signpro-cover.png" data-still="img/signpro-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/signpro-cover.webp" data-moving="img/signpro-cover.webp" data-still="img/signpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Neon Sign Pro<span class="price">$2.99</span></h3>
-          <p>Neon Sign with six readings of your choosing set round it, each a tube of its own.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Neon Sign with six readings of your choosing set round it</p>
         </a>
       </li>
       <li data-face="neon-edge-pro">
         <a href="https://apps.garmin.com/apps/53458f16-a5db-4ac1-bd62-847a1233d8a7">
           <picture>
             <source srcset="img/edgepro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/edgepro-cover.png" data-moving="img/edgepro-cover.png" data-still="img/edgepro-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/edgepro-cover.webp" data-moving="img/edgepro-cover.webp" data-still="img/edgepro-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Neon Edge Pro<span class="price">$2.99</span></h3>
-          <p>Neon Edge with six readings of your choosing, set into a border round the time.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Neon Edge with six readings of your choosing</p>
         </a>
       </li>
       <li data-face="neon-noir-pro">
         <a href="https://apps.garmin.com/apps/2d9d5021-afc8-4066-b1f7-5d32e1b3f867">
           <picture>
             <source srcset="img/noirpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/noirpro-cover.png" data-moving="img/noirpro-cover.png" data-still="img/noirpro-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/noirpro-cover.webp" data-moving="img/noirpro-cover.webp" data-still="img/noirpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Neon Noir Pro<span class="price">$2.99</span></h3>
-          <p>Neon Noir with six readings of your choosing, set into the dial&#x27;s border.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Neon Noir with six readings of your choosing</p>
         </a>
       </li>
     </ul>
@@ -848,286 +835,258 @@
   <section id="face" class="card">
     <h2>Watch faces</h2>
     <p class="sub">Free, with no ads and nothing collected.</p>
-    <ul>
+    <ul class="grid" style="--cols:5">
       <li data-face="terrarium">
         <a href="https://apps.garmin.com/apps/87347868-584b-43fb-a018-67a5b8c2fcf1">
           <picture>
             <source srcset="img/gardenterrarium-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenterrarium-cover.png" data-moving="img/gardenterrarium-cover.png" data-still="img/gardenterrarium-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/gardenterrarium-cover.webp" data-moving="img/gardenterrarium-cover.webp" data-still="img/gardenterrarium-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Terrarium</h3>
-          <p>A garden under glass that grows with your day: six plants in a terrarium&#x27;s earth, a stage taller with each fifth of your step goal…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A garden under glass that grows with your day</p>
         </a>
       </li>
       <li data-face="garden">
         <a href="https://apps.garmin.com/apps/969676cf-108e-450d-82c8-4bb1c198275d">
           <picture>
             <source srcset="img/gardenlandscape-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenlandscape-cover.png" data-moving="img/gardenlandscape-cover.png" data-still="img/gardenlandscape-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/gardenlandscape-cover.webp" data-moving="img/gardenlandscape-cover.webp" data-still="img/gardenlandscape-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Garden</h3>
-          <p>A garden on the horizon that grows with your day, under a sun that keeps your own sunrise and sunset: six plants…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A garden on the horizon that grows with your day</p>
         </a>
       </li>
       <li data-face="wreath">
         <a href="https://apps.garmin.com/apps/0ccb53a5-4296-4cd9-8ed0-1eae4e2c77ba">
           <picture>
             <source srcset="img/gardenwreath-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenwreath-cover.png" data-moving="img/gardenwreath-cover.png" data-still="img/gardenwreath-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/gardenwreath-cover.webp" data-moving="img/gardenwreath-cover.webp" data-still="img/gardenwreath-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Wreath</h3>
-          <p>The time in a wreath that grows with your day: twelve plants round the screen, a stage taller with each fifth of your step goal…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The time in a wreath that grows with your day</p>
         </a>
       </li>
       <li data-face="fathom">
         <a href="https://apps.garmin.com/apps/5d1c9299-4798-4379-bf92-77116c66c455">
-          <img src="img/fathom-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/fathom-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Fathom</h3>
-          <p>The time under the sea, with the real Sun&#x27;s light coming down through the water.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The time under the sea, lit by the real Sun</p>
         </a>
       </li>
       <li data-face="ridge">
         <a href="https://apps.garmin.com/apps/fa332057-88d4-45e1-b217-f9e73f958d5f">
-          <img src="img/ridge-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/ridge-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Ridge</h3>
-          <p>The Sun where it really is in your sky, over the mountain you climbed today, in a land that takes the colours of the hour.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The Sun where it really is in your sky</p>
         </a>
       </li>
       <li data-face="contour">
         <a href="https://apps.garmin.com/apps/f475bc53-22bf-4616-8952-4123d003b7d3">
-          <img src="img/contour-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/contour-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Contour</h3>
-          <p>The time as high ground on a topographic map, lit from where the Sun really is.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The time as high ground on a topographic map</p>
         </a>
       </li>
       <li data-face="neon-sign">
         <a href="https://apps.garmin.com/apps/549071dd-005d-4d20-8505-b4926b390ae8">
           <picture>
             <source srcset="img/sign-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/sign-cover.png" data-moving="img/sign-cover.png" data-still="img/sign-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/sign-cover.webp" data-moving="img/sign-cover.webp" data-still="img/sign-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Neon Sign</h3>
-          <p>The time as a neon sign on a black wall: each numeral bent from one glass tube, the hours over the minutes…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The time as a neon sign on a black wall</p>
         </a>
       </li>
       <li data-face="neon-edge">
         <a href="https://apps.garmin.com/apps/dc81e858-10b9-46a6-8a01-0c01572033f0">
           <picture>
             <source srcset="img/edge-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/edge-cover.png" data-moving="img/edge-cover.png" data-still="img/edge-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/edge-cover.webp" data-moving="img/edge-cover.webp" data-still="img/edge-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Neon Edge</h3>
-          <p>The time in neon, and the numbers themselves left dark: only their edges are lit.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The time in neon, and the numbers themselves left dark</p>
         </a>
       </li>
       <li data-face="neon-noir">
         <a href="https://apps.garmin.com/apps/e463d238-7076-4949-9756-d3f59285d203">
           <picture>
             <source srcset="img/noir-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/noir-cover.png" data-moving="img/noir-cover.png" data-still="img/noir-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/noir-cover.webp" data-moving="img/noir-cover.webp" data-still="img/noir-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Neon Noir</h3>
-          <p>An analog dial in neon on black. The hands are loops of glowing tube, the hour hand short and the minute hand long…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>An analog dial in neon on black.</p>
         </a>
       </li>
       <li data-face="ticker">
         <a href="https://apps.garmin.com/apps/d14f2c95-1ad6-454e-9636-d297ec1781d6">
           <picture>
             <source srcset="img/ticker-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/ticker-cover.png" data-moving="img/ticker-cover.png" data-still="img/ticker-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/ticker-cover.webp" data-moving="img/ticker-cover.webp" data-still="img/ticker-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Ticker</h3>
-          <p>The time as a tape of minutes, with a tape of readings above and below.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The time as a tape of minutes</p>
         </a>
       </li>
       <li data-face="shuttle">
         <a href="https://apps.garmin.com/apps/94483fa6-207f-4439-b714-a4d1c7fa97c0">
           <picture>
             <source srcset="img/shuttle-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/shuttle-cover.png" data-moving="img/shuttle-cover.png" data-still="img/shuttle-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/shuttle-cover.webp" data-moving="img/shuttle-cover.webp" data-still="img/shuttle-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Shuttle</h3>
-          <p>Lockup&#x27;s rows of numbers, where only the digits that changed since you last looked slide sideways into place.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Rows of numbers whose digits slide</p>
         </a>
       </li>
       <li data-face="orb">
         <a href="https://apps.garmin.com/apps/7d97715c-2e87-4cb6-acc7-db551a73dcfc">
           <picture>
             <source srcset="img/orb-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/orb-cover.png" data-moving="img/orb-cover.png" data-still="img/orb-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/orb-cover.webp" data-moving="img/orb-cover.webp" data-still="img/orb-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Orb</h3>
-          <p>Rows of numbers round a globe. Raise your wrist and each digit that changed since you last looked turns like a small globe of its own.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Rows of numbers round a globe.</p>
         </a>
       </li>
       <li data-face="blocks">
         <a href="https://apps.garmin.com/apps/48a46227-9510-4bc0-8c0c-e37f52a86181">
           <picture>
             <source srcset="img/blocks-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/blocks-cover.png" data-moving="img/blocks-cover.png" data-still="img/blocks-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/blocks-cover.webp" data-moving="img/blocks-cover.webp" data-still="img/blocks-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Blocks</h3>
-          <p>The whole screen in numbers, with no labels: colour tells them apart.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The whole screen in numbers, with no labels</p>
         </a>
       </li>
       <li data-face="wall">
         <a href="https://apps.garmin.com/apps/d55670f3-8cf8-4ebf-9999-90a12664d0ce">
           <picture>
             <source srcset="img/wall-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/wall-cover.png" data-moving="img/wall-cover.png" data-still="img/wall-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/wall-cover.webp" data-moving="img/wall-cover.webp" data-still="img/wall-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Wall</h3>
-          <p>A wall of digits made from your readings, the time where they turn bright and bold.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A wall of digits made from your readings</p>
         </a>
       </li>
       <li data-face="lockup">
         <a href="https://apps.garmin.com/apps/0af0769d-af13-4187-9c5c-88439a84c033">
           <picture>
             <source srcset="img/lockup-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/lockup-cover.png" data-moving="img/lockup-cover.png" data-still="img/lockup-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/lockup-cover.webp" data-moving="img/lockup-cover.webp" data-still="img/lockup-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Lockup</h3>
-          <p>Rows of numbers to the edge of the screen, set like a wood-type poster.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Rows of numbers to the edge of the screen</p>
         </a>
       </li>
       <li data-face="clack">
         <a href="https://apps.garmin.com/apps/62844ea6-22aa-4bd7-9d01-4dfb8e048750">
           <picture>
             <source srcset="img/clack-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/clack-cover.png" data-moving="img/clack-cover.png" data-still="img/clack-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/clack-cover.webp" data-moving="img/clack-cover.webp" data-still="img/clack-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Clack</h3>
-          <p>A split-flap clock with no case: four leaves, one to a digit, that flip as the real mechanism does.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A split-flap clock with no case: four leaves</p>
         </a>
       </li>
       <li data-face="readiness">
         <a href="https://apps.garmin.com/apps/78d01a69-12a3-46fa-b6ba-e79b440f833c">
-          <img src="img/readiness-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/readiness-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Readiness</h3>
-          <p>Your recovery, round the time, without opening a widget: Body Battery and stress as two gauges, the sleep score…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Your recovery, round the time, without opening a widget</p>
         </a>
       </li>
       <li data-face="vessel">
         <a href="https://apps.garmin.com/apps/744760ba-2ee2-4c0d-ada9-12a7e502f9b6">
           <picture>
             <source srcset="img/vessel-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/vessel-cover.png" data-moving="img/vessel-cover.png" data-still="img/vessel-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/vessel-cover.webp" data-moving="img/vessel-cover.webp" data-still="img/vessel-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Vessel</h3>
-          <p>The time as two glasses that fill to your readings: the hours to the temperature, between today&#x27;s low and high…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The time as two glasses that fill to your readings</p>
         </a>
       </li>
       <li data-face="inscription">
         <a href="https://apps.garmin.com/apps/491cc91a-09e1-4fd9-b7f5-8dcc6eff0614">
           <picture>
             <source srcset="img/inscription-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/inscription-cover.png" data-moving="img/inscription-cover.png" data-still="img/inscription-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/inscription-cover.webp" data-moving="img/inscription-cover.webp" data-still="img/inscription-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Inscription</h3>
-          <p>A coin for your wrist: the time struck large in the middle, and round the rim, in spaced capitals like a coin&#x27;s legend…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A coin for your wrist: the time struck large in the middle</p>
         </a>
       </li>
       <li data-face="overlap">
         <a href="https://apps.garmin.com/apps/0b67fd07-dbf4-4bc6-974b-344c4d78593a">
           <picture>
             <source srcset="img/overlap-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/overlap-cover.png" data-moving="img/overlap-cover.png" data-still="img/overlap-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/overlap-cover.webp" data-moving="img/overlap-cover.webp" data-still="img/overlap-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Overlap</h3>
-          <p>A poster for your wrist: the hours enormous and quiet, cropped by the edge of the screen, and the minutes bright in front of them…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A poster for your wrist: the hours enormous and quiet</p>
         </a>
       </li>
       <li data-face="field">
         <a href="https://apps.garmin.com/apps/482f6139-7e6d-432c-b448-762fa167a467">
           <picture>
             <source srcset="img/field-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/field-cover.png" data-moving="img/field-cover.png" data-still="img/field-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/field-cover.webp" data-moving="img/field-cover.webp" data-still="img/field-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Field</h3>
-          <p>An everyday face: the time large and legible, inside a 24-hour ring of the day&#x27;s light with the Sun at the time now.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>An everyday face: the time large and legible</p>
         </a>
       </li>
       <li data-face="strata">
         <a href="https://apps.garmin.com/apps/b19aa78e-870c-4bdd-8060-1d9b9e0e6279">
           <picture>
             <source srcset="img/strata-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/strata-cover.png" data-moving="img/strata-cover.png" data-still="img/strata-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/strata-cover.webp" data-moving="img/strata-cover.webp" data-still="img/strata-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Strata</h3>
-          <p>The day&#x27;s readings set into a field of soil layers that part round each one like water round a stone, with the time cut cleanly out of them.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The day&#x27;s readings set into a field of soil layers</p>
         </a>
       </li>
       <li data-face="rings">
         <a href="https://apps.garmin.com/apps/607da8f9-d15c-4116-982d-faa381de3d5f">
           <picture>
             <source srcset="img/rings-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/rings-cover.png" data-moving="img/rings-cover.png" data-still="img/rings-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/rings-cover.webp" data-moving="img/rings-cover.webp" data-still="img/rings-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Rings</h3>
-          <p>Your day in three rings: steps against your step goal, floors climbed against your floors goal and Body Battery out of 100…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Your day in three rings: steps against your step goal</p>
         </a>
       </li>
       <li data-face="daylight">
         <a href="https://apps.garmin.com/apps/91c393da-910d-43e9-986f-8c2bbc84994c">
-          <img src="img/daylight-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/daylight-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Daylight</h3>
-          <p>A 24-hour sun dial: noon at the top, midnight at the foot…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A 24-hour sun dial: noon at the top, midnight at the foot</p>
         </a>
       </li>
       <li data-face="horizon">
         <a href="https://apps.garmin.com/apps/c4305cc0-41b2-4604-9ab0-87e40858e8a4">
-          <img src="img/horizon-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/horizon-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Horizon</h3>
-          <p>The bezel is your next twelve hours, one segment an hour from the hour you&#x27;re in: day or night, and lit where rain is forecast…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The bezel is your next twelve hours</p>
         </a>
       </li>
       <li data-face="night-sky">
         <a href="https://apps.garmin.com/apps/a9a5898b-4678-42e7-bb82-3ac7f378b438">
-          <img src="img/nightsky-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/nightsky-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Night Sky</h3>
-          <p>The sky over you right now, worked out on the watch for this minute and the last place it knew: the Moon in its phase, Venus, Mars…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>The sky over you right now</p>
         </a>
       </li>
       <li data-face="today">
         <a href="https://apps.garmin.com/apps/b954d6a3-123c-4d78-ac5b-f61db6fe90d9">
-          <img src="img/today-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/today-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Today</h3>
-          <p>One plain list, top to bottom, and nothing else: any alarms set, the next sunrise or sunset, the date, the time in 24-hour form…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>One plain list, top to bottom, and nothing else</p>
         </a>
       </li>
       <li data-face="forage">
         <a href="https://apps.garmin.com/apps/65afb30e-8950-471a-bfda-65b926d8828f">
-          <img src="img/forage-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/forage-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Forage</h3>
-          <p>For beekeepers: whether your bees are flying right now, and the next good hours to open the hive.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>For beekeepers: whether your bees are flying right now</p>
         </a>
       </li>
     </ul>
@@ -1135,102 +1094,125 @@
   <section id="app" class="card">
     <h2>Glances and apps</h2>
     <p class="sub">Free, with no ads and nothing collected.</p>
-    <ul class="three">
+    <ul class="grid" style="--cols:5">
       <li data-face="burp">
         <a href="https://apps.garmin.com/apps/4fedc452-8f12-4e23-8e71-488ebfd43fcd">
-          <img src="img/burp-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/burp-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Burp</h3>
-          <p>A feed timer that cues the burp. Tap L or R to time a breastfeed, or Bottle for a bottle; double-tap above the letters to burp her…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A feed timer that cues the burp.</p>
         </a>
       </li>
       <li data-face="chargelog">
         <a href="https://apps.garmin.com/apps/ad9b2bae-dcae-4f47-b92f-709d309ebe91">
-          <img class="logo" src="img/chargelog-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img class="logo" src="img/chargelog-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">ChargeLog</h3>
-          <p>Records every charge your watch takes, and sends each one to its phone app.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Records every charge your watch takes</p>
         </a>
       </li>
       <li data-face="battery-planner">
         <a href="https://apps.garmin.com/apps/2b0600c0-1bcd-41db-b00b-1181a7407c1d">
           <picture>
             <source srcset="img/battery-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/battery-cover.png" data-moving="img/battery-cover.png" data-still="img/battery-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/battery-cover.webp" data-moving="img/battery-cover.webp" data-still="img/battery-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Battery Planner</h3>
           <p>Tells you when to charge, from how you use your own watch.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
         </a>
       </li>
       <li data-face="tally">
         <a href="https://apps.garmin.com/apps/f638472c-694c-42fd-8d16-d51708d7640d">
           <picture>
             <source srcset="img/tally-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/tally-cover.png" data-moving="img/tally-cover.png" data-still="img/tally-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/tally-cover.webp" data-moving="img/tally-cover.webp" data-still="img/tally-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Tally</h3>
-          <p>Buttons you make, one tap to log, and the pattern they draw over two weeks.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Buttons you make, one tap to log</p>
         </a>
       </li>
       <li data-face="sound-level">
         <a href="https://apps.garmin.com/apps/9c478432-859b-4d73-9e76-8193771fdd66">
-          <img src="img/sound-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/sound-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Sound Level</h3>
-          <p>An approximate sound level meter from the watch&#x27;s microphone, and how long the room is safe. Experimental.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>An approximate sound level meter from the watch&#x27;s microphone</p>
         </a>
       </li>
       <li data-face="stretching-god">
         <a href="https://apps.garmin.com/apps/23ceaee4-4ad6-4107-85dd-09e0e8deada4">
           <picture>
             <source srcset="img/stretch-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/stretch-cover.png" data-moving="img/stretch-cover.png" data-still="img/stretch-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/stretch-cover.webp" data-moving="img/stretch-cover.webp" data-still="img/stretch-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Stretching God</h3>
           <p>Guided stretching with a coach on your wrist.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
         </a>
       </li>
       <li data-face="sauna-and-steam">
         <a href="https://apps.garmin.com/apps/a5da0e99-f413-4173-8cb2-54e90a7ab815">
           <picture>
             <source srcset="img/sauna-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/sauna-cover.png" data-moving="img/sauna-cover.png" data-still="img/sauna-cover.jpg" alt="" width="500" height="500" loading="lazy">
+            <img src="img/sauna-cover.webp" data-moving="img/sauna-cover.webp" data-still="img/sauna-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Sauna and Steam</h3>
-          <p>Times a sauna or steam-room visit round by round, and measures how fast your heart rate comes down after each round.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Times a sauna or steam-room visit round by round</p>
         </a>
       </li>
       <li data-face="sun-and-moon">
         <a href="https://apps.garmin.com/apps/58e942b4-a87e-475d-a9d4-1cf8ec00551c">
-          <img src="img/sunmoon-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/sunmoon-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Sun and Moon</h3>
-          <p>Golden hour, blue hour and the Moon, worked out on the watch with no connection.</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>Golden hour, blue hour and the Moon</p>
         </a>
       </li>
       <li data-face="sun-compass">
         <a href="https://apps.garmin.com/apps/80bfaa63-896c-417b-be49-b961ed2b4af4">
-          <img src="img/suncompass-cover.jpg" alt="" width="500" height="500" loading="lazy">
+          <img src="img/suncompass-cover.jpg" alt="" width="320" height="320" loading="lazy">
           <h3 class="name">Sun Compass</h3>
-          <p>A compass rose that turns with the watch, with today&#x27;s path of the Sun drawn across it (tomorrow&#x27;s, once it has set)…</p>
-          <span class="go">In the Connect IQ store <span aria-hidden="true">→</span></span>
+          <p>A compass rose that turns with the watch</p>
         </a>
       </li>
     </ul>
   </section>
-  <p class="end">That's all 44.</p>
+  <p class="end">That's all 44. <a href="#ideas">Not here? Suggest what's next</a></p>
 </div>
 <p class="apart"><span>Not out yet</span></p>
 <section id="soon" class="card">
   <h2>Coming soon</h2>
-  <p class="sub">What's being made now.</p>
+  <p class="sub">What's on the way.</p>
   <div id="soon-texture" class="series">
     <h3>Texture</h3>
-    <p class="sub">A texture fills the screen and the time is the texture itself: fish scales turned to the light, sequins flipped to their other side, damask woven the other way, an engine-turned dial, a pinscreen, velvet brushed against the grain. Six faces, each free, and a Pro of each with four readings set into the texture.</p>
+    <p class="sub">Six faces where the time is the texture itself, each free, and a Pro of each with four readings. With Garmin for review now.</p>
+    <ul class="grid" style="--cols:3">
+      <li>
+        <img src="img/scales-cover.jpg" alt="" width="320" height="320" loading="lazy">
+        <h4 class="name">Scales</h4>
+        <p>The time in fish scales</p>
+      </li>
+      <li>
+        <img src="img/sequins-cover.jpg" alt="" width="320" height="320" loading="lazy">
+        <h4 class="name">Sequins</h4>
+        <p>The time in two-sided sequins: sequins fill the screen</p>
+      </li>
+      <li>
+        <img src="img/weave-cover.jpg" alt="" width="320" height="320" loading="lazy">
+        <h4 class="name">Weave</h4>
+        <p>The time in damask: cloth of one dye fills the screen</p>
+      </li>
+      <li>
+        <img src="img/guilloche-cover.jpg" alt="" width="320" height="320" loading="lazy">
+        <h4 class="name">Guilloché</h4>
+        <p>The time on an engine-turned dial</p>
+      </li>
+      <li>
+        <img src="img/pins-cover.jpg" alt="" width="320" height="320" loading="lazy">
+        <h4 class="name">Pins</h4>
+        <p>The time on a pinscreen: thousands of pins fill the screen</p>
+      </li>
+      <li>
+        <img src="img/nap-cover.jpg" alt="" width="320" height="320" loading="lazy">
+        <h4 class="name">Nap</h4>
+        <p>The time in velvet: pile fills the screen</p>
+      </li>
+    </ul>
   </div>
   <div id="soon-household" class="series">
     <h3>Household</h3>
@@ -1257,11 +1239,11 @@
     <div class="row"><input id="idea-text" name="text" type="text" maxlength="40" autocomplete="off" required aria-describedby="idea-note"><button type="submit">Add it</button></div>
   </form>
   <p class="said" role="status" aria-live="polite"></p>
-  <p class="note" id="idea-note">What you add is shown here for everyone, without your name, in 40 characters or fewer. Nothing that identifies you is kept.</p>
+  <p class="note" id="idea-note">No name or sign-in: what you add is shown to everyone, in 40 characters or fewer.</p>
 </section>
 </main>
 <footer>
-  <p>Each face above opens its listing in Garmin's Connect IQ store.</p>
+  <p>Each face above opens its listing in Garmin's Connect IQ store. <a href="#ideas">Suggest what's next</a>.</p>
   <p>Questions, requests and problems: <a href="mailto:bluffworksllc@gmail.com">bluffworksllc@gmail.com</a>. Bluff Works LLC.</p>
   <p>Not affiliated with or endorsed by Garmin. Garmin, fēnix, epix, Forerunner, Venu, vívoactive, Body Battery and Connect IQ are trademarks of Garmin Ltd. or its subsidiaries.</p>
 </footer>
@@ -1286,6 +1268,9 @@
         n.textContent = c.dataset.count; a.appendChild(n);
         if (c.classList.contains("on")) { a.className = "on"; now = c.firstChild.nodeValue; }   // the chip's short name
         list.appendChild(a);
+      });
+      [["#soon", "Coming soon"], ["#ideas", "What should be next?"]].forEach(function (p) {
+        var a = document.createElement("a"); a.href = p[0]; a.textContent = p[1]; a.className = "last"; list.appendChild(a);
       });
       menu.querySelector(".menu-now").textContent = now;
     }
@@ -1408,6 +1393,10 @@
         });
       }, { rootMargin: "-15% 0px -80% 0px" });
       document.querySelectorAll("section.card").forEach(function (s) { seen.observe(s); });
+      window.addEventListener("scroll", function () {
+        if (innerHeight + scrollY < document.documentElement.scrollHeight - 4) return;
+        chips.forEach(function (c) { c.classList.toggle("on", c.getAttribute("href") === "#ideas"); });
+      }, { passive: true });
     }
   })();
 </script>
@@ -1418,11 +1407,17 @@
     var URL = "https://garmin-ideas.loudounbees.workers.dev", box = document.getElementById("ideas");
     if (!box || !window.fetch || !window.JSON) return;
     var cloud = box.querySelector(".cloud"), form = box.querySelector(".suggest"),
-        input = form.querySelector("input"), said = box.querySelector(".said");
+        input = form.querySelector("input"), said = box.querySelector(".said"),
+        top = document.querySelector(".top-ideas"), topSaid = document.querySelector(".door-said");
     var mine = {};
     try { mine = JSON.parse(localStorage.getItem("ideas-wanted") || "{}"); } catch (e) {}
     function keep() { try { localStorage.setItem("ideas-wanted", JSON.stringify(mine)); } catch (e) {} }
-    function say(t) { said.textContent = t; }
+    // said where the tap was: in the door at the top or under the cloud (one live region speaks at a time)
+    function say(t, b) {
+      var here = (b && top && top.contains(b) && topSaid) ? topSaid : said;
+      (here === said ? topSaid : said).textContent = "";
+      here.textContent = t;
+    }
     function size(w, most) { var r = most > 1 ? Math.max(w - 1, 0) / (most - 1) : 0; return r > 0.66 ? 4 : r > 0.33 ? 3 : r > 0.1 ? 2 : 1; }
     function label(b, idea) {
       b.textContent = "";
@@ -1432,13 +1427,24 @@
       var v = document.createElement("span"); v.className = "vh"; v.textContent = idea.wants === 1 ? " person wants this" : " people want this";
       n.appendChild(v); b.appendChild(n);
     }
-    function pill(idea, most) {
-      var li = document.createElement("li"), b = document.createElement("button");
-      b.type = "button"; b.className = "idea w" + size(idea.wants, most); b.dataset.id = idea.id;
+    function button(idea, cls) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = cls; b.dataset.id = idea.id;
       b.setAttribute("aria-pressed", mine[idea.id] ? "true" : "false");
       label(b, idea);
       b.addEventListener("click", function () { want(b); });
-      li.appendChild(b); return li;
+      return b;
+    }
+    function pill(idea, most) {
+      var li = document.createElement("li");
+      li.appendChild(button(idea, "idea w" + size(idea.wants, most)));
+      return li;
+    }
+    // every button of an idea (the door's and the cloud's) shows the same
+    function show(idea) {
+      document.querySelectorAll('.idea[data-id="' + idea.id + '"]').forEach(function (x) {
+        x.setAttribute("aria-pressed", "true"); label(x, idea);
+      });
     }
     function post(path, body) {
       return fetch(URL + path, { method: "POST", headers: body ? { "Content-Type": "application/json" } : {},
@@ -1447,11 +1453,11 @@
     }
     function want(b) {
       var id = b.dataset.id, text = b.firstChild.nodeValue;
-      if (mine[id]) { say("You've already asked for “" + text + "”. Thank you!"); return; }
+      if (mine[id]) { say("You've already asked for “" + text + "”. Thank you!", b); return; }
       post("/ideas/" + id + "/want").then(function (r) {
-        if (r.idea) { mine[id] = 1; keep(); b.setAttribute("aria-pressed", "true"); label(b, r.idea); say("One more for “" + r.idea.text + "”. Thank you!"); }
-        else say(r.say || "That didn't go through; try again later.");
-      }).catch(function () { say("The ideas can't be reached just now; try again later."); });
+        if (r.idea) { mine[id] = 1; keep(); show(r.idea); say("One more for “" + r.idea.text + "”. Thank you!", b); }
+        else say(r.say || "That didn't go through; try again later.", b);
+      }).catch(function () { say("The ideas can't be reached just now; try again later.", b); });
     }
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -1461,7 +1467,7 @@
         if (!r.idea) { say(r.say || "That didn't go through; try again later."); return; }
         mine[r.idea.id] = 1; keep(); input.value = "";
         var there = cloud.querySelector('[data-id="' + r.idea.id + '"]');
-        if (there) { there.setAttribute("aria-pressed", "true"); label(there, r.idea); say("Someone had that idea too: one more for “" + r.idea.text + "”."); }
+        if (there) { show(r.idea); say("Someone had that idea too: one more for “" + r.idea.text + "”."); }
         else { cloud.appendChild(pill(r.idea, 1)); say("Thank you! “" + r.idea.text + "” is in the cloud."); }
       }).catch(function () { say("The ideas can't be reached just now; try again later."); });
     });
@@ -1473,6 +1479,14 @@
       cloud.textContent = "";
       list.forEach(function (i) { cloud.appendChild(pill(i, most)); });
       form.hidden = false;
+      // the door at the top: the three most wanted (the Worker gives them most wanted first)
+      if (top) {
+        top.textContent = "";
+        d.ideas.slice(0, 3).forEach(function (i) { top.appendChild(button(i, "idea w1")); });
+        var add = document.createElement("a"); add.href = "#ideas"; add.className = "add"; add.textContent = "Add yours";
+        add.addEventListener("click", function () { setTimeout(function () { input.focus({ preventScroll: true }); }, 400); });
+        top.appendChild(add); top.hidden = false;
+      }
     }).catch(function () { /* the stock ideas stay, as words */ });
   })();
 </script>
