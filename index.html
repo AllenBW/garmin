@@ -50,6 +50,30 @@
   #soon { border-color: rgba(255, 207, 90, 0.45); margin-top: 24px; }
   @media (hover: hover) { #soon:hover { border-color: rgba(255, 207, 90, 0.7); } }
   #soon > h2 { font-size: clamp(28px, 4.5vw, 40px); }
+
+  /* the ideas box: a still cloud of ideas, the most wanted the largest */
+  #ideas > h2 { font-size: clamp(26px, 4vw, 34px); }
+  ul.cloud { display: flex; flex-wrap: wrap; gap: 10px 10px; justify-content: center; align-items: center; margin: 8px 0 28px; }
+  ul.cloud li { scroll-margin-top: 96px; }
+  .idea { display: inline-flex; align-items: baseline; gap: 8px; color: var(--ink); background: none; font: inherit;
+          border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; line-height: 1.25; }
+  button.idea { cursor: pointer; }
+  button.idea:hover { border-color: #8a8276; }
+  button.idea[aria-pressed="true"] { border-color: var(--glow); color: var(--glow); }
+  .idea .n { color: var(--dim); font-size: 0.8em; font-variant-numeric: tabular-nums; }
+  button.idea[aria-pressed="true"] .n { color: var(--glow); }
+  .idea.w1 { font-size: 14px; } .idea.w2 { font-size: 16px; } .idea.w3 { font-size: 19px; } .idea.w4 { font-size: 23px; font-weight: 600; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .suggest { max-width: 34em; margin: 0 auto; }
+  .suggest label { display: block; font-size: 14px; color: var(--dim); margin-bottom: 6px; }
+  .suggest .row { display: flex; gap: 8px; }
+  .suggest input { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: #0b0a09; border: 1px solid var(--line);
+                   border-radius: 999px; padding: 9px 16px; }
+  .suggest input:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+  .suggest button { font: inherit; color: #000; background: var(--glow); border: 0; border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+  .said { min-height: 1.5em; text-align: center; margin: 12px 0 0; }
+  #ideas .note { color: var(--dim); font-size: 14px; text-align: center; margin: 8px auto 0; max-width: 40em; border: 0; padding: 0; }
+
   .series { margin-top: 36px; scroll-margin-top: 80px; }
   /* what the list is, where it ends, and the line between it and what isn't out yet */
   .showing, .end, .apart { width: calc(100% - 32px); max-width: 1088px; margin-left: auto; margin-right: auto; }
@@ -190,7 +214,7 @@
   <p class="lede">Watch faces and apps for Garmin's round AMOLED watches (fēnix 8 and 9, epix, Forerunner, Venu, vívoactive and more), from Bluff Works LLC.</p>
   <p class="ethos">Every face and app here is free but the Pros and Household's faces, with no ads and nothing collected from you, and the free faces' source is <a href="https://github.com/AllenBW/garmin-widgets">open for anyone to read</a>. A lot of hours go into each of these. If they've made you smile, a Pro is the way to support me making them. Thank you to everyone who has. Want a face to do something it doesn't? Write to <a href="mailto:bluffworksllc@gmail.com">bluffworksllc@gmail.com</a> and, if it can be done, I'll make it, for you and everyone who has it.</p>
   <p class="how">To get one, tap it: it opens in Garmin's Connect IQ store. Install it from the Connect IQ app on your phone, then choose it on your watch.</p>
-  <nav aria-label="About"><a href="https://github.com/AllenBW/garmin-widgets">Source</a><a href="mailto:bluffworksllc@gmail.com">bluffworksllc@gmail.com</a></nav>
+  <nav aria-label="About"><a href="#ideas">Suggest what's next</a><a href="https://github.com/AllenBW/garmin-widgets">Source</a><a href="mailto:bluffworksllc@gmail.com">bluffworksllc@gmail.com</a></nav>
   <a class="teaser" href="#soon"><span class="thumbs"></span><span><strong>Coming soon</strong> Texture: six faces where the time is the texture, and Household: more coming.</span></a>
 </header>
 <main>
@@ -1213,6 +1237,28 @@
     <p class="sub">Everyday things that show what your watch is sensing, and behave the way those things do: things you've never seen on a watch, that you understand at a glance. Toast is out, and more styles are coming to it: what else do you toast? Maybe a waffle. More Household faces are coming too.</p>
   </div>
 </section>
+<section id="ideas" class="card">
+  <h2>What should be next?</h2>
+  <p class="sub">Tap an idea you'd like on your wrist, or add your own in a few words. The more people want one, the bigger it grows.</p>
+  <ul class="cloud" aria-label="Ideas so far">
+    <li><span class="idea w1">Tide times for the beach</span></li>
+    <li><span class="idea w1">A world clock for travel</span></li>
+    <li><span class="idea w1">Stained glass</span></li>
+    <li><span class="idea w1">Marble</span></li>
+    <li><span class="idea w1">Wood grain</span></li>
+    <li><span class="idea w1">An aquarium</span></li>
+    <li><span class="idea w1">Weather radar</span></li>
+    <li><span class="idea w1">A fishing forecast</span></li>
+    <li><span class="idea w1">A golf scorecard</span></li>
+    <li><span class="idea w1">A pomodoro timer</span></li>
+  </ul>
+  <form class="suggest" hidden>
+    <label for="idea-text">Your idea</label>
+    <div class="row"><input id="idea-text" name="text" type="text" maxlength="40" autocomplete="off" required aria-describedby="idea-note"><button type="submit">Add it</button></div>
+  </form>
+  <p class="said" role="status" aria-live="polite"></p>
+  <p class="note" id="idea-note">What you add is shown here for everyone, without your name, in 40 characters or fewer. Nothing that identifies you is kept.</p>
+</section>
 </main>
 <footer>
   <p>Each face above opens its listing in Garmin's Connect IQ store.</p>
@@ -1363,6 +1409,71 @@
       }, { rootMargin: "-15% 0px -80% 0px" });
       document.querySelectorAll("section.card").forEach(function (s) { seen.observe(s); });
     }
+  })();
+</script>
+<script>
+  // The ideas box: the cloud from the Worker, a tap to want one, a box to add one. Without the Worker
+  // the stock ideas stay as words and the box stays hidden.
+  (function () {
+    var URL = "https://garmin-ideas.loudounbees.workers.dev", box = document.getElementById("ideas");
+    if (!box || !window.fetch || !window.JSON) return;
+    var cloud = box.querySelector(".cloud"), form = box.querySelector(".suggest"),
+        input = form.querySelector("input"), said = box.querySelector(".said");
+    var mine = {};
+    try { mine = JSON.parse(localStorage.getItem("ideas-wanted") || "{}"); } catch (e) {}
+    function keep() { try { localStorage.setItem("ideas-wanted", JSON.stringify(mine)); } catch (e) {} }
+    function say(t) { said.textContent = t; }
+    function size(w, most) { var r = most > 1 ? Math.max(w - 1, 0) / (most - 1) : 0; return r > 0.66 ? 4 : r > 0.33 ? 3 : r > 0.1 ? 2 : 1; }
+    function label(b, idea) {
+      b.textContent = "";
+      b.appendChild(document.createTextNode(idea.text));
+      if (!idea.wants) return;   // one of ours no one has asked for yet: no count
+      var n = document.createElement("span"); n.className = "n"; n.textContent = idea.wants;
+      var v = document.createElement("span"); v.className = "vh"; v.textContent = idea.wants === 1 ? " person wants this" : " people want this";
+      n.appendChild(v); b.appendChild(n);
+    }
+    function pill(idea, most) {
+      var li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button"; b.className = "idea w" + size(idea.wants, most); b.dataset.id = idea.id;
+      b.setAttribute("aria-pressed", mine[idea.id] ? "true" : "false");
+      label(b, idea);
+      b.addEventListener("click", function () { want(b); });
+      li.appendChild(b); return li;
+    }
+    function post(path, body) {
+      return fetch(URL + path, { method: "POST", headers: body ? { "Content-Type": "application/json" } : {},
+                                 body: body ? JSON.stringify(body) : undefined })
+        .then(function (r) { return r.json().catch(function () { return {}; }); });
+    }
+    function want(b) {
+      var id = b.dataset.id, text = b.firstChild.nodeValue;
+      if (mine[id]) { say("You've already asked for “" + text + "”. Thank you!"); return; }
+      post("/ideas/" + id + "/want").then(function (r) {
+        if (r.idea) { mine[id] = 1; keep(); b.setAttribute("aria-pressed", "true"); label(b, r.idea); say("One more for “" + r.idea.text + "”. Thank you!"); }
+        else say(r.say || "That didn't go through; try again later.");
+      }).catch(function () { say("The ideas can't be reached just now; try again later."); });
+    }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var text = input.value.trim();
+      if (!text) return;
+      post("/ideas", { text: text }).then(function (r) {
+        if (!r.idea) { say(r.say || "That didn't go through; try again later."); return; }
+        mine[r.idea.id] = 1; keep(); input.value = "";
+        var there = cloud.querySelector('[data-id="' + r.idea.id + '"]');
+        if (there) { there.setAttribute("aria-pressed", "true"); label(there, r.idea); say("Someone had that idea too: one more for “" + r.idea.text + "”."); }
+        else { cloud.appendChild(pill(r.idea, 1)); say("Thank you! “" + r.idea.text + "” is in the cloud."); }
+      }).catch(function () { say("The ideas can't be reached just now; try again later."); });
+    });
+    fetch(URL + "/ideas").then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ideas || !d.ideas.length) return;
+      var most = d.ideas.reduce(function (m, i) { return Math.max(m, i.wants); }, 1);
+      // the cloud in its own order (the newest last), not by count, so the large ones are spread through it
+      var list = d.ideas.slice().sort(function (a, b) { return a.id - b.id; });
+      cloud.textContent = "";
+      list.forEach(function (i) { cloud.appendChild(pill(i, most)); });
+      form.hidden = false;
+    }).catch(function () { /* the stock ideas stay, as words */ });
   })();
 </script>
 </body>
