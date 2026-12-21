@@ -246,7 +246,7 @@
   <p class="how">To get one, tap it: it opens in Garmin's Connect IQ store. Install it from the Connect IQ app on your phone, then choose it on your watch.</p>
   <nav aria-label="About"><a href="https://github.com/AllenBW/garmin-widgets">Source</a><a href="mailto:bluffworksllc@gmail.com">bluffworksllc@gmail.com</a></nav>
   <div class="doors">
-    <a class="teaser" href="#soon"><span class="thumbs"><img src="img/scales-cover.jpg" alt="" width="44" height="44"><img src="img/sequins-cover.jpg" alt="" width="44" height="44"><img src="img/weave-cover.jpg" alt="" width="44" height="44"><img src="img/guilloche-cover.jpg" alt="" width="44" height="44"></span><span><strong>Coming soon</strong> Texture: six faces where the time is the texture, and Household: more coming.</span></a>
+    <a class="teaser" href="#soon"><span class="thumbs"></span><span><strong>Coming soon</strong> Household: more coming.</span></a>
     <div class="door ideas-door">
       <a class="door-head" href="#ideas"><strong>What should be next?</strong> Tap an idea or add yours <span aria-hidden="true">↓</span></a>
       <div class="top-ideas" role="group" aria-label="The most wanted ideas" hidden></div>
@@ -261,7 +261,7 @@
       <button type="button" data-view="families" aria-pressed="true"><span class="w">By family</span><span class="n">Family</span></button>
       <button type="button" data-view="kind" aria-pressed="false"><span class="w">By kind</span><span class="n">Kind</span></button>
     </div>
-    <nav class="chips" aria-label="Sections"><a class="chip" data-for="families" data-title="Garden" data-count="6" href="#family-garden">Garden</a><a class="chip" data-for="families" data-title="Household" data-count="1" href="#family-household">Household</a><a class="chip" data-for="families" data-title="Terrain" data-count="3" href="#family-terrain">Terrain</a><a class="chip" data-for="families" data-title="Neon" data-count="6" href="#family-neon">Neon</a><a class="chip" data-for="families" data-title="The whole face" data-count="6" href="#family-whole">Whole face</a><a class="chip" data-for="families" data-title="The time is the picture" data-count="4" href="#family-picture">Time as picture</a><a class="chip" data-for="families" data-title="Sun and sky" data-count="5" href="#family-sky">Sun and sky</a><a class="chip" data-for="families" data-title="Every day" data-count="5" href="#family-everyday">Every day</a><a class="chip" data-for="families" data-title="Made for one job" data-count="8" href="#family-jobs">One job</a><a class="chip" data-for="kind" data-title="Paid faces" data-count="7" href="#pro">Paid faces</a><a class="chip" data-for="kind" data-title="Watch faces" data-count="28" href="#face">Watch faces</a><a class="chip" data-for="kind" data-title="Glances and apps" data-count="9" href="#app">Glances and apps</a></nav>
+    <nav class="chips" aria-label="Sections"><a class="chip" data-for="families" data-title="Texture" data-count="12" href="#family-texture">Texture</a><a class="chip" data-for="families" data-title="Garden" data-count="6" href="#family-garden">Garden</a><a class="chip" data-for="families" data-title="Household" data-count="1" href="#family-household">Household</a><a class="chip" data-for="families" data-title="Terrain" data-count="3" href="#family-terrain">Terrain</a><a class="chip" data-for="families" data-title="Neon" data-count="6" href="#family-neon">Neon</a><a class="chip" data-for="families" data-title="The whole face" data-count="6" href="#family-whole">Whole face</a><a class="chip" data-for="families" data-title="The time is the picture" data-count="4" href="#family-picture">Time as picture</a><a class="chip" data-for="families" data-title="Sun and sky" data-count="5" href="#family-sky">Sun and sky</a><a class="chip" data-for="families" data-title="Every day" data-count="5" href="#family-everyday">Every day</a><a class="chip" data-for="families" data-title="Made for one job" data-count="8" href="#family-jobs">One job</a><a class="chip" data-for="kind" data-title="Paid faces" data-count="13" href="#pro">Paid faces</a><a class="chip" data-for="kind" data-title="Watch faces" data-count="34" href="#face">Watch faces</a><a class="chip" data-for="kind" data-title="Glances and apps" data-count="9" href="#app">Glances and apps</a></nav>
     <details class="menu">
       <summary><span class="menu-now">Jump to</span></summary>
       <div class="menu-list"></div>
@@ -278,17 +278,150 @@
   <p class="told" role="status" aria-live="polite"></p>
 </div>
 <div id="families" class="view">
-  <p class="showing"><strong>44 faces and apps, by family.</strong> The newest family first.</p>
-  <section id="family-garden" class="card featured">
+  <p class="showing"><strong>56 faces and apps, by family.</strong> The newest family first.</p>
+  <section id="family-texture" class="card featured">
     <p class="when">Newest · December 2026</p>
+    <h2>Texture</h2>
+    <p class="sub">A texture fills the screen and the time is the texture itself. Hold the face and it ripples into its next colouring.</p>
+    <ul class="grid big" style="--cols:3">
+      <li id="face-scales" data-face="scales">
+        <a href="https://apps.garmin.com/apps/b4c6d5d1-7dc9-435b-bf52-12edbb3265ee">
+          <picture>
+            <source srcset="img/scales-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/scales-cover.webp" data-moving="img/scales-cover.webp" data-still="img/scales-cover.jpg" alt="" width="320" height="320" loading="eager" fetchpriority="high">
+          </picture>
+          <h3 class="name">Scales</h3>
+          <p>The time in fish scales</p>
+        </a>
+      </li>
+      <li id="face-sequins" data-face="sequins">
+        <a href="https://apps.garmin.com/apps/0827190d-dda0-4190-9eed-cdec82412e0d">
+          <picture>
+            <source srcset="img/sequins-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/sequins-cover.webp" data-moving="img/sequins-cover.webp" data-still="img/sequins-cover.jpg" alt="" width="320" height="320" loading="eager" fetchpriority="high">
+          </picture>
+          <h3 class="name">Sequins</h3>
+          <p>The time in two-sided sequins: sequins fill the screen</p>
+        </a>
+      </li>
+      <li id="face-weave" data-face="weave">
+        <a href="https://apps.garmin.com/apps/25864c90-e9e8-429a-ade3-0a096e2506c5">
+          <picture>
+            <source srcset="img/weave-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/weave-cover.webp" data-moving="img/weave-cover.webp" data-still="img/weave-cover.jpg" alt="" width="320" height="320" loading="eager" fetchpriority="high">
+          </picture>
+          <h3 class="name">Weave</h3>
+          <p>The time in damask: cloth of one dye fills the screen</p>
+        </a>
+      </li>
+      <li id="face-guilloch" data-face="guilloch">
+        <a href="https://apps.garmin.com/apps/c0bc0d16-3504-413d-a438-925ff3ceebbb">
+          <picture>
+            <source srcset="img/guilloche-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/guilloche-cover.webp" data-moving="img/guilloche-cover.webp" data-still="img/guilloche-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h3 class="name">Guilloché</h3>
+          <p>The time on an engine-turned dial</p>
+        </a>
+      </li>
+      <li id="face-pins" data-face="pins">
+        <a href="https://apps.garmin.com/apps/1666f229-adf1-469b-9a5c-0fcb87ef62ff">
+          <picture>
+            <source srcset="img/pins-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/pins-cover.webp" data-moving="img/pins-cover.webp" data-still="img/pins-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h3 class="name">Pins</h3>
+          <p>The time on a pinscreen: thousands of pins fill the screen</p>
+        </a>
+      </li>
+      <li id="face-nap" data-face="nap">
+        <a href="https://apps.garmin.com/apps/dec80c32-3348-4954-a4e9-bbe9171989f9">
+          <picture>
+            <source srcset="img/nap-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/nap-cover.webp" data-moving="img/nap-cover.webp" data-still="img/nap-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h3 class="name">Nap</h3>
+          <p>The time in velvet: pile fills the screen</p>
+        </a>
+      </li>
+    </ul>
+    <div class="pros" id="family-texture-pro">
+      <h3>Texture Pro <span class="price">$2.49 each</span></h3>
+      <p class="sub">The same faces with your readings on them, bought once through Garmin's store.</p>
+    <ul class="grid small" style="--cols:6">
+      <li id="face-scales-pro" data-face="scales-pro">
+        <a href="https://apps.garmin.com/apps/e0f59154-4048-48c3-9ee3-fe5a299def42">
+          <picture>
+            <source srcset="img/scalespro-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/scalespro-cover.webp" data-moving="img/scalespro-cover.webp" data-still="img/scalespro-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h4 class="name">Scales Pro<span class="price">$2.49</span></h4>
+          <p>Scales with four readings of your choosing</p>
+        </a>
+      </li>
+      <li id="face-sequins-pro" data-face="sequins-pro">
+        <a href="https://apps.garmin.com/apps/2284c68e-3c00-4ee5-b89c-75f7df0acfd4">
+          <picture>
+            <source srcset="img/sequinspro-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/sequinspro-cover.webp" data-moving="img/sequinspro-cover.webp" data-still="img/sequinspro-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h4 class="name">Sequins Pro<span class="price">$2.49</span></h4>
+          <p>Sequins with four readings of your choosing</p>
+        </a>
+      </li>
+      <li id="face-weave-pro" data-face="weave-pro">
+        <a href="https://apps.garmin.com/apps/df7e8e74-4973-4698-9c43-97b360394598">
+          <picture>
+            <source srcset="img/weavepro-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/weavepro-cover.webp" data-moving="img/weavepro-cover.webp" data-still="img/weavepro-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h4 class="name">Weave Pro<span class="price">$2.49</span></h4>
+          <p>Weave with four readings of your choosing</p>
+        </a>
+      </li>
+      <li id="face-guilloch-pro" data-face="guilloch-pro">
+        <a href="https://apps.garmin.com/apps/adbd4e8b-efab-4c7d-af39-dbb1da6abaa1">
+          <picture>
+            <source srcset="img/guillochepro-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/guillochepro-cover.webp" data-moving="img/guillochepro-cover.webp" data-still="img/guillochepro-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h4 class="name">Guilloché Pro<span class="price">$2.49</span></h4>
+          <p>Guilloché with four readings of your choosing</p>
+        </a>
+      </li>
+      <li id="face-pins-pro" data-face="pins-pro">
+        <a href="https://apps.garmin.com/apps/1764b484-6594-4b92-847e-75bf66fe7cce">
+          <picture>
+            <source srcset="img/pinspro-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/pinspro-cover.webp" data-moving="img/pinspro-cover.webp" data-still="img/pinspro-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h4 class="name">Pins Pro<span class="price">$2.49</span></h4>
+          <p>Pins with four readings of your choosing</p>
+        </a>
+      </li>
+      <li id="face-nap-pro" data-face="nap-pro">
+        <a href="https://apps.garmin.com/apps/21e75a6a-be39-4e73-ba8d-046bcc1b7399">
+          <picture>
+            <source srcset="img/nappro-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/nappro-cover.webp" data-moving="img/nappro-cover.webp" data-still="img/nappro-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h4 class="name">Nap Pro<span class="price">$2.49</span></h4>
+          <p>Nap with four readings of your choosing</p>
+        </a>
+      </li>
+    </ul>
+    </div>
+  </section>
+  <section id="family-garden" class="card">
+    <p class="when">December 2026</p>
     <h2>Garden</h2>
     <p class="sub">Plants that grow with your steps: a stage taller with each fifth of your goal, in flower when you pass it, and one plant changing each morning.</p>
-    <ul class="grid big" style="--cols:3">
+    <ul class="grid" style="--cols:3">
       <li id="face-terrarium" data-face="terrarium">
         <a href="https://apps.garmin.com/apps/87347868-584b-43fb-a018-67a5b8c2fcf1">
           <picture>
             <source srcset="img/gardenterrarium-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenterrarium-cover.webp" data-moving="img/gardenterrarium-cover.webp" data-still="img/gardenterrarium-cover.jpg" alt="" width="320" height="320" loading="eager" fetchpriority="high">
+            <img src="img/gardenterrarium-cover.webp" data-moving="img/gardenterrarium-cover.webp" data-still="img/gardenterrarium-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Terrarium</h3>
           <p>A garden under glass that grows with your day</p>
@@ -298,7 +431,7 @@
         <a href="https://apps.garmin.com/apps/969676cf-108e-450d-82c8-4bb1c198275d">
           <picture>
             <source srcset="img/gardenlandscape-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenlandscape-cover.webp" data-moving="img/gardenlandscape-cover.webp" data-still="img/gardenlandscape-cover.jpg" alt="" width="320" height="320" loading="eager" fetchpriority="high">
+            <img src="img/gardenlandscape-cover.webp" data-moving="img/gardenlandscape-cover.webp" data-still="img/gardenlandscape-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Garden</h3>
           <p>A garden on the horizon that grows with your day</p>
@@ -308,7 +441,7 @@
         <a href="https://apps.garmin.com/apps/0ccb53a5-4296-4cd9-8ed0-1eae4e2c77ba">
           <picture>
             <source srcset="img/gardenwreath-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenwreath-cover.webp" data-moving="img/gardenwreath-cover.webp" data-still="img/gardenwreath-cover.jpg" alt="" width="320" height="320" loading="eager" fetchpriority="high">
+            <img src="img/gardenwreath-cover.webp" data-moving="img/gardenwreath-cover.webp" data-still="img/gardenwreath-cover.jpg" alt="" width="320" height="320" loading="lazy">
           </picture>
           <h3 class="name">Wreath</h3>
           <p>The time in a wreath that grows with your day</p>
@@ -752,14 +885,74 @@
       </li>
     </ul>
   </section>
-  <p class="end">That's all 44. <a href="#ideas">Not here? Suggest what's next</a></p>
+  <p class="end">That's all 56. <a href="#ideas">Not here? Suggest what's next</a></p>
 </div>
 <div id="kind" class="view">
-  <p class="showing"><strong>The same 44, by kind.</strong> Pro faces, watch faces, then glances and apps; the newest first in each.</p>
+  <p class="showing"><strong>The same 56, by kind.</strong> Pro faces, watch faces, then glances and apps; the newest first in each.</p>
   <section id="pro" class="card">
     <h2>Paid faces</h2>
     <p class="sub">Neon with your day on it, Household's faces as they come, and Garden with your readings in among the plants. $2.49 to $2.99 each, once.</p>
-    <ul class="grid" style="--cols:4">
+    <ul class="grid" style="--cols:5">
+      <li data-face="scales-pro">
+        <a href="https://apps.garmin.com/apps/e0f59154-4048-48c3-9ee3-fe5a299def42">
+          <picture>
+            <source srcset="img/scalespro-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/scalespro-cover.webp" data-moving="img/scalespro-cover.webp" data-still="img/scalespro-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h3 class="name">Scales Pro<span class="price">$2.49</span></h3>
+          <p>Scales with four readings of your choosing</p>
+        </a>
+      </li>
+      <li data-face="sequins-pro">
+        <a href="https://apps.garmin.com/apps/2284c68e-3c00-4ee5-b89c-75f7df0acfd4">
+          <picture>
+            <source srcset="img/sequinspro-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/sequinspro-cover.webp" data-moving="img/sequinspro-cover.webp" data-still="img/sequinspro-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h3 class="name">Sequins Pro<span class="price">$2.49</span></h3>
+          <p>Sequins with four readings of your choosing</p>
+        </a>
+      </li>
+      <li data-face="weave-pro">
+        <a href="https://apps.garmin.com/apps/df7e8e74-4973-4698-9c43-97b360394598">
+          <picture>
+            <source srcset="img/weavepro-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/weavepro-cover.webp" data-moving="img/weavepro-cover.webp" data-still="img/weavepro-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h3 class="name">Weave Pro<span class="price">$2.49</span></h3>
+          <p>Weave with four readings of your choosing</p>
+        </a>
+      </li>
+      <li data-face="guilloch-pro">
+        <a href="https://apps.garmin.com/apps/adbd4e8b-efab-4c7d-af39-dbb1da6abaa1">
+          <picture>
+            <source srcset="img/guillochepro-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/guillochepro-cover.webp" data-moving="img/guillochepro-cover.webp" data-still="img/guillochepro-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h3 class="name">Guilloché Pro<span class="price">$2.49</span></h3>
+          <p>Guilloché with four readings of your choosing</p>
+        </a>
+      </li>
+      <li data-face="pins-pro">
+        <a href="https://apps.garmin.com/apps/1764b484-6594-4b92-847e-75bf66fe7cce">
+          <picture>
+            <source srcset="img/pinspro-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/pinspro-cover.webp" data-moving="img/pinspro-cover.webp" data-still="img/pinspro-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h3 class="name">Pins Pro<span class="price">$2.49</span></h3>
+          <p>Pins with four readings of your choosing</p>
+        </a>
+      </li>
+      <li data-face="nap-pro">
+        <a href="https://apps.garmin.com/apps/21e75a6a-be39-4e73-ba8d-046bcc1b7399">
+          <picture>
+            <source srcset="img/nappro-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/nappro-cover.webp" data-moving="img/nappro-cover.webp" data-still="img/nappro-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h3 class="name">Nap Pro<span class="price">$2.49</span></h3>
+          <p>Nap with four readings of your choosing</p>
+        </a>
+      </li>
       <li data-face="terrarium-pro">
         <a href="https://apps.garmin.com/apps/c654ee1d-d0d3-4f68-8358-b2a51663d8c6">
           <picture>
@@ -836,6 +1029,66 @@
     <h2>Watch faces</h2>
     <p class="sub">Free, with no ads and nothing collected.</p>
     <ul class="grid" style="--cols:5">
+      <li data-face="scales">
+        <a href="https://apps.garmin.com/apps/b4c6d5d1-7dc9-435b-bf52-12edbb3265ee">
+          <picture>
+            <source srcset="img/scales-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/scales-cover.webp" data-moving="img/scales-cover.webp" data-still="img/scales-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h3 class="name">Scales</h3>
+          <p>The time in fish scales</p>
+        </a>
+      </li>
+      <li data-face="sequins">
+        <a href="https://apps.garmin.com/apps/0827190d-dda0-4190-9eed-cdec82412e0d">
+          <picture>
+            <source srcset="img/sequins-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/sequins-cover.webp" data-moving="img/sequins-cover.webp" data-still="img/sequins-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h3 class="name">Sequins</h3>
+          <p>The time in two-sided sequins: sequins fill the screen</p>
+        </a>
+      </li>
+      <li data-face="weave">
+        <a href="https://apps.garmin.com/apps/25864c90-e9e8-429a-ade3-0a096e2506c5">
+          <picture>
+            <source srcset="img/weave-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/weave-cover.webp" data-moving="img/weave-cover.webp" data-still="img/weave-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h3 class="name">Weave</h3>
+          <p>The time in damask: cloth of one dye fills the screen</p>
+        </a>
+      </li>
+      <li data-face="guilloch">
+        <a href="https://apps.garmin.com/apps/c0bc0d16-3504-413d-a438-925ff3ceebbb">
+          <picture>
+            <source srcset="img/guilloche-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/guilloche-cover.webp" data-moving="img/guilloche-cover.webp" data-still="img/guilloche-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h3 class="name">Guilloché</h3>
+          <p>The time on an engine-turned dial</p>
+        </a>
+      </li>
+      <li data-face="pins">
+        <a href="https://apps.garmin.com/apps/1666f229-adf1-469b-9a5c-0fcb87ef62ff">
+          <picture>
+            <source srcset="img/pins-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/pins-cover.webp" data-moving="img/pins-cover.webp" data-still="img/pins-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h3 class="name">Pins</h3>
+          <p>The time on a pinscreen: thousands of pins fill the screen</p>
+        </a>
+      </li>
+      <li data-face="nap">
+        <a href="https://apps.garmin.com/apps/dec80c32-3348-4954-a4e9-bbe9171989f9">
+          <picture>
+            <source srcset="img/nap-cover.jpg" media="(prefers-reduced-motion: reduce)">
+            <img src="img/nap-cover.webp" data-moving="img/nap-cover.webp" data-still="img/nap-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          </picture>
+          <h3 class="name">Nap</h3>
+          <p>The time in velvet: pile fills the screen</p>
+        </a>
+      </li>
       <li data-face="terrarium">
         <a href="https://apps.garmin.com/apps/87347868-584b-43fb-a018-67a5b8c2fcf1">
           <picture>
@@ -1172,48 +1425,12 @@
       </li>
     </ul>
   </section>
-  <p class="end">That's all 44. <a href="#ideas">Not here? Suggest what's next</a></p>
+  <p class="end">That's all 56. <a href="#ideas">Not here? Suggest what's next</a></p>
 </div>
 <p class="apart"><span>Not out yet</span></p>
 <section id="soon" class="card">
   <h2>Coming soon</h2>
   <p class="sub">What's on the way.</p>
-  <div id="soon-texture" class="series">
-    <h3>Texture</h3>
-    <p class="sub">Six faces where the time is the texture itself, each free, and a Pro of each with four readings. With Garmin for review now.</p>
-    <ul class="grid" style="--cols:3">
-      <li>
-        <img src="img/scales-cover.jpg" alt="" width="320" height="320" loading="lazy">
-        <h4 class="name">Scales</h4>
-        <p>The time in fish scales</p>
-      </li>
-      <li>
-        <img src="img/sequins-cover.jpg" alt="" width="320" height="320" loading="lazy">
-        <h4 class="name">Sequins</h4>
-        <p>The time in two-sided sequins: sequins fill the screen</p>
-      </li>
-      <li>
-        <img src="img/weave-cover.jpg" alt="" width="320" height="320" loading="lazy">
-        <h4 class="name">Weave</h4>
-        <p>The time in damask: cloth of one dye fills the screen</p>
-      </li>
-      <li>
-        <img src="img/guilloche-cover.jpg" alt="" width="320" height="320" loading="lazy">
-        <h4 class="name">Guilloché</h4>
-        <p>The time on an engine-turned dial</p>
-      </li>
-      <li>
-        <img src="img/pins-cover.jpg" alt="" width="320" height="320" loading="lazy">
-        <h4 class="name">Pins</h4>
-        <p>The time on a pinscreen: thousands of pins fill the screen</p>
-      </li>
-      <li>
-        <img src="img/nap-cover.jpg" alt="" width="320" height="320" loading="lazy">
-        <h4 class="name">Nap</h4>
-        <p>The time in velvet: pile fills the screen</p>
-      </li>
-    </ul>
-  </div>
   <div id="soon-household" class="series">
     <h3>Household</h3>
     <p class="sub">Everyday things that show what your watch is sensing, and behave the way those things do: things you've never seen on a watch, that you understand at a glance. Toast is out, and more styles are coming to it: what else do you toast? Maybe a waffle. More Household faces are coming too.</p>
