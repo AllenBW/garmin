@@ -169,6 +169,8 @@
   @media (prefers-reduced-motion: reduce) { li.spot { animation: none; } }
   img, .blank { display: block; width: 100%; height: auto; aspect-ratio: 1; }
   li img { border-radius: 50%; background: #000; }
+  /* the piece the mouse is on, marked as in the gallery */
+  @media (hover: hover) { li a:hover img { box-shadow: 0 0 0 3px #fff, 0 0 0 7px #c92f16; } li a:hover .name { color: #b52a14; } }
   .blank { border: 1px solid var(--line); border-radius: 50%; }
   li img.logo { border-radius: 22%; }
   .name { font-size: 17px; font-weight: 600; margin: 12px 0 4px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }

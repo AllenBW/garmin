@@ -26,11 +26,16 @@ html.gal #places { position: fixed; }
 #cue button:focus-visible, #rooms button:focus-visible { outline: 3px solid #0a5cff; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { #cue .big::after { animation: none; opacity: 0; } }
 #rooms button::after { content: ""; position: absolute; inset: -8px 0; }
-#rooms button { position: absolute; transform: translate(-50%, -50%); min-height: 26px; padding: 0 10px; font: inherit; font-size: 13px; font-weight: 600; color: #141414; background: #fff; border: 0; border-radius: 16px; white-space: nowrap; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.25), 0 3px 10px rgba(0,0,0,.15); }
+#rooms button { position: absolute; transform: translate(4px, -62%); min-height: 24px; padding: 0 10px; font: inherit; font-size: 13px; font-weight: 600; color: #141414; background: #fff; border: 0; border-radius: 16px; white-space: nowrap; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.25), 0 3px 10px rgba(0,0,0,.15); }
 #controls .slide { pointer-events: auto; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; background: #fff; border-radius: 22px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 4px 14px rgba(0,0,0,.12); }
 #controls input { width: min(210px, 42vw); height: 44px; margin: 0; accent-color: #141414; }
 @media (max-width: 480px) { #places { gap: 4px; } #places a { padding: 0 10px; font-size: 14px; } #places small { font-size: 11px; } }
 @media (max-width: 374px) { #places a { padding: 0 7px; } }
+#rooms button.on { background: #c92f16; color: #fff; }
+/* the piece the mouse is on */
+#pick { position: absolute; left: 0; top: 0; z-index: 1; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 3px #fff, 0 0 0 7px #c92f16, 0 6px 30px 6px rgba(0,0,0,.45); }
+#pick[hidden] { display: none; }
+#pick span { position: absolute; top: calc(100% + 13px); transform: translateX(-50%); padding: 4px 11px; font-size: 14px; font-weight: 700; line-height: 1.3; white-space: nowrap; color: #fff; background: #c92f16; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.35); } #pick span.over { top: auto; bottom: calc(100% + 13px); }
 /* what to do, beside where to do it */
 #tip { position: absolute; z-index: 2; transform: translate(-50%, -50%); padding: 11px 18px; font-size: 16px; font-weight: 700; color: #fff; background: #c92f16; border-radius: 24px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 4px rgba(0,0,0,.3), 0 8px 26px rgba(0,0,0,.4); }
 /* what this view shows */
@@ -59,4 +64,4 @@ html.gal #places { position: fixed; }
   #foot { left: 12px; bottom: 10px; width: min(416px, 42vw); gap: 7px; } #places { left: 12px; top: 8px; } #label { padding: 9px 12px; gap: 8px; } #label h2 { font-size: 18px; } #label p { font-size: 13px; line-height: 1.25; margin-top: 2px; }
   #title { top: 18px; right: 14px; font-size: 21px; } #oclock { font-size: 34px; } #oclock small { font-size: 14px; margin-top: 3px; } #controls button { padding: 0 11px; }
 }
-@media (max-width: 374px) { #rooms button { font-size: 12px; padding: 0 7px; } }
+@media (max-width: 480px) { #rooms button { font-size: 11.5px; padding: 0 6px; min-height: 21px; transform: translate(0, -62%); } } @media (max-width: 374px) { #rooms button { font-size: 10.5px; padding: 0 5px; } }

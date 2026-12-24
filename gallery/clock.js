@@ -86,6 +86,6 @@ function drawClock(g, box, s, v) {
   if (kr > 6) { g.save(); g.beginPath(); g.arc(kx, ky, kr, 0, TAU); g.fillStyle = "#000"; g.fill(); g.save(); g.clip(); if (s.min < v.n && v.sheet) { const c = v.cell(s.min); g.drawImage(v.sheet, c[0], c[1], 256, 256, kx - kr, ky - kr, kr * 2, kr * 2); } g.restore(); g.strokeStyle = "#fff"; g.lineWidth = 3; g.stroke(); g.restore(); }
   if (s.hand === "touch") { g.fillStyle = "rgba(255,255,255,.5)"; g.strokeStyle = "rgba(0,0,0,.55)"; g.lineWidth = 2; g.beginPath(); g.arc(kx, ky, 24, 0, TAU); g.fill(); g.stroke(); }
   else if (s.hand) { g.save(); g.translate(kx + 6, ky + 8); g.scale(2, 2); g.beginPath(); for (const [i, p] of [[0, 0], [0, 17], [4, 13.4], [6.9, 19.6], [9.7, 18.3], [6.9, 12.2], [12.2, 12.2]].entries()) i ? g.lineTo(...p) : g.moveTo(...p); g.closePath(); g.fillStyle = "#000"; g.strokeStyle = "#fff"; g.lineWidth = 1.6; g.lineJoin = "round"; g.fill(); g.stroke(); g.restore(); }
-  return { cx, cy, R, rc, kx, ky, ka };
+  return { cx, cy, R, rc, kx, ky, ka, spot: m => [cx + Math.cos(A[m]) * rr, cy + Math.sin(A[m]) * rr, q[m] * o] };
 }
 if (typeof module !== "undefined") module.exports = { drawClock };
