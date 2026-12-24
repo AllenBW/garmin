@@ -10,18 +10,25 @@
 <meta property="og:url" content="https://allenbw.github.io/garmin/">
 <meta property="og:title" content="AllenBW: Garmin watch faces">
 <meta property="og:description" content="Watch faces and apps for Garmin's round AMOLED watches by AllenBW. Most are free, with no ads and nothing collected; Pro faces from $2.49.">
-<meta property="og:image" content="https://allenbw.github.io/garmin/img/sign-cover.jpg">
-<meta property="og:image:width" content="320">
-<meta property="og:image:height" content="320">
-<meta name="twitter:card" content="summary">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#000000">
+<meta property="og:image" content="https://allenbw.github.io/garmin/gallery/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f3f4f3">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+  // the gallery comes up at once, unless the address is a place in the catalogue
+  if (!/^#(families|kind|pro|face|app|soon|ideas|catalogue|soon-.*)$/.test(location.hash) && window.CSS && CSS.supports("inset", "0")) document.documentElement.className = "gal";
+</script>
+<link rel="stylesheet" href="gallery/gallery.css">
 <style>
-  :root { --bg: #000; --ink: #ece7df; --dim: #8f897f; --rule: #24211d; --line: #625c54; --glow: #ffcf5a; }
+  /* the catalogue: ink on the gallery's white wall (it was light on black until the gallery, 2026-12: the
+     covers' black squares needed a black page; the pieces are round pictures now) */
+  :root { --bg: #f3f4f3; --ink: #141414; --dim: #5b5c60; --rule: #d9dbd8; --line: #8b8d8a; --glow: #b52a14; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
          font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -30,7 +37,7 @@
   a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; border-radius: 4px; }
   .chip:focus-visible, .views button:focus-visible, .menu summary:focus-visible { border-radius: 999px; }
   header, section, footer { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
-  header { padding-top: 48px; padding-bottom: 28px; }
+  header { padding-top: 84px; padding-bottom: 28px; }   /* the ways to look are above it */
   h1 { font-size: clamp(34px, 5vw, 48px); line-height: 1; margin: 0 0 10px; letter-spacing: -0.02em; font-weight: 700; }
   .lede { color: var(--dim); font-size: 18px; margin: 0 0 28px; max-width: 42em; }
   .ethos { max-width: 46em; font-size: 16px; margin: 0 0 12px; }
@@ -40,15 +47,15 @@
   header nav a { text-decoration: none; }
   header nav a:hover { color: var(--ink); }
   section.card { width: calc(100% - 32px); max-width: 1088px; margin: 20px auto; padding: 32px 28px 36px;
-                 border: 1px solid #1c1a17; border-radius: 20px; scroll-margin-top: 80px;
-                 transition: border-color 0.25s; }   /* no background: the covers' black must stay the page's */
-  section.card.featured { border-color: #3a3122; }
+                 border: 1px solid #dcdedb; border-radius: 20px; scroll-margin-top: 80px;
+                 transition: border-color 0.25s; }   
+  section.card.featured { border-color: #c3c5c2; }
   @media (hover: hover) {
-    section.card:hover { border-color: #3f3a33; }
-    section.card.featured:hover { border-color: #5c4c2c; }
+    section.card:hover { border-color: #a9aba8; }
+    section.card.featured:hover { border-color: #8b8d8a; }
   }
-  #soon { border-color: rgba(255, 207, 90, 0.45); margin-top: 24px; }
-  @media (hover: hover) { #soon:hover { border-color: rgba(255, 207, 90, 0.7); } }
+  #soon { border-color: rgba(181, 42, 20, 0.45); margin-top: 24px; }
+  @media (hover: hover) { #soon:hover { border-color: rgba(181, 42, 20, 0.7); } }
   #soon > h2 { font-size: clamp(28px, 4.5vw, 40px); }
 
   /* the ideas box: a still cloud of ideas, the most wanted the largest */
@@ -58,7 +65,7 @@
   .idea { display: inline-flex; align-items: baseline; gap: 8px; color: var(--ink); background: none; font: inherit;
           border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; line-height: 1.25; }
   button.idea { cursor: pointer; }
-  button.idea:hover { border-color: #8a8276; }
+  button.idea:hover { border-color: var(--ink); }
   button.idea[aria-pressed="true"] { border-color: var(--glow); color: var(--glow); }
   .idea .n { color: var(--dim); font-size: 0.8em; font-variant-numeric: tabular-nums; }
   button.idea[aria-pressed="true"] .n { color: var(--glow); }
@@ -67,10 +74,10 @@
   .suggest { max-width: 34em; margin: 0 auto; }
   .suggest label { display: block; font-size: 14px; color: var(--dim); margin-bottom: 6px; }
   .suggest .row { display: flex; gap: 8px; }
-  .suggest input { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: #0b0a09; border: 1px solid var(--line);
+  .suggest input { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--line);
                    border-radius: 999px; padding: 9px 16px; }
   .suggest input:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
-  .suggest button { font: inherit; color: #000; background: var(--glow); border: 0; border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+  .suggest button { font: inherit; color: #fff; background: var(--glow); border: 0; border-radius: 999px; padding: 9px 18px; cursor: pointer; }
   .said { min-height: 1.5em; text-align: center; margin: 12px 0 0; }
   #ideas .note { color: var(--dim); font-size: 14px; text-align: center; margin: 8px auto 0; max-width: 40em; border: 0; padding: 0; }
 
@@ -83,16 +90,16 @@
   .end { margin-top: 24px; margin-bottom: 0; color: var(--dim); font-size: 14px; text-align: center; }
   .apart { display: flex; align-items: center; gap: 16px; margin-top: 56px; margin-bottom: 0; color: var(--glow);
            font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
-  .apart::before, .apart::after { content: ""; flex: 1; height: 1px; background: rgba(255, 207, 90, 0.35); }
+  .apart::before, .apart::after { content: ""; flex: 1; height: 1px; background: rgba(181, 42, 20, 0.35); }
   /* A switch of view (the script's switchTo) has to be followable: a slow cross-fade, the card
      being read kept where it is and ringed for a moment, and a line under the bar saying what
      happened. No card travels: cards gliding to their new places were tried and were jarring,
      and a quarter-second fade was too quick to follow (the owner, 2026-11-30). */
   .bar { view-transition-name: bar; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.8s; animation-timing-function: ease-in-out; }
-  li.kept { outline: 2px solid rgba(255, 207, 90, 0.7); outline-offset: 8px; animation: spot 3s ease-out forwards; }
+  li.kept { outline: 2px solid rgba(181, 42, 20, 0.7); outline-offset: 8px; animation: spot 3s ease-out forwards; }
   .told { position: absolute; left: 0; right: 0; top: 100%; width: fit-content; max-width: calc(100% - 32px);
-          margin: 10px auto 0; padding: 7px 16px; border-radius: 999px; background: #14120f; border: 1px solid var(--line);
+          margin: 10px auto 0; padding: 7px 16px; border-radius: 999px; background: #fff; border: 1px solid var(--line);
           color: var(--ink); font-size: 14px; text-align: center; opacity: 0; transition: opacity 0.5s; pointer-events: none; }
   .told.on { opacity: 1; }
   .view.swap { animation: swap 0.8s ease-in-out; }
@@ -101,7 +108,7 @@
   .pros { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--rule); scroll-margin-top: 80px; }
   .pros h3 { font-size: 20px; margin: 0 0 6px; display: flex; gap: 10px; align-items: baseline; }
   .series h3 { font-size: 22px; margin: 0 0 6px; }
-  .bar { position: sticky; top: 0; z-index: 10; background: rgba(0, 0, 0, 0.86);
+  .bar { position: sticky; top: 0; z-index: 10; background: rgba(243, 244, 243, 0.92);
          -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
   .bar-in { position: relative; max-width: 1120px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 10px;
             align-items: center; }
@@ -120,37 +127,27 @@
   .menu summary:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
   .menu-now { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .menu-list { position: absolute; left: 16px; right: 16px; top: calc(100% + 6px); max-width: 380px; max-height: 70vh;
-               overflow-y: auto; background: #0b0a09; border: 1px solid var(--line); border-radius: 14px; padding: 6px;
-               box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7); }
+               overflow-y: auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 6px;
+               box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2); }
   .menu-list a { display: flex; justify-content: space-between; gap: 16px; padding: 10px 12px; border-radius: 10px;
                  text-decoration: none; color: var(--ink); }
-  .menu-list a:hover, .menu-list a.on { background: #1a1815; }
+  .menu-list a:hover, .menu-list a.on { background: #ececea; }
   .menu-list a span { color: var(--dim); }
   .chip { font-size: 14px; color: var(--dim); text-decoration: none; padding: 5px 12px; border-radius: 999px;
           border: 1px solid transparent; white-space: nowrap; }
   .chip:hover { color: var(--ink); }
   .chip.on { color: var(--ink); border-color: var(--line); }
-  .chip.soon { color: var(--glow); border-color: rgba(255, 207, 90, 0.35); flex: none; }
+  .chip.soon { color: var(--glow); border-color: rgba(181, 42, 20, 0.35); flex: none; }
   .bar .n { display: none; }   /* the short words a phone's bar has room for */
   .tail { display: flex; gap: 8px; align-items: center; flex: none; margin-left: auto; }
-  /* The pause button: every moving cover stops (its still picture) or plays, the choice kept
-     in the browser. Not shown where less motion is already asked for: the covers are still. */
-  .motion { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--dim);
-            cursor: pointer; display: grid; place-items: center; padding: 0; }
-  .motion svg { fill: currentColor; }
-  .motion:hover { color: var(--ink); }
-  .motion .i-play, .motion[aria-pressed="true"] .i-pause { display: none; }
-  .motion[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); }
-  .motion[aria-pressed="true"] .i-play { display: block; }
-  @media (prefers-reduced-motion: reduce) { .motion { display: none; } }
   .chip.soon.on { border-color: var(--glow); }
   .teaser { display: flex; align-items: center; gap: 14px; margin-top: 24px; padding: 10px 16px 10px 12px; max-width: 40em;
-            border: 1px solid rgba(255, 207, 90, 0.3); border-radius: 14px; text-decoration: none; color: var(--dim);
+            border: 1px solid rgba(181, 42, 20, 0.3); border-radius: 14px; text-decoration: none; color: var(--dim);
             transition: border-color 0.25s; }
   .teaser:hover, .teaser:focus-visible { border-color: var(--glow); color: var(--ink); }
   .teaser strong { color: var(--glow); font-weight: 600; margin-right: 4px; }
   .thumbs { display: flex; flex: none; }
-  .thumbs img { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #000; margin-left: -12px; background: #000; }
+  .thumbs img { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--bg); margin-left: -12px; background: #000; }
   .thumbs img:first-child { margin-left: 0; }
   h2 { font-size: 28px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
   .sub { color: var(--dim); margin: 0 0 24px; max-width: 42em; }
@@ -170,10 +167,10 @@
   li.spot { outline: 2px solid var(--glow); outline-offset: 8px; animation: spot 4.5s ease-out forwards; }
   @keyframes spot { 0%, 70% { outline-color: var(--glow); } 100% { outline-color: transparent; } }
   @media (prefers-reduced-motion: reduce) { li.spot { animation: none; } }
-  picture { display: block; }
   img, .blank { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+  li img { border-radius: 50%; background: #000; }
   .blank { border: 1px solid var(--line); border-radius: 50%; }
-  img.logo { border-radius: 22%; }
+  li img.logo { border-radius: 22%; }
   .name { font-size: 17px; font-weight: 600; margin: 12px 0 4px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
   .price { font-size: 13px; color: var(--glow); border: 1px solid currentColor; border-radius: 6px; padding: 0 6px; }
   li p { color: var(--dim); margin: 0; font-size: 14px; line-height: 1.45;
@@ -185,7 +182,7 @@
   /* the two doors under the header: Coming soon, and what should be next (the ideas) */
   .doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; max-width: 1000px; }
   .doors .teaser { margin-top: 0; max-width: none; }
-  .door { border: 1px solid rgba(255, 207, 90, 0.35); border-radius: 16px; padding: 10px 16px; }
+  .door { border: 1px solid rgba(181, 42, 20, 0.35); border-radius: 16px; padding: 10px 16px; }
   .door-head { display: block; color: var(--dim); text-decoration: none; }
   .door-head:hover, .door-head:focus-visible { color: var(--ink); }
   .door-head strong { color: var(--glow); font-weight: 600; margin-right: 4px; }
@@ -214,18 +211,17 @@
            color: var(--dim); font-size: 14px; }
   footer p { margin: 0 0 6px; }
   @media (max-width: 600px) {
-    header { padding-top: 36px; padding-bottom: 24px; }
+    header { padding-top: 76px; padding-bottom: 24px; }
     .lede, .ethos { font-size: 16px; }
     .lede { margin-bottom: 16px; }
     section.card { width: calc(100% - 24px); margin: 14px auto; padding: 24px 14px 28px; border-radius: 16px;
-                   border-color: #26231f; }
+                   border-color: #d3d5d2; }
     .teaser { gap: 10px; font-size: 15px; }
     .bar-in { gap: 8px; padding: 8px 12px; }
     .views { padding-right: 8px; }
     .views button, .chip, .menu summary { font-size: 13px; padding: 8px 11px; }   /* 36 px tall: a thumb's target */
     .bar .w { display: none; }
     .bar .n { display: inline; }
-    .motion { width: 36px; height: 36px; }
     .menu-list { left: 12px; right: 12px; }
     .thumbs img { width: 36px; height: 36px; margin-left: -10px; }
     ul.grid, ul.grid.big { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
@@ -239,6 +235,15 @@
 </style>
 </head>
 <body>
+<nav id="places" aria-label="Ways to look" hidden><a id="to-wall" href="#wall">Too close <small>the newest</small></a><a id="to-building" href="#building">Building <small>the families</small></a><a id="to-clock" href="#clock">Sixty <small>one a minute</small></a><a id="to-catalogue" href="#catalogue">Catalogue <small>the list</small></a></nav>
+<div id="gallery">
+  <main id="stage" aria-label="The gallery"></main>
+  <div id="rooms"></div>
+  <section id="cue" aria-label="Where you are standing" hidden></section>
+  <h2 id="title" hidden></h2><div id="tip" role="status" hidden></div>
+  <div id="foot"><div id="oclock" hidden><span></span><small></small></div><section id="label" aria-live="polite" hidden></section><div id="controls"></div></div>
+</div>
+<div id="catalogue">
 <header>
   <h1>AllenBW</h1>
   <p class="lede">Watch faces and apps for Garmin's round AMOLED watches (fēnix 8 and 9, epix, Forerunner, Venu, vívoactive and more), from Bluff Works LLC.</p>
@@ -267,10 +272,6 @@
       <div class="menu-list"></div>
     </details>
     <div class="tail">
-      <button type="button" class="motion" aria-pressed="false" aria-label="Pause the moving pictures" title="Pause the moving pictures" hidden>
-        <svg class="i-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3" y="2.5" width="3.4" height="11" rx="1"/><rect x="9.6" y="2.5" width="3.4" height="11" rx="1"/></svg>
-        <svg class="i-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 2.6v10.8a.6.6 0 0 0 .9.5l8.6-5.4a.6.6 0 0 0 0-1L5.4 2.1a.6.6 0 0 0-.9.5z"/></svg>
-      </button>
       <a class="chip soon" href="#soon"><span class="w">Coming soon</span><span class="n">Soon</span></a>
       <a class="chip idea-chip" href="#ideas">Ideas</a>
     </div>
@@ -286,60 +287,42 @@
     <ul class="grid big" style="--cols:3">
       <li id="face-scales" data-face="scales">
         <a href="https://apps.garmin.com/apps/b4c6d5d1-7dc9-435b-bf52-12edbb3265ee">
-          <picture>
-            <source srcset="img/scales-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/scales-cover.webp" data-moving="img/scales-cover.webp" data-still="img/scales-cover.jpg" alt="" width="320" height="320" loading="eager" fetchpriority="high">
-          </picture>
+          <img src="faces/scales.webp" alt="" width="454" height="454" loading="eager">
           <h3 class="name">Scales</h3>
           <p>The time in fish scales</p>
         </a>
       </li>
       <li id="face-sequins" data-face="sequins">
         <a href="https://apps.garmin.com/apps/0827190d-dda0-4190-9eed-cdec82412e0d">
-          <picture>
-            <source srcset="img/sequins-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/sequins-cover.webp" data-moving="img/sequins-cover.webp" data-still="img/sequins-cover.jpg" alt="" width="320" height="320" loading="eager" fetchpriority="high">
-          </picture>
+          <img src="faces/sequins.webp" alt="" width="454" height="454" loading="eager">
           <h3 class="name">Sequins</h3>
           <p>The time in two-sided sequins: sequins fill the screen</p>
         </a>
       </li>
       <li id="face-weave" data-face="weave">
         <a href="https://apps.garmin.com/apps/25864c90-e9e8-429a-ade3-0a096e2506c5">
-          <picture>
-            <source srcset="img/weave-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/weave-cover.webp" data-moving="img/weave-cover.webp" data-still="img/weave-cover.jpg" alt="" width="320" height="320" loading="eager" fetchpriority="high">
-          </picture>
+          <img src="faces/weave.webp" alt="" width="454" height="454" loading="eager">
           <h3 class="name">Weave</h3>
           <p>The time in damask: cloth of one dye fills the screen</p>
         </a>
       </li>
       <li id="face-guilloch" data-face="guilloch">
         <a href="https://apps.garmin.com/apps/c0bc0d16-3504-413d-a438-925ff3ceebbb">
-          <picture>
-            <source srcset="img/guilloche-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/guilloche-cover.webp" data-moving="img/guilloche-cover.webp" data-still="img/guilloche-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/guilloch.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Guilloché</h3>
           <p>The time on an engine-turned dial</p>
         </a>
       </li>
       <li id="face-pins" data-face="pins">
         <a href="https://apps.garmin.com/apps/1666f229-adf1-469b-9a5c-0fcb87ef62ff">
-          <picture>
-            <source srcset="img/pins-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/pins-cover.webp" data-moving="img/pins-cover.webp" data-still="img/pins-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/pins.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Pins</h3>
           <p>The time on a pinscreen: thousands of pins fill the screen</p>
         </a>
       </li>
       <li id="face-nap" data-face="nap">
         <a href="https://apps.garmin.com/apps/dec80c32-3348-4954-a4e9-bbe9171989f9">
-          <picture>
-            <source srcset="img/nap-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/nap-cover.webp" data-moving="img/nap-cover.webp" data-still="img/nap-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/nap.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Nap</h3>
           <p>The time in velvet: pile fills the screen in soft folds</p>
         </a>
@@ -351,60 +334,42 @@
     <ul class="grid small" style="--cols:6">
       <li id="face-scales-pro" data-face="scales-pro">
         <a href="https://apps.garmin.com/apps/e0f59154-4048-48c3-9ee3-fe5a299def42">
-          <picture>
-            <source srcset="img/scalespro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/scalespro-cover.webp" data-moving="img/scalespro-cover.webp" data-still="img/scalespro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/scales-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h4 class="name">Scales Pro<span class="price">$2.49</span></h4>
           <p>Scales with four readings of your choosing</p>
         </a>
       </li>
       <li id="face-sequins-pro" data-face="sequins-pro">
         <a href="https://apps.garmin.com/apps/2284c68e-3c00-4ee5-b89c-75f7df0acfd4">
-          <picture>
-            <source srcset="img/sequinspro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/sequinspro-cover.webp" data-moving="img/sequinspro-cover.webp" data-still="img/sequinspro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/sequins-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h4 class="name">Sequins Pro<span class="price">$2.49</span></h4>
           <p>Sequins with four readings of your choosing</p>
         </a>
       </li>
       <li id="face-weave-pro" data-face="weave-pro">
         <a href="https://apps.garmin.com/apps/df7e8e74-4973-4698-9c43-97b360394598">
-          <picture>
-            <source srcset="img/weavepro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/weavepro-cover.webp" data-moving="img/weavepro-cover.webp" data-still="img/weavepro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/weave-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h4 class="name">Weave Pro<span class="price">$2.49</span></h4>
           <p>Weave with four readings of your choosing</p>
         </a>
       </li>
       <li id="face-guilloch-pro" data-face="guilloch-pro">
         <a href="https://apps.garmin.com/apps/adbd4e8b-efab-4c7d-af39-dbb1da6abaa1">
-          <picture>
-            <source srcset="img/guillochepro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/guillochepro-cover.webp" data-moving="img/guillochepro-cover.webp" data-still="img/guillochepro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/guilloch-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h4 class="name">Guilloché Pro<span class="price">$2.49</span></h4>
           <p>Guilloché with four readings of your choosing</p>
         </a>
       </li>
       <li id="face-pins-pro" data-face="pins-pro">
         <a href="https://apps.garmin.com/apps/1764b484-6594-4b92-847e-75bf66fe7cce">
-          <picture>
-            <source srcset="img/pinspro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/pinspro-cover.webp" data-moving="img/pinspro-cover.webp" data-still="img/pinspro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/pins-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h4 class="name">Pins Pro<span class="price">$2.49</span></h4>
           <p>Pins with four readings of your choosing</p>
         </a>
       </li>
       <li id="face-nap-pro" data-face="nap-pro">
         <a href="https://apps.garmin.com/apps/21e75a6a-be39-4e73-ba8d-046bcc1b7399">
-          <picture>
-            <source srcset="img/nappro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/nappro-cover.webp" data-moving="img/nappro-cover.webp" data-still="img/nappro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/nap-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h4 class="name">Nap Pro<span class="price">$2.49</span></h4>
           <p>Nap with four readings of your choosing</p>
         </a>
@@ -419,30 +384,21 @@
     <ul class="grid" style="--cols:3">
       <li id="face-terrarium" data-face="terrarium">
         <a href="https://apps.garmin.com/apps/87347868-584b-43fb-a018-67a5b8c2fcf1">
-          <picture>
-            <source srcset="img/gardenterrarium-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenterrarium-cover.webp" data-moving="img/gardenterrarium-cover.webp" data-still="img/gardenterrarium-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/terrarium.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Terrarium</h3>
           <p>A garden under glass that grows with your day</p>
         </a>
       </li>
       <li id="face-garden" data-face="garden">
         <a href="https://apps.garmin.com/apps/969676cf-108e-450d-82c8-4bb1c198275d">
-          <picture>
-            <source srcset="img/gardenlandscape-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenlandscape-cover.webp" data-moving="img/gardenlandscape-cover.webp" data-still="img/gardenlandscape-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/garden.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Garden</h3>
           <p>A garden on the horizon that grows with your day</p>
         </a>
       </li>
       <li id="face-wreath" data-face="wreath">
         <a href="https://apps.garmin.com/apps/0ccb53a5-4296-4cd9-8ed0-1eae4e2c77ba">
-          <picture>
-            <source srcset="img/gardenwreath-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenwreath-cover.webp" data-moving="img/gardenwreath-cover.webp" data-still="img/gardenwreath-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/wreath.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Wreath</h3>
           <p>The time in a wreath that grows with your day</p>
         </a>
@@ -454,30 +410,21 @@
     <ul class="grid small" style="--cols:3">
       <li id="face-terrarium-pro" data-face="terrarium-pro">
         <a href="https://apps.garmin.com/apps/c654ee1d-d0d3-4f68-8358-b2a51663d8c6">
-          <picture>
-            <source srcset="img/gardenterrariumpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenterrariumpro-cover.webp" data-moving="img/gardenterrariumpro-cover.webp" data-still="img/gardenterrariumpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/terrarium-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h4 class="name">Terrarium Pro<span class="price">$2.49</span></h4>
           <p>Terrarium with four readings of your choosing</p>
         </a>
       </li>
       <li id="face-garden-pro" data-face="garden-pro">
         <a href="https://apps.garmin.com/apps/c640f9dc-6d8c-4f35-8316-665e4c473d39">
-          <picture>
-            <source srcset="img/gardenlandscapepro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenlandscapepro-cover.webp" data-moving="img/gardenlandscapepro-cover.webp" data-still="img/gardenlandscapepro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/garden-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h4 class="name">Garden Pro<span class="price">$2.49</span></h4>
           <p>Garden with three readings of your choosing</p>
         </a>
       </li>
       <li id="face-wreath-pro" data-face="wreath-pro">
         <a href="https://apps.garmin.com/apps/b5ee2e04-5c9f-4732-b34f-acb872a60f70">
-          <picture>
-            <source srcset="img/gardenwreathpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenwreathpro-cover.webp" data-moving="img/gardenwreathpro-cover.webp" data-still="img/gardenwreathpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/wreath-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h4 class="name">Wreath Pro<span class="price">$2.49</span></h4>
           <p>Wreath with four readings of your choosing</p>
         </a>
@@ -492,10 +439,7 @@
     <ul class="grid" style="--cols:1">
       <li id="face-toast" data-face="toast">
         <a href="https://apps.garmin.com/apps/408e38f4-0826-4278-be8d-82a1fa08981d">
-          <picture>
-            <source srcset="img/toastpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/toastpro-cover.webp" data-moving="img/toastpro-cover.webp" data-still="img/toastpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/toast.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Toast<span class="price">$2.99</span></h3>
           <p>Your steps toast the bread.</p>
         </a>
@@ -509,21 +453,21 @@
     <ul class="grid" style="--cols:3">
       <li id="face-fathom" data-face="fathom">
         <a href="https://apps.garmin.com/apps/5d1c9299-4798-4379-bf92-77116c66c455">
-          <img src="img/fathom-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/fathom.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Fathom</h3>
           <p>The time under the sea, lit by the real Sun</p>
         </a>
       </li>
       <li id="face-ridge" data-face="ridge">
         <a href="https://apps.garmin.com/apps/fa332057-88d4-45e1-b217-f9e73f958d5f">
-          <img src="img/ridge-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/ridge.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Ridge</h3>
           <p>The Sun where it really is in your sky</p>
         </a>
       </li>
       <li id="face-contour" data-face="contour">
         <a href="https://apps.garmin.com/apps/f475bc53-22bf-4616-8952-4123d003b7d3">
-          <img src="img/contour-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/contour.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Contour</h3>
           <p>The time as high ground on a topographic map</p>
         </a>
@@ -537,30 +481,21 @@
     <ul class="grid" style="--cols:3">
       <li id="face-neon-sign" data-face="neon-sign">
         <a href="https://apps.garmin.com/apps/549071dd-005d-4d20-8505-b4926b390ae8">
-          <picture>
-            <source srcset="img/sign-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/sign-cover.webp" data-moving="img/sign-cover.webp" data-still="img/sign-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/neon-sign.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Neon Sign</h3>
           <p>The time as a neon sign on a black wall</p>
         </a>
       </li>
       <li id="face-neon-edge" data-face="neon-edge">
         <a href="https://apps.garmin.com/apps/dc81e858-10b9-46a6-8a01-0c01572033f0">
-          <picture>
-            <source srcset="img/edge-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/edge-cover.webp" data-moving="img/edge-cover.webp" data-still="img/edge-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/neon-edge.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Neon Edge</h3>
           <p>The time in neon, and the numbers themselves left dark</p>
         </a>
       </li>
       <li id="face-neon-noir" data-face="neon-noir">
         <a href="https://apps.garmin.com/apps/e463d238-7076-4949-9756-d3f59285d203">
-          <picture>
-            <source srcset="img/noir-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/noir-cover.webp" data-moving="img/noir-cover.webp" data-still="img/noir-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/neon-noir.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Neon Noir</h3>
           <p>An analog dial in neon on black.</p>
         </a>
@@ -572,30 +507,21 @@
     <ul class="grid small" style="--cols:3">
       <li id="face-neon-sign-pro" data-face="neon-sign-pro">
         <a href="https://apps.garmin.com/apps/b770631d-419e-4815-87cf-fe3a25656fe4">
-          <picture>
-            <source srcset="img/signpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/signpro-cover.webp" data-moving="img/signpro-cover.webp" data-still="img/signpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/neon-sign-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h4 class="name">Neon Sign Pro<span class="price">$2.99</span></h4>
           <p>Neon Sign with six readings of your choosing set round it</p>
         </a>
       </li>
       <li id="face-neon-edge-pro" data-face="neon-edge-pro">
         <a href="https://apps.garmin.com/apps/53458f16-a5db-4ac1-bd62-847a1233d8a7">
-          <picture>
-            <source srcset="img/edgepro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/edgepro-cover.webp" data-moving="img/edgepro-cover.webp" data-still="img/edgepro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/neon-edge-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h4 class="name">Neon Edge Pro<span class="price">$2.99</span></h4>
           <p>Neon Edge with six readings of your choosing</p>
         </a>
       </li>
       <li id="face-neon-noir-pro" data-face="neon-noir-pro">
         <a href="https://apps.garmin.com/apps/2d9d5021-afc8-4066-b1f7-5d32e1b3f867">
-          <picture>
-            <source srcset="img/noirpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/noirpro-cover.webp" data-moving="img/noirpro-cover.webp" data-still="img/noirpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/neon-noir-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h4 class="name">Neon Noir Pro<span class="price">$2.99</span></h4>
           <p>Neon Noir with six readings of your choosing</p>
         </a>
@@ -610,60 +536,42 @@
     <ul class="grid" style="--cols:3">
       <li id="face-blocks" data-face="blocks">
         <a href="https://apps.garmin.com/apps/48a46227-9510-4bc0-8c0c-e37f52a86181">
-          <picture>
-            <source srcset="img/blocks-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/blocks-cover.webp" data-moving="img/blocks-cover.webp" data-still="img/blocks-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/blocks.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Blocks</h3>
           <p>The whole screen in numbers, with no labels</p>
         </a>
       </li>
       <li id="face-wall" data-face="wall">
         <a href="https://apps.garmin.com/apps/d55670f3-8cf8-4ebf-9999-90a12664d0ce">
-          <picture>
-            <source srcset="img/wall-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/wall-cover.webp" data-moving="img/wall-cover.webp" data-still="img/wall-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/wall.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Wall</h3>
           <p>A wall of digits made from your readings</p>
         </a>
       </li>
       <li id="face-lockup" data-face="lockup">
         <a href="https://apps.garmin.com/apps/0af0769d-af13-4187-9c5c-88439a84c033">
-          <picture>
-            <source srcset="img/lockup-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/lockup-cover.webp" data-moving="img/lockup-cover.webp" data-still="img/lockup-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/lockup.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Lockup</h3>
           <p>Rows of numbers to the edge of the screen</p>
         </a>
       </li>
       <li id="face-ticker" data-face="ticker">
         <a href="https://apps.garmin.com/apps/d14f2c95-1ad6-454e-9636-d297ec1781d6">
-          <picture>
-            <source srcset="img/ticker-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/ticker-cover.webp" data-moving="img/ticker-cover.webp" data-still="img/ticker-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/ticker.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Ticker</h3>
           <p>The time as a tape of minutes</p>
         </a>
       </li>
       <li id="face-shuttle" data-face="shuttle">
         <a href="https://apps.garmin.com/apps/94483fa6-207f-4439-b714-a4d1c7fa97c0">
-          <picture>
-            <source srcset="img/shuttle-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/shuttle-cover.webp" data-moving="img/shuttle-cover.webp" data-still="img/shuttle-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/shuttle.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Shuttle</h3>
           <p>Rows of numbers whose digits slide</p>
         </a>
       </li>
       <li id="face-orb" data-face="orb">
         <a href="https://apps.garmin.com/apps/7d97715c-2e87-4cb6-acc7-db551a73dcfc">
-          <picture>
-            <source srcset="img/orb-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/orb-cover.webp" data-moving="img/orb-cover.webp" data-still="img/orb-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/orb.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Orb</h3>
           <p>Rows of numbers round a globe.</p>
         </a>
@@ -677,40 +585,28 @@
     <ul class="grid" style="--cols:4">
       <li id="face-vessel" data-face="vessel">
         <a href="https://apps.garmin.com/apps/744760ba-2ee2-4c0d-ada9-12a7e502f9b6">
-          <picture>
-            <source srcset="img/vessel-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/vessel-cover.webp" data-moving="img/vessel-cover.webp" data-still="img/vessel-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/vessel.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Vessel</h3>
           <p>The time as two glasses that fill to your readings</p>
         </a>
       </li>
       <li id="face-inscription" data-face="inscription">
         <a href="https://apps.garmin.com/apps/491cc91a-09e1-4fd9-b7f5-8dcc6eff0614">
-          <picture>
-            <source srcset="img/inscription-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/inscription-cover.webp" data-moving="img/inscription-cover.webp" data-still="img/inscription-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/inscription.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Inscription</h3>
           <p>A coin for your wrist: the time struck large in the middle</p>
         </a>
       </li>
       <li id="face-overlap" data-face="overlap">
         <a href="https://apps.garmin.com/apps/0b67fd07-dbf4-4bc6-974b-344c4d78593a">
-          <picture>
-            <source srcset="img/overlap-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/overlap-cover.webp" data-moving="img/overlap-cover.webp" data-still="img/overlap-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/overlap.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Overlap</h3>
           <p>A poster for your wrist: the hours enormous and quiet</p>
         </a>
       </li>
       <li id="face-clack" data-face="clack">
         <a href="https://apps.garmin.com/apps/62844ea6-22aa-4bd7-9d01-4dfb8e048750">
-          <picture>
-            <source srcset="img/clack-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/clack-cover.webp" data-moving="img/clack-cover.webp" data-still="img/clack-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/clack.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Clack</h3>
           <p>A split-flap clock with no case: four leaves</p>
         </a>
@@ -724,35 +620,35 @@
     <ul class="grid" style="--cols:5">
       <li id="face-daylight" data-face="daylight">
         <a href="https://apps.garmin.com/apps/91c393da-910d-43e9-986f-8c2bbc84994c">
-          <img src="img/daylight-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/daylight.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Daylight</h3>
           <p>A 24-hour sun dial: noon at the top, midnight at the foot</p>
         </a>
       </li>
       <li id="face-horizon" data-face="horizon">
         <a href="https://apps.garmin.com/apps/c4305cc0-41b2-4604-9ab0-87e40858e8a4">
-          <img src="img/horizon-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/horizon.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Horizon</h3>
           <p>The bezel is your next twelve hours</p>
         </a>
       </li>
       <li id="face-night-sky" data-face="night-sky">
         <a href="https://apps.garmin.com/apps/a9a5898b-4678-42e7-bb82-3ac7f378b438">
-          <img src="img/nightsky-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/night-sky.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Night Sky</h3>
           <p>The sky over you right now</p>
         </a>
       </li>
       <li id="face-sun-and-moon" data-face="sun-and-moon">
         <a href="https://apps.garmin.com/apps/58e942b4-a87e-475d-a9d4-1cf8ec00551c">
-          <img src="img/sunmoon-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/sun-and-moon.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Sun and Moon</h3>
           <p>Golden hour, blue hour and the Moon</p>
         </a>
       </li>
       <li id="face-sun-compass" data-face="sun-compass">
         <a href="https://apps.garmin.com/apps/80bfaa63-896c-417b-be49-b961ed2b4af4">
-          <img src="img/suncompass-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/sun-compass.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Sun Compass</h3>
           <p>A compass rose that turns with the watch</p>
         </a>
@@ -766,44 +662,35 @@
     <ul class="grid" style="--cols:5">
       <li id="face-field" data-face="field">
         <a href="https://apps.garmin.com/apps/482f6139-7e6d-432c-b448-762fa167a467">
-          <picture>
-            <source srcset="img/field-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/field-cover.webp" data-moving="img/field-cover.webp" data-still="img/field-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/field.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Field</h3>
           <p>An everyday face: the time large and legible</p>
         </a>
       </li>
       <li id="face-today" data-face="today">
         <a href="https://apps.garmin.com/apps/b954d6a3-123c-4d78-ac5b-f61db6fe90d9">
-          <img src="img/today-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/today.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Today</h3>
           <p>One plain list, top to bottom, and nothing else</p>
         </a>
       </li>
       <li id="face-strata" data-face="strata">
         <a href="https://apps.garmin.com/apps/b19aa78e-870c-4bdd-8060-1d9b9e0e6279">
-          <picture>
-            <source srcset="img/strata-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/strata-cover.webp" data-moving="img/strata-cover.webp" data-still="img/strata-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/strata.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Strata</h3>
           <p>The day&#x27;s readings set into a field of soil layers</p>
         </a>
       </li>
       <li id="face-rings" data-face="rings">
         <a href="https://apps.garmin.com/apps/607da8f9-d15c-4116-982d-faa381de3d5f">
-          <picture>
-            <source srcset="img/rings-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/rings-cover.webp" data-moving="img/rings-cover.webp" data-still="img/rings-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/rings.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Rings</h3>
           <p>Your day in three rings: steps against your step goal</p>
         </a>
       </li>
       <li id="face-readiness" data-face="readiness">
         <a href="https://apps.garmin.com/apps/78d01a69-12a3-46fa-b6ba-e79b440f833c">
-          <img src="img/readiness-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/readiness.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Readiness</h3>
           <p>Your recovery, round the time, without opening a widget</p>
         </a>
@@ -813,72 +700,60 @@
   <section id="family-jobs" class="card">
     <p class="when">November to December 2026</p>
     <h2>Made for one job</h2>
-    <p class="sub">Glances and apps that each do one thing well: the battery, a count, a sauna, a stretch, the room's noise, the bees, a baby's feeds.</p>
+    <p class="sub">Glances and apps that each do one thing well: the battery, a count, a sauna, a stretch, the room's noise, the bees, a baby's feeds, today against your usual.</p>
     <ul class="grid" style="--cols:4">
       <li id="face-battery-planner" data-face="battery-planner">
         <a href="https://apps.garmin.com/apps/2b0600c0-1bcd-41db-b00b-1181a7407c1d">
-          <picture>
-            <source srcset="img/battery-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/battery-cover.webp" data-moving="img/battery-cover.webp" data-still="img/battery-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/battery-planner.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Battery Planner</h3>
           <p>Tells you when to charge, from how you use your own watch.</p>
         </a>
       </li>
       <li id="face-chargelog" data-face="chargelog">
         <a href="https://apps.garmin.com/apps/ad9b2bae-dcae-4f47-b92f-709d309ebe91">
-          <img class="logo" src="img/chargelog-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img class="logo" src="faces/chargelog.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">ChargeLog</h3>
           <p>Records every charge your watch takes</p>
         </a>
       </li>
       <li id="face-tally" data-face="tally">
         <a href="https://apps.garmin.com/apps/f638472c-694c-42fd-8d16-d51708d7640d">
-          <picture>
-            <source srcset="img/tally-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/tally-cover.webp" data-moving="img/tally-cover.webp" data-still="img/tally-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/tally.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Tally</h3>
           <p>Buttons you make, one tap to log</p>
         </a>
       </li>
       <li id="face-sauna-and-steam" data-face="sauna-and-steam">
         <a href="https://apps.garmin.com/apps/a5da0e99-f413-4173-8cb2-54e90a7ab815">
-          <picture>
-            <source srcset="img/sauna-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/sauna-cover.webp" data-moving="img/sauna-cover.webp" data-still="img/sauna-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/sauna-and-steam.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Sauna and Steam</h3>
           <p>Times a sauna or steam-room visit round by round</p>
         </a>
       </li>
       <li id="face-stretching-god" data-face="stretching-god">
         <a href="https://apps.garmin.com/apps/23ceaee4-4ad6-4107-85dd-09e0e8deada4">
-          <picture>
-            <source srcset="img/stretch-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/stretch-cover.webp" data-moving="img/stretch-cover.webp" data-still="img/stretch-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/stretching-god.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Stretching God</h3>
           <p>Guided stretching with a coach on your wrist.</p>
         </a>
       </li>
       <li id="face-sound-level" data-face="sound-level">
         <a href="https://apps.garmin.com/apps/9c478432-859b-4d73-9e76-8193771fdd66">
-          <img src="img/sound-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/sound-level.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Sound Level</h3>
           <p>An approximate sound level meter from the watch&#x27;s microphone</p>
         </a>
       </li>
       <li id="face-forage" data-face="forage">
         <a href="https://apps.garmin.com/apps/65afb30e-8950-471a-bfda-65b926d8828f">
-          <img src="img/forage-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/forage.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Forage</h3>
           <p>For beekeepers: whether your bees are flying right now</p>
         </a>
       </li>
       <li id="face-burp" data-face="burp">
         <a href="https://apps.garmin.com/apps/4fedc452-8f12-4e23-8e71-488ebfd43fcd">
-          <img src="img/burp-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/burp.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Burp</h3>
           <p>A feed timer that cues the burp.</p>
         </a>
@@ -895,130 +770,91 @@
     <ul class="grid" style="--cols:5">
       <li data-face="scales-pro">
         <a href="https://apps.garmin.com/apps/e0f59154-4048-48c3-9ee3-fe5a299def42">
-          <picture>
-            <source srcset="img/scalespro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/scalespro-cover.webp" data-moving="img/scalespro-cover.webp" data-still="img/scalespro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/scales-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Scales Pro<span class="price">$2.49</span></h3>
           <p>Scales with four readings of your choosing</p>
         </a>
       </li>
       <li data-face="sequins-pro">
         <a href="https://apps.garmin.com/apps/2284c68e-3c00-4ee5-b89c-75f7df0acfd4">
-          <picture>
-            <source srcset="img/sequinspro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/sequinspro-cover.webp" data-moving="img/sequinspro-cover.webp" data-still="img/sequinspro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/sequins-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Sequins Pro<span class="price">$2.49</span></h3>
           <p>Sequins with four readings of your choosing</p>
         </a>
       </li>
       <li data-face="weave-pro">
         <a href="https://apps.garmin.com/apps/df7e8e74-4973-4698-9c43-97b360394598">
-          <picture>
-            <source srcset="img/weavepro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/weavepro-cover.webp" data-moving="img/weavepro-cover.webp" data-still="img/weavepro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/weave-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Weave Pro<span class="price">$2.49</span></h3>
           <p>Weave with four readings of your choosing</p>
         </a>
       </li>
       <li data-face="guilloch-pro">
         <a href="https://apps.garmin.com/apps/adbd4e8b-efab-4c7d-af39-dbb1da6abaa1">
-          <picture>
-            <source srcset="img/guillochepro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/guillochepro-cover.webp" data-moving="img/guillochepro-cover.webp" data-still="img/guillochepro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/guilloch-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Guilloché Pro<span class="price">$2.49</span></h3>
           <p>Guilloché with four readings of your choosing</p>
         </a>
       </li>
       <li data-face="pins-pro">
         <a href="https://apps.garmin.com/apps/1764b484-6594-4b92-847e-75bf66fe7cce">
-          <picture>
-            <source srcset="img/pinspro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/pinspro-cover.webp" data-moving="img/pinspro-cover.webp" data-still="img/pinspro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/pins-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Pins Pro<span class="price">$2.49</span></h3>
           <p>Pins with four readings of your choosing</p>
         </a>
       </li>
       <li data-face="nap-pro">
         <a href="https://apps.garmin.com/apps/21e75a6a-be39-4e73-ba8d-046bcc1b7399">
-          <picture>
-            <source srcset="img/nappro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/nappro-cover.webp" data-moving="img/nappro-cover.webp" data-still="img/nappro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/nap-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Nap Pro<span class="price">$2.49</span></h3>
           <p>Nap with four readings of your choosing</p>
         </a>
       </li>
       <li data-face="terrarium-pro">
         <a href="https://apps.garmin.com/apps/c654ee1d-d0d3-4f68-8358-b2a51663d8c6">
-          <picture>
-            <source srcset="img/gardenterrariumpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenterrariumpro-cover.webp" data-moving="img/gardenterrariumpro-cover.webp" data-still="img/gardenterrariumpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/terrarium-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Terrarium Pro<span class="price">$2.49</span></h3>
           <p>Terrarium with four readings of your choosing</p>
         </a>
       </li>
       <li data-face="garden-pro">
         <a href="https://apps.garmin.com/apps/c640f9dc-6d8c-4f35-8316-665e4c473d39">
-          <picture>
-            <source srcset="img/gardenlandscapepro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenlandscapepro-cover.webp" data-moving="img/gardenlandscapepro-cover.webp" data-still="img/gardenlandscapepro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/garden-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Garden Pro<span class="price">$2.49</span></h3>
           <p>Garden with three readings of your choosing</p>
         </a>
       </li>
       <li data-face="wreath-pro">
         <a href="https://apps.garmin.com/apps/b5ee2e04-5c9f-4732-b34f-acb872a60f70">
-          <picture>
-            <source srcset="img/gardenwreathpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenwreathpro-cover.webp" data-moving="img/gardenwreathpro-cover.webp" data-still="img/gardenwreathpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/wreath-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Wreath Pro<span class="price">$2.49</span></h3>
           <p>Wreath with four readings of your choosing</p>
         </a>
       </li>
       <li data-face="toast">
         <a href="https://apps.garmin.com/apps/408e38f4-0826-4278-be8d-82a1fa08981d">
-          <picture>
-            <source srcset="img/toastpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/toastpro-cover.webp" data-moving="img/toastpro-cover.webp" data-still="img/toastpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/toast.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Toast<span class="price">$2.99</span></h3>
           <p>Your steps toast the bread.</p>
         </a>
       </li>
       <li data-face="neon-sign-pro">
         <a href="https://apps.garmin.com/apps/b770631d-419e-4815-87cf-fe3a25656fe4">
-          <picture>
-            <source srcset="img/signpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/signpro-cover.webp" data-moving="img/signpro-cover.webp" data-still="img/signpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/neon-sign-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Neon Sign Pro<span class="price">$2.99</span></h3>
           <p>Neon Sign with six readings of your choosing set round it</p>
         </a>
       </li>
       <li data-face="neon-edge-pro">
         <a href="https://apps.garmin.com/apps/53458f16-a5db-4ac1-bd62-847a1233d8a7">
-          <picture>
-            <source srcset="img/edgepro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/edgepro-cover.webp" data-moving="img/edgepro-cover.webp" data-still="img/edgepro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/neon-edge-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Neon Edge Pro<span class="price">$2.99</span></h3>
           <p>Neon Edge with six readings of your choosing</p>
         </a>
       </li>
       <li data-face="neon-noir-pro">
         <a href="https://apps.garmin.com/apps/2d9d5021-afc8-4066-b1f7-5d32e1b3f867">
-          <picture>
-            <source srcset="img/noirpro-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/noirpro-cover.webp" data-moving="img/noirpro-cover.webp" data-still="img/noirpro-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/neon-noir-pro.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Neon Noir Pro<span class="price">$2.99</span></h3>
           <p>Neon Noir with six readings of your choosing</p>
         </a>
@@ -1031,313 +867,238 @@
     <ul class="grid" style="--cols:5">
       <li data-face="scales">
         <a href="https://apps.garmin.com/apps/b4c6d5d1-7dc9-435b-bf52-12edbb3265ee">
-          <picture>
-            <source srcset="img/scales-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/scales-cover.webp" data-moving="img/scales-cover.webp" data-still="img/scales-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/scales.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Scales</h3>
           <p>The time in fish scales</p>
         </a>
       </li>
       <li data-face="sequins">
         <a href="https://apps.garmin.com/apps/0827190d-dda0-4190-9eed-cdec82412e0d">
-          <picture>
-            <source srcset="img/sequins-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/sequins-cover.webp" data-moving="img/sequins-cover.webp" data-still="img/sequins-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/sequins.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Sequins</h3>
           <p>The time in two-sided sequins: sequins fill the screen</p>
         </a>
       </li>
       <li data-face="weave">
         <a href="https://apps.garmin.com/apps/25864c90-e9e8-429a-ade3-0a096e2506c5">
-          <picture>
-            <source srcset="img/weave-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/weave-cover.webp" data-moving="img/weave-cover.webp" data-still="img/weave-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/weave.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Weave</h3>
           <p>The time in damask: cloth of one dye fills the screen</p>
         </a>
       </li>
       <li data-face="guilloch">
         <a href="https://apps.garmin.com/apps/c0bc0d16-3504-413d-a438-925ff3ceebbb">
-          <picture>
-            <source srcset="img/guilloche-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/guilloche-cover.webp" data-moving="img/guilloche-cover.webp" data-still="img/guilloche-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/guilloch.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Guilloché</h3>
           <p>The time on an engine-turned dial</p>
         </a>
       </li>
       <li data-face="pins">
         <a href="https://apps.garmin.com/apps/1666f229-adf1-469b-9a5c-0fcb87ef62ff">
-          <picture>
-            <source srcset="img/pins-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/pins-cover.webp" data-moving="img/pins-cover.webp" data-still="img/pins-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/pins.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Pins</h3>
           <p>The time on a pinscreen: thousands of pins fill the screen</p>
         </a>
       </li>
       <li data-face="nap">
         <a href="https://apps.garmin.com/apps/dec80c32-3348-4954-a4e9-bbe9171989f9">
-          <picture>
-            <source srcset="img/nap-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/nap-cover.webp" data-moving="img/nap-cover.webp" data-still="img/nap-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/nap.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Nap</h3>
           <p>The time in velvet: pile fills the screen in soft folds</p>
         </a>
       </li>
       <li data-face="terrarium">
         <a href="https://apps.garmin.com/apps/87347868-584b-43fb-a018-67a5b8c2fcf1">
-          <picture>
-            <source srcset="img/gardenterrarium-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenterrarium-cover.webp" data-moving="img/gardenterrarium-cover.webp" data-still="img/gardenterrarium-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/terrarium.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Terrarium</h3>
           <p>A garden under glass that grows with your day</p>
         </a>
       </li>
       <li data-face="garden">
         <a href="https://apps.garmin.com/apps/969676cf-108e-450d-82c8-4bb1c198275d">
-          <picture>
-            <source srcset="img/gardenlandscape-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenlandscape-cover.webp" data-moving="img/gardenlandscape-cover.webp" data-still="img/gardenlandscape-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/garden.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Garden</h3>
           <p>A garden on the horizon that grows with your day</p>
         </a>
       </li>
       <li data-face="wreath">
         <a href="https://apps.garmin.com/apps/0ccb53a5-4296-4cd9-8ed0-1eae4e2c77ba">
-          <picture>
-            <source srcset="img/gardenwreath-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/gardenwreath-cover.webp" data-moving="img/gardenwreath-cover.webp" data-still="img/gardenwreath-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/wreath.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Wreath</h3>
           <p>The time in a wreath that grows with your day</p>
         </a>
       </li>
       <li data-face="fathom">
         <a href="https://apps.garmin.com/apps/5d1c9299-4798-4379-bf92-77116c66c455">
-          <img src="img/fathom-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/fathom.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Fathom</h3>
           <p>The time under the sea, lit by the real Sun</p>
         </a>
       </li>
       <li data-face="ridge">
         <a href="https://apps.garmin.com/apps/fa332057-88d4-45e1-b217-f9e73f958d5f">
-          <img src="img/ridge-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/ridge.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Ridge</h3>
           <p>The Sun where it really is in your sky</p>
         </a>
       </li>
       <li data-face="contour">
         <a href="https://apps.garmin.com/apps/f475bc53-22bf-4616-8952-4123d003b7d3">
-          <img src="img/contour-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/contour.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Contour</h3>
           <p>The time as high ground on a topographic map</p>
         </a>
       </li>
       <li data-face="neon-sign">
         <a href="https://apps.garmin.com/apps/549071dd-005d-4d20-8505-b4926b390ae8">
-          <picture>
-            <source srcset="img/sign-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/sign-cover.webp" data-moving="img/sign-cover.webp" data-still="img/sign-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/neon-sign.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Neon Sign</h3>
           <p>The time as a neon sign on a black wall</p>
         </a>
       </li>
       <li data-face="neon-edge">
         <a href="https://apps.garmin.com/apps/dc81e858-10b9-46a6-8a01-0c01572033f0">
-          <picture>
-            <source srcset="img/edge-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/edge-cover.webp" data-moving="img/edge-cover.webp" data-still="img/edge-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/neon-edge.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Neon Edge</h3>
           <p>The time in neon, and the numbers themselves left dark</p>
         </a>
       </li>
       <li data-face="neon-noir">
         <a href="https://apps.garmin.com/apps/e463d238-7076-4949-9756-d3f59285d203">
-          <picture>
-            <source srcset="img/noir-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/noir-cover.webp" data-moving="img/noir-cover.webp" data-still="img/noir-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/neon-noir.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Neon Noir</h3>
           <p>An analog dial in neon on black.</p>
         </a>
       </li>
       <li data-face="ticker">
         <a href="https://apps.garmin.com/apps/d14f2c95-1ad6-454e-9636-d297ec1781d6">
-          <picture>
-            <source srcset="img/ticker-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/ticker-cover.webp" data-moving="img/ticker-cover.webp" data-still="img/ticker-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/ticker.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Ticker</h3>
           <p>The time as a tape of minutes</p>
         </a>
       </li>
       <li data-face="shuttle">
         <a href="https://apps.garmin.com/apps/94483fa6-207f-4439-b714-a4d1c7fa97c0">
-          <picture>
-            <source srcset="img/shuttle-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/shuttle-cover.webp" data-moving="img/shuttle-cover.webp" data-still="img/shuttle-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/shuttle.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Shuttle</h3>
           <p>Rows of numbers whose digits slide</p>
         </a>
       </li>
       <li data-face="orb">
         <a href="https://apps.garmin.com/apps/7d97715c-2e87-4cb6-acc7-db551a73dcfc">
-          <picture>
-            <source srcset="img/orb-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/orb-cover.webp" data-moving="img/orb-cover.webp" data-still="img/orb-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/orb.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Orb</h3>
           <p>Rows of numbers round a globe.</p>
         </a>
       </li>
       <li data-face="blocks">
         <a href="https://apps.garmin.com/apps/48a46227-9510-4bc0-8c0c-e37f52a86181">
-          <picture>
-            <source srcset="img/blocks-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/blocks-cover.webp" data-moving="img/blocks-cover.webp" data-still="img/blocks-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/blocks.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Blocks</h3>
           <p>The whole screen in numbers, with no labels</p>
         </a>
       </li>
       <li data-face="wall">
         <a href="https://apps.garmin.com/apps/d55670f3-8cf8-4ebf-9999-90a12664d0ce">
-          <picture>
-            <source srcset="img/wall-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/wall-cover.webp" data-moving="img/wall-cover.webp" data-still="img/wall-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/wall.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Wall</h3>
           <p>A wall of digits made from your readings</p>
         </a>
       </li>
       <li data-face="lockup">
         <a href="https://apps.garmin.com/apps/0af0769d-af13-4187-9c5c-88439a84c033">
-          <picture>
-            <source srcset="img/lockup-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/lockup-cover.webp" data-moving="img/lockup-cover.webp" data-still="img/lockup-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/lockup.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Lockup</h3>
           <p>Rows of numbers to the edge of the screen</p>
         </a>
       </li>
       <li data-face="clack">
         <a href="https://apps.garmin.com/apps/62844ea6-22aa-4bd7-9d01-4dfb8e048750">
-          <picture>
-            <source srcset="img/clack-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/clack-cover.webp" data-moving="img/clack-cover.webp" data-still="img/clack-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/clack.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Clack</h3>
           <p>A split-flap clock with no case: four leaves</p>
         </a>
       </li>
       <li data-face="readiness">
         <a href="https://apps.garmin.com/apps/78d01a69-12a3-46fa-b6ba-e79b440f833c">
-          <img src="img/readiness-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/readiness.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Readiness</h3>
           <p>Your recovery, round the time, without opening a widget</p>
         </a>
       </li>
       <li data-face="vessel">
         <a href="https://apps.garmin.com/apps/744760ba-2ee2-4c0d-ada9-12a7e502f9b6">
-          <picture>
-            <source srcset="img/vessel-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/vessel-cover.webp" data-moving="img/vessel-cover.webp" data-still="img/vessel-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/vessel.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Vessel</h3>
           <p>The time as two glasses that fill to your readings</p>
         </a>
       </li>
       <li data-face="inscription">
         <a href="https://apps.garmin.com/apps/491cc91a-09e1-4fd9-b7f5-8dcc6eff0614">
-          <picture>
-            <source srcset="img/inscription-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/inscription-cover.webp" data-moving="img/inscription-cover.webp" data-still="img/inscription-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/inscription.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Inscription</h3>
           <p>A coin for your wrist: the time struck large in the middle</p>
         </a>
       </li>
       <li data-face="overlap">
         <a href="https://apps.garmin.com/apps/0b67fd07-dbf4-4bc6-974b-344c4d78593a">
-          <picture>
-            <source srcset="img/overlap-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/overlap-cover.webp" data-moving="img/overlap-cover.webp" data-still="img/overlap-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/overlap.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Overlap</h3>
           <p>A poster for your wrist: the hours enormous and quiet</p>
         </a>
       </li>
       <li data-face="field">
         <a href="https://apps.garmin.com/apps/482f6139-7e6d-432c-b448-762fa167a467">
-          <picture>
-            <source srcset="img/field-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/field-cover.webp" data-moving="img/field-cover.webp" data-still="img/field-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/field.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Field</h3>
           <p>An everyday face: the time large and legible</p>
         </a>
       </li>
       <li data-face="strata">
         <a href="https://apps.garmin.com/apps/b19aa78e-870c-4bdd-8060-1d9b9e0e6279">
-          <picture>
-            <source srcset="img/strata-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/strata-cover.webp" data-moving="img/strata-cover.webp" data-still="img/strata-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/strata.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Strata</h3>
           <p>The day&#x27;s readings set into a field of soil layers</p>
         </a>
       </li>
       <li data-face="rings">
         <a href="https://apps.garmin.com/apps/607da8f9-d15c-4116-982d-faa381de3d5f">
-          <picture>
-            <source srcset="img/rings-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/rings-cover.webp" data-moving="img/rings-cover.webp" data-still="img/rings-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/rings.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Rings</h3>
           <p>Your day in three rings: steps against your step goal</p>
         </a>
       </li>
       <li data-face="daylight">
         <a href="https://apps.garmin.com/apps/91c393da-910d-43e9-986f-8c2bbc84994c">
-          <img src="img/daylight-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/daylight.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Daylight</h3>
           <p>A 24-hour sun dial: noon at the top, midnight at the foot</p>
         </a>
       </li>
       <li data-face="horizon">
         <a href="https://apps.garmin.com/apps/c4305cc0-41b2-4604-9ab0-87e40858e8a4">
-          <img src="img/horizon-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/horizon.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Horizon</h3>
           <p>The bezel is your next twelve hours</p>
         </a>
       </li>
       <li data-face="night-sky">
         <a href="https://apps.garmin.com/apps/a9a5898b-4678-42e7-bb82-3ac7f378b438">
-          <img src="img/nightsky-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/night-sky.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Night Sky</h3>
           <p>The sky over you right now</p>
         </a>
       </li>
       <li data-face="today">
         <a href="https://apps.garmin.com/apps/b954d6a3-123c-4d78-ac5b-f61db6fe90d9">
-          <img src="img/today-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/today.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Today</h3>
           <p>One plain list, top to bottom, and nothing else</p>
         </a>
       </li>
       <li data-face="forage">
         <a href="https://apps.garmin.com/apps/65afb30e-8950-471a-bfda-65b926d8828f">
-          <img src="img/forage-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/forage.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Forage</h3>
           <p>For beekeepers: whether your bees are flying right now</p>
         </a>
@@ -1350,75 +1111,63 @@
     <ul class="grid" style="--cols:5">
       <li data-face="burp">
         <a href="https://apps.garmin.com/apps/4fedc452-8f12-4e23-8e71-488ebfd43fcd">
-          <img src="img/burp-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/burp.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Burp</h3>
           <p>A feed timer that cues the burp.</p>
         </a>
       </li>
       <li data-face="chargelog">
         <a href="https://apps.garmin.com/apps/ad9b2bae-dcae-4f47-b92f-709d309ebe91">
-          <img class="logo" src="img/chargelog-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img class="logo" src="faces/chargelog.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">ChargeLog</h3>
           <p>Records every charge your watch takes</p>
         </a>
       </li>
       <li data-face="battery-planner">
         <a href="https://apps.garmin.com/apps/2b0600c0-1bcd-41db-b00b-1181a7407c1d">
-          <picture>
-            <source srcset="img/battery-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/battery-cover.webp" data-moving="img/battery-cover.webp" data-still="img/battery-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/battery-planner.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Battery Planner</h3>
           <p>Tells you when to charge, from how you use your own watch.</p>
         </a>
       </li>
       <li data-face="tally">
         <a href="https://apps.garmin.com/apps/f638472c-694c-42fd-8d16-d51708d7640d">
-          <picture>
-            <source srcset="img/tally-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/tally-cover.webp" data-moving="img/tally-cover.webp" data-still="img/tally-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/tally.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Tally</h3>
           <p>Buttons you make, one tap to log</p>
         </a>
       </li>
       <li data-face="sound-level">
         <a href="https://apps.garmin.com/apps/9c478432-859b-4d73-9e76-8193771fdd66">
-          <img src="img/sound-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/sound-level.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Sound Level</h3>
           <p>An approximate sound level meter from the watch&#x27;s microphone</p>
         </a>
       </li>
       <li data-face="stretching-god">
         <a href="https://apps.garmin.com/apps/23ceaee4-4ad6-4107-85dd-09e0e8deada4">
-          <picture>
-            <source srcset="img/stretch-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/stretch-cover.webp" data-moving="img/stretch-cover.webp" data-still="img/stretch-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/stretching-god.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Stretching God</h3>
           <p>Guided stretching with a coach on your wrist.</p>
         </a>
       </li>
       <li data-face="sauna-and-steam">
         <a href="https://apps.garmin.com/apps/a5da0e99-f413-4173-8cb2-54e90a7ab815">
-          <picture>
-            <source srcset="img/sauna-cover.jpg" media="(prefers-reduced-motion: reduce)">
-            <img src="img/sauna-cover.webp" data-moving="img/sauna-cover.webp" data-still="img/sauna-cover.jpg" alt="" width="320" height="320" loading="lazy">
-          </picture>
+          <img src="faces/sauna-and-steam.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Sauna and Steam</h3>
           <p>Times a sauna or steam-room visit round by round</p>
         </a>
       </li>
       <li data-face="sun-and-moon">
         <a href="https://apps.garmin.com/apps/58e942b4-a87e-475d-a9d4-1cf8ec00551c">
-          <img src="img/sunmoon-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/sun-and-moon.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Sun and Moon</h3>
           <p>Golden hour, blue hour and the Moon</p>
         </a>
       </li>
       <li data-face="sun-compass">
         <a href="https://apps.garmin.com/apps/80bfaa63-896c-417b-be49-b961ed2b4af4">
-          <img src="img/suncompass-cover.jpg" alt="" width="320" height="320" loading="lazy">
+          <img src="faces/sun-compass.webp" alt="" width="454" height="454" loading="lazy">
           <h3 class="name">Sun Compass</h3>
           <p>A compass rose that turns with the watch</p>
         </a>
@@ -1464,6 +1213,7 @@
   <p>Questions, requests and problems: <a href="mailto:bluffworksllc@gmail.com">bluffworksllc@gmail.com</a>. Bluff Works LLC.</p>
   <p>Not affiliated with or endorsed by Garmin. Garmin, fēnix, epix, Forerunner, Venu, vívoactive, Body Battery and Connect IQ are trademarks of Garmin Ltd. or its subsidiaries.</p>
 </footer>
+</div>
 <script>
   // Both views are in the page; this shows one and the buttons that switch
   // them. Without it both views show and the buttons stay hidden.
@@ -1509,24 +1259,6 @@
       chips.forEach(function (c) { if (c.dataset.for) c.hidden = c.dataset.for !== name; });
       fill(); fit();
       buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.view === name)); });
-    }
-    // the pause button: every moving cover to its still picture, or back, and the choice kept
-    var motion = document.querySelector(".motion"), movers = document.querySelectorAll("img[data-still]");
-    function still(off, save) {
-      movers.forEach(function (i) {
-        var want = off ? i.dataset.still : i.dataset.moving;
-        if (i.getAttribute("src") !== want) i.setAttribute("src", want);
-      });
-      motion.setAttribute("aria-pressed", String(off));
-      motion.title = off ? "Play the moving pictures" : "Pause the moving pictures";
-      if (save) try { localStorage.setItem("motion", off ? "off" : "on"); } catch (e) {}
-    }
-    if (movers.length) {
-      var was = null;
-      try { was = localStorage.getItem("motion"); } catch (e) {}
-      motion.hidden = false;
-      still(was === "off");
-      motion.addEventListener("click", function () { still(motion.getAttribute("aria-pressed") !== "true", true); });
     }
     // the line under the bar that says what a switch did, for a few seconds
     var told = document.querySelector(".told"), telling = 0;
@@ -1707,5 +1439,8 @@
     }).catch(function () { /* the stock ideas stay, as words */ });
   })();
 </script>
+<script type="application/json" id="pieces">{"new":["sequins","scales","weave","guilloch","pins","nap","terrarium","garden","wreath","fathom","ridge","contour"],"faces":[{"id":"scales","n":"Scales","f":"texture","u":"https://apps.garmin.com/apps/b4c6d5d1-7dc9-435b-bf52-12edbb3265ee","p":null,"d":"The time in fish scales","r":0.92,"v":1,"e":[0.33,0.24],"shelf":false,"w":"#e6a991"},{"id":"sequins","n":"Sequins","f":"texture","u":"https://apps.garmin.com/apps/0827190d-dda0-4190-9eed-cdec82412e0d","p":null,"d":"The time in two-sided sequins: sequins fill the screen","r":1.3,"v":1,"e":[-0.27,-0.37],"shelf":false,"w":"#e7ac94"},{"id":"weave","n":"Weave","f":"texture","u":"https://apps.garmin.com/apps/25864c90-e9e8-429a-ade3-0a096e2506c5","p":null,"d":"The time in damask: cloth of one dye fills the screen","r":0.78,"v":1,"e":[0.24,0.02],"shelf":false,"w":"#e7ae98"},{"id":"guilloch","n":"Guilloché","f":"texture","u":"https://apps.garmin.com/apps/c0bc0d16-3504-413d-a438-925ff3ceebbb","p":null,"d":"The time on an engine-turned dial","r":0.7,"v":1,"e":[-0.29,0.24],"shelf":false,"w":"#e8b19c"},{"id":"pins","n":"Pins","f":"texture","u":"https://apps.garmin.com/apps/1666f229-adf1-469b-9a5c-0fcb87ef62ff","p":null,"d":"The time on a pinscreen: thousands of pins fill the screen","r":1.0,"v":1,"e":[-0.29,0.24],"shelf":false,"w":"#e8b19c"},{"id":"nap","n":"Nap","f":"texture","u":"https://apps.garmin.com/apps/dec80c32-3348-4954-a4e9-bbe9171989f9","p":null,"d":"The time in velvet: pile fills the screen in soft folds","r":0.66,"v":1,"e":[0.33,0.24],"shelf":false,"w":"#e8b19c"},{"id":"scales-pro","n":"Scales Pro","f":"texture","u":"https://apps.garmin.com/apps/e0f59154-4048-48c3-9ee3-fe5a299def42","p":"$2.49","d":"Scales with four readings of your choosing","r":0.33,"v":1,"e":[0.33,0.24],"shelf":false,"w":"#e8b19c"},{"id":"sequins-pro","n":"Sequins Pro","f":"texture","u":"https://apps.garmin.com/apps/2284c68e-3c00-4ee5-b89c-75f7df0acfd4","p":"$2.49","d":"Sequins with four readings of your choosing","r":0.33,"v":1,"e":[0.38,0.24],"shelf":false,"w":"#e8b19c"},{"id":"weave-pro","n":"Weave Pro","f":"texture","u":"https://apps.garmin.com/apps/df7e8e74-4973-4698-9c43-97b360394598","p":"$2.49","d":"Weave with four readings of your choosing","r":0.33,"v":0,"e":[0.24,0.02],"shelf":false,"w":"#e8b19c"},{"id":"guilloch-pro","n":"Guilloché Pro","f":"texture","u":"https://apps.garmin.com/apps/adbd4e8b-efab-4c7d-af39-dbb1da6abaa1","p":"$2.49","d":"Guilloché with four readings of your choosing","r":0.33,"v":0,"e":[-0.29,0.24],"shelf":false,"w":"#e3b29c"},{"id":"pins-pro","n":"Pins Pro","f":"texture","u":"https://apps.garmin.com/apps/1764b484-6594-4b92-847e-75bf66fe7cce","p":"$2.49","d":"Pins with four readings of your choosing","r":0.33,"v":1,"e":[-0.29,0.24],"shelf":false,"w":"#dfb49b"},{"id":"nap-pro","n":"Nap Pro","f":"texture","u":"https://apps.garmin.com/apps/21e75a6a-be39-4e73-ba8d-046bcc1b7399","p":"$2.49","d":"Nap with four readings of your choosing","r":0.33,"v":0,"e":[0.33,0.24],"shelf":false,"w":"#dab59b"},{"id":"terrarium","n":"Terrarium","f":"garden","u":"https://apps.garmin.com/apps/87347868-584b-43fb-a018-67a5b8c2fcf1","p":null,"d":"A garden under glass that grows with your day","r":0.8,"v":1,"e":[-0.07,0.2],"shelf":false,"w":"#b1c099"},{"id":"garden","n":"Garden","f":"garden","u":"https://apps.garmin.com/apps/969676cf-108e-450d-82c8-4bb1c198275d","p":null,"d":"A garden on the horizon that grows with your day","r":0.56,"v":1,"e":[0.16,-0.24],"shelf":false,"w":"#a9c298"},{"id":"wreath","n":"Wreath","f":"garden","u":"https://apps.garmin.com/apps/0ccb53a5-4296-4cd9-8ed0-1eae4e2c77ba","p":null,"d":"The time in a wreath that grows with your day","r":0.72,"v":1,"e":[0.16,-0.02],"shelf":false,"w":"#a6c398"},{"id":"terrarium-pro","n":"Terrarium Pro","f":"garden","u":"https://apps.garmin.com/apps/c654ee1d-d0d3-4f68-8358-b2a51663d8c6","p":"$2.49","d":"Terrarium with four readings of your choosing","r":0.33,"v":0,"e":[0.11,0.47],"shelf":false,"w":"#a6c398"},{"id":"garden-pro","n":"Garden Pro","f":"garden","u":"https://apps.garmin.com/apps/c640f9dc-6d8c-4f35-8316-665e4c473d39","p":"$2.49","d":"Garden with three readings of your choosing","r":0.33,"v":0,"e":[0.16,-0.33],"shelf":false,"w":"#a9c396"},{"id":"wreath-pro","n":"Wreath Pro","f":"garden","u":"https://apps.garmin.com/apps/b5ee2e04-5c9f-4732-b34f-acb872a60f70","p":"$2.49","d":"Wreath with four readings of your choosing","r":0.33,"v":0,"e":[0.16,-0.02],"shelf":false,"w":"#b3c490"},{"id":"toast","n":"Toast","f":"household","u":"https://apps.garmin.com/apps/408e38f4-0826-4278-be8d-82a1fa08981d","p":"$2.99","d":"Your steps toast the bread.","r":0.98,"v":1,"e":[-0.02,-0.38],"shelf":false,"w":"#f0cb6c"},{"id":"fathom","n":"Fathom","f":"terrain","u":"https://apps.garmin.com/apps/5d1c9299-4798-4379-bf92-77116c66c455","p":null,"d":"The time under the sea, lit by the real Sun","r":0.86,"v":0,"e":[-0.16,-0.42],"shelf":false,"w":"#98bebc"},{"id":"ridge","n":"Ridge","f":"terrain","u":"https://apps.garmin.com/apps/fa332057-88d4-45e1-b217-f9e73f958d5f","p":null,"d":"The Sun where it really is in your sky","r":0.6,"v":0,"e":[-0.16,0.16],"shelf":false,"w":"#8dbcc6"},{"id":"contour","n":"Contour","f":"terrain","u":"https://apps.garmin.com/apps/f475bc53-22bf-4616-8952-4123d003b7d3","p":null,"d":"The time as high ground on a topographic map","r":0.7,"v":0,"e":[0.29,-0.02],"shelf":false,"w":"#90b8c8"},{"id":"neon-sign","n":"Neon Sign","f":"neon","u":"https://apps.garmin.com/apps/549071dd-005d-4d20-8505-b4926b390ae8","p":null,"d":"The time as a neon sign on a black wall","r":0.56,"v":1,"e":[-0.24,-0.42],"shelf":false,"w":"#a39dd5"},{"id":"neon-edge","n":"Neon Edge","f":"neon","u":"https://apps.garmin.com/apps/dc81e858-10b9-46a6-8a01-0c01572033f0","p":null,"d":"The time in neon, and the numbers themselves left dark","r":0.84,"v":1,"e":[0.11,-0.07],"shelf":false,"w":"#a798d7"},{"id":"neon-noir","n":"Neon Noir","f":"neon","u":"https://apps.garmin.com/apps/e463d238-7076-4949-9756-d3f59285d203","p":null,"d":"An analog dial in neon on black.","r":0.64,"v":1,"e":[-0.16,0.02],"shelf":false,"w":"#a897d8"},{"id":"neon-sign-pro","n":"Neon Sign Pro","f":"neon","u":"https://apps.garmin.com/apps/b770631d-419e-4815-87cf-fe3a25656fe4","p":"$2.99","d":"Neon Sign with six readings of your choosing set round it","r":0.33,"v":0,"e":[-0.38,-0.38],"shelf":false,"w":"#a897d8"},{"id":"neon-edge-pro","n":"Neon Edge Pro","f":"neon","u":"https://apps.garmin.com/apps/53458f16-a5db-4ac1-bd62-847a1233d8a7","p":"$2.99","d":"Neon Edge with six readings of your choosing","r":0.33,"v":0,"e":[0.07,-0.38],"shelf":false,"w":"#aa97d6"},{"id":"neon-noir-pro","n":"Neon Noir Pro","f":"neon","u":"https://apps.garmin.com/apps/2d9d5021-afc8-4066-b1f7-5d32e1b3f867","p":"$2.99","d":"Neon Noir with six readings of your choosing","r":0.33,"v":0,"e":[-0.16,0.02],"shelf":false,"w":"#b296ce"},{"id":"blocks","n":"Blocks","f":"whole","u":"https://apps.garmin.com/apps/48a46227-9510-4bc0-8c0c-e37f52a86181","p":null,"d":"The whole screen in numbers, with no labels","r":0.72,"v":1,"e":[-0.07,-0.07],"shelf":false,"w":"#d895a6"},{"id":"wall","n":"Wall","f":"whole","u":"https://apps.garmin.com/apps/d55670f3-8cf8-4ebf-9999-90a12664d0ce","p":null,"d":"A wall of digits made from your readings","r":0.56,"v":1,"e":[-0.2,0.11],"shelf":false,"w":"#e0949e"},{"id":"lockup","n":"Lockup","f":"whole","u":"https://apps.garmin.com/apps/0af0769d-af13-4187-9c5c-88439a84c033","p":null,"d":"Rows of numbers to the edge of the screen","r":0.6,"v":1,"e":[0.38,-0.07],"shelf":false,"w":"#e2949c"},{"id":"ticker","n":"Ticker","f":"whole","u":"https://apps.garmin.com/apps/d14f2c95-1ad6-454e-9636-d297ec1781d6","p":null,"d":"The time as a tape of minutes","r":0.44,"v":1,"e":[0.29,-0.11],"shelf":false,"w":"#e2949c"},{"id":"shuttle","n":"Shuttle","f":"whole","u":"https://apps.garmin.com/apps/94483fa6-207f-4439-b714-a4d1c7fa97c0","p":null,"d":"Rows of numbers whose digits slide","r":0.52,"v":1,"e":[0.38,-0.07],"shelf":false,"w":"#e29599"},{"id":"orb","n":"Orb","f":"whole","u":"https://apps.garmin.com/apps/7d97715c-2e87-4cb6-acc7-db551a73dcfc","p":null,"d":"Rows of numbers round a globe.","r":0.94,"v":1,"e":[0.47,-0.07],"shelf":false,"w":"#e1978f"},{"id":"vessel","n":"Vessel","f":"picture","u":"https://apps.garmin.com/apps/744760ba-2ee2-4c0d-ada9-12a7e502f9b6","p":null,"d":"The time as two glasses that fill to your readings","r":0.48,"v":1,"e":[0.11,-0.24],"shelf":false,"w":"#dea35c"},{"id":"inscription","n":"Inscription","f":"picture","u":"https://apps.garmin.com/apps/491cc91a-09e1-4fd9-b7f5-8dcc6eff0614","p":null,"d":"A coin for your wrist: the time struck large in the middle","r":0.52,"v":1,"e":[0.16,-0.33],"shelf":false,"w":"#dda552"},{"id":"overlap","n":"Overlap","f":"picture","u":"https://apps.garmin.com/apps/0b67fd07-dbf4-4bc6-974b-344c4d78593a","p":null,"d":"A poster for your wrist: the hours enormous and quiet","r":0.66,"v":1,"e":[0.16,0.29],"shelf":false,"w":"#dda552"},{"id":"clack","n":"Clack","f":"picture","u":"https://apps.garmin.com/apps/62844ea6-22aa-4bd7-9d01-4dfb8e048750","p":null,"d":"A split-flap clock with no case: four leaves","r":0.9,"v":1,"e":[-0.24,-0.11],"shelf":false,"w":"#d1a666"},{"id":"daylight","n":"Daylight","f":"sky","u":"https://apps.garmin.com/apps/91c393da-910d-43e9-986f-8c2bbc84994c","p":null,"d":"A 24-hour sun dial: noon at the top, midnight at the foot","r":0.56,"v":0,"e":[-0.33,-0.07],"shelf":false,"w":"#97adc9"},{"id":"horizon","n":"Horizon","f":"sky","u":"https://apps.garmin.com/apps/c4305cc0-41b2-4604-9ab0-87e40858e8a4","p":null,"d":"The bezel is your next twelve hours","r":0.44,"v":0,"e":[0.07,-0.11],"shelf":false,"w":"#8aaee0"},{"id":"night-sky","n":"Night Sky","f":"sky","u":"https://apps.garmin.com/apps/a9a5898b-4678-42e7-bb82-3ac7f378b438","p":null,"d":"The sky over you right now","r":0.5,"v":0,"e":[0.07,-0.07],"shelf":false,"w":"#8aaee0"},{"id":"sun-and-moon","n":"Sun and Moon","f":"sky","u":"https://apps.garmin.com/apps/58e942b4-a87e-475d-a9d4-1cf8ec00551c","p":null,"d":"Golden hour, blue hour and the Moon","r":0.44,"v":0,"e":[0.4,-0.07],"shelf":false,"w":"#8aaee0"},{"id":"sun-compass","n":"Sun Compass","f":"sky","u":"https://apps.garmin.com/apps/80bfaa63-896c-417b-be49-b961ed2b4af4","p":null,"d":"A compass rose that turns with the watch","r":0.5,"v":0,"e":[-0.07,0.13],"shelf":false,"w":"#97b3d9"},{"id":"field","n":"Field","f":"everyday","u":"https://apps.garmin.com/apps/482f6139-7e6d-432c-b448-762fa167a467","p":null,"d":"An everyday face: the time large and legible","r":0.46,"v":1,"e":[-0.33,-0.11],"shelf":true,"w":"#ccc6b9"},{"id":"today","n":"Today","f":"everyday","u":"https://apps.garmin.com/apps/b954d6a3-123c-4d78-ac5b-f61db6fe90d9","p":null,"d":"One plain list, top to bottom, and nothing else","r":0.46,"v":0,"e":[0.42,-0.11],"shelf":true,"w":"#d9cbb2"},{"id":"strata","n":"Strata","f":"everyday","u":"https://apps.garmin.com/apps/b19aa78e-870c-4bdd-8060-1d9b9e0e6279","p":null,"d":"The day's readings set into a field of soil layers","r":0.46,"v":1,"e":[0.51,-0.07],"shelf":true,"w":"#d9cbb2"},{"id":"rings","n":"Rings","f":"everyday","u":"https://apps.garmin.com/apps/607da8f9-d15c-4116-982d-faa381de3d5f","p":null,"d":"Your day in three rings: steps against your step goal","r":0.56,"v":1,"e":[0.42,-0.02],"shelf":true,"w":"#d9cbb2"},{"id":"readiness","n":"Readiness","f":"everyday","u":"https://apps.garmin.com/apps/78d01a69-12a3-46fa-b6ba-e79b440f833c","p":null,"d":"Your recovery, round the time, without opening a widget","r":0.46,"v":0,"e":[0.02,-0.16],"shelf":true,"w":"#dac1a6"},{"id":"battery-planner","n":"Battery Planner","f":"jobs","u":"https://apps.garmin.com/apps/2b0600c0-1bcd-41db-b00b-1181a7407c1d","p":null,"d":"Tells you when to charge, from how you use your own watch.","r":0.46,"v":1,"e":[0.2,0.16],"shelf":true,"w":"#dd9874"},{"id":"chargelog","n":"ChargeLog","f":"jobs","u":"https://apps.garmin.com/apps/ad9b2bae-dcae-4f47-b92f-709d309ebe91","p":null,"d":"Records every charge your watch takes","r":0.46,"v":0,"e":[0.16,-0.33],"shelf":true,"w":"#de926d"},{"id":"tally","n":"Tally","f":"jobs","u":"https://apps.garmin.com/apps/f638472c-694c-42fd-8d16-d51708d7640d","p":null,"d":"Buttons you make, one tap to log","r":0.46,"v":1,"e":[0.47,-0.24],"shelf":true,"w":"#de8c66"},{"id":"sauna-and-steam","n":"Sauna and Steam","f":"jobs","u":"https://apps.garmin.com/apps/a5da0e99-f413-4173-8cb2-54e90a7ab815","p":null,"d":"Times a sauna or steam-room visit round by round","r":0.46,"v":1,"e":[0.16,-0.2],"shelf":true,"w":"#de8c66"},{"id":"stretching-god","n":"Stretching God","f":"jobs","u":"https://apps.garmin.com/apps/23ceaee4-4ad6-4107-85dd-09e0e8deada4","p":null,"d":"Guided stretching with a coach on your wrist.","r":0.56,"v":1,"e":[0.02,-0.47],"shelf":true,"w":"#de8c66"},{"id":"sound-level","n":"Sound Level","f":"jobs","u":"https://apps.garmin.com/apps/9c478432-859b-4d73-9e76-8193771fdd66","p":null,"d":"An approximate sound level meter from the watch's microphone","r":0.46,"v":0,"e":[-0.38,0.33],"shelf":true,"w":"#de8c66"},{"id":"forage","n":"Forage","f":"jobs","u":"https://apps.garmin.com/apps/65afb30e-8950-471a-bfda-65b926d8828f","p":null,"d":"For beekeepers: whether your bees are flying right now","r":0.46,"v":0,"e":[0.2,-0.33],"shelf":true,"w":"#df8f6b"},{"id":"burp","n":"Burp","f":"jobs","u":"https://apps.garmin.com/apps/4fedc452-8f12-4e23-8e71-488ebfd43fcd","p":null,"d":"A feed timer that cues the burp.","r":0.46,"v":0,"e":[0.07,0.51],"shelf":true,"w":"#e09370"}],"families":[{"id":"texture","n":"Texture","s":null,"t":"texture","when":"December 2026","sub":"A texture fills the screen and the time is the texture itself. Hold the face and it ripples into its next colouring.","pro":"$2.49"},{"id":"garden","n":"Garden","s":null,"t":"garden","when":"December 2026","sub":"Plants that grow with your steps: a stage taller with each fifth of your goal, in flower when you pass it, and one plant changing each morning.","pro":"$2.49"},{"id":"household","n":"Household","s":null,"t":"household","when":"December 2026","sub":"Everyday things that show what your watch is sensing. Toast is the first: your steps toast the bread, and it pops at your goal.","pro":null},{"id":"terrain","n":"Terrain","s":null,"t":"terrain","when":"December 2026","sub":"The sea, a line of ridges and a topographic map, each lit by the Sun where it really is in your sky, and by the Moon at night.","pro":null},{"id":"neon","n":"Neon","s":null,"t":"neon","when":"November 2026","sub":"Every colour a tube a sign shop can bend, glowing on black.","pro":"$2.99"},{"id":"whole","n":"The whole face","s":"Whole face","t":"whole","when":"November 2026","sub":"The whole screen in numbers, every reading among them, coloured by what it is.","pro":null},{"id":"picture","n":"The time is the picture","s":"Time as picture","t":"picture","when":"November 2026","sub":"The digits are the drawing: glasses that fill, a coin, a poster of enormous hours, a split-flap clock.","pro":null},{"id":"sky","n":"Sun and sky","s":null,"t":"sky","when":"November 2026","sub":"Worked out on the watch from where you are: the day's light, the next twelve hours, the stars and the Sun's path.","pro":null},{"id":"everyday","n":"Every day","s":null,"t":"everyday","when":"November 2026","sub":"Faces to wear all day: the time large, and the readings you look at most.","pro":null},{"id":"jobs","n":"Made for one job","s":"One job","t":"jobs","when":"November to December 2026","sub":"Glances and apps that each do one thing well: the battery, a count, a sauna, a stretch, the room's noise, the bees, a baby's feeds, today against your usual.","pro":null}],"shelf":["stretching-god","rings","tally","battery-planner","readiness","burp","field","strata","sauna-and-steam","today","forage","chargelog","sound-level"],"clock":["scales","sequins","weave","guilloch","pins","nap","scales-pro","sequins-pro","weave-pro","guilloch-pro","pins-pro","nap-pro","terrarium","garden","wreath","terrarium-pro","garden-pro","wreath-pro","toast","fathom","ridge","contour","neon-sign","neon-edge","neon-noir","neon-sign-pro","neon-edge-pro","neon-noir-pro","blocks","wall","lockup","ticker","shuttle","orb","vessel","inscription","overlap","clack","daylight","horizon","night-sky","sun-and-moon","sun-compass","field","today","strata","rings","readiness","battery-planner","chargelog","tally","sauna-and-steam","stretching-god","sound-level","forage","burp"],"soon":"Household: more coming"}</script>
+<script>function noGallery() { document.documentElement.className = ""; }</script>
+<script src="gallery/pack.js" onerror="noGallery()"></script><script src="gallery/wall.js" onerror="noGallery()"></script><script src="gallery/clock.js" onerror="noGallery()"></script><script src="gallery/gallery.js" onerror="noGallery()"></script>
 </body>
 </html>
