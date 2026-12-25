@@ -34,7 +34,7 @@ function room() {
 /* the wall behind a piece: its family's paint and material. A sheet of it is this many
    pixels, and it lies the same on the wall and on the clock, so going from one to the other the piece and its wall
    stay put. BIG: a material that is one large sheet behind the piece */
-const PAPER = .4, BIG = { sky: 5.2 }, paperOf = p => (family[p.f] || {}).t || "plaster", sheetOf = t => clamp(room().size * .6, 250, 420) * (BIG[t] || 1);
+const PAPER = .4, BIG = { sky: 5.2, seasons: 5.2 }, paperOf = p => (family[p.f] || {}).t || "plaster", sheetOf = t => clamp(room().size * .6, 250, 420) * (BIG[t] || 1);
 
 /* What to do here, said until it has been done once: words beside the thing itself */
 const tip = $("tip"), mouse = !matchMedia("(pointer: coarse)").matches;
