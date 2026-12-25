@@ -76,6 +76,7 @@ function drawClock(g, box, s, v) {
   }
   // the handle, always there: a red grip on the track with an arrow each way; opened, it holds the piece itself
   const ka = A[s.min], kx = cx + Math.cos(ka) * rr, ky = cy + Math.sin(ka) * rr, big = v.grip, kr = q[s.min] * o, kw = Math.max(big, kr + 24 * o + big * .35 * o), kh = big * .56;
+  if (!g.roundRect) g.roundRect = (x, y, w, h, r) => { g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };      // Safari before 16, Firefox before 112
   const pill = (w, h) => { g.beginPath(); g.roundRect(-w, -h, w * 2, h * 2, h); };
   g.save(); g.translate(kx, ky); g.rotate(ka + TAU / 4);
   if (s.beat) for (const b of [s.beat, (s.beat + .5) % 1]) { g.globalAlpha = .85 * (1 - b); g.strokeStyle = "#c92f16"; g.lineWidth = 5; pill(kw + 34 * b, kh + 34 * b); g.stroke(); }

@@ -45,8 +45,8 @@ function hangWall(items, families, aspect) {
     const pull = t < N * 0.8 ? 0.03 * (1 - t / N) + 0.002 : 0;
     for (const a of p) { a.x += (a.tx - a.x) * pull; a.y += (a.ty - a.y) * pull; }
     for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) {
-      const a = p[i], b = p[j], dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy) || 1e-6, o = a.r + b.r + GAP - d;
-      if (o > 0) { const m = a.r * a.r / (a.r * a.r + b.r * b.r), k = 0.5 * o / d; a.x += dx * k * (1 - m); a.y += dy * k * (1 - m); b.x -= dx * k * m; b.y -= dy * k * m; }
+      const a = p[i], b = p[j], dx = a.x - b.x, dy = a.y - b.y, far = a.r + b.r + GAP, dd = dx * dx + dy * dy;
+      if (dd < far * far) { const d = Math.sqrt(dd) || 1e-6, o = far - d; const m = a.r * a.r / (a.r * a.r + b.r * b.r), k = 0.5 * o / d; a.x += dx * k * (1 - m); a.y += dy * k * (1 - m); b.x -= dx * k * m; b.y -= dy * k * m; }
     }
     for (const a of p) { a.x = Math.min(w - a.r - 0.08, Math.max(a.r + 0.08, a.x)); a.y = Math.max(a.r + 0.1, a.y); if (t < N * 0.8) a.y = Math.min(Math.max(a.r + 0.1, H - a.r), a.y); }
   }

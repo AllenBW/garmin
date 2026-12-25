@@ -8,14 +8,14 @@ void main(){vec2 s=(q*.5+.5)*res;vec2 w=cam+(s-res*.5)/z;
 float l=1.;for(int i=-2;i<3;i++){float x=(floor(w.x/3.7)+float(i)+.5)*3.7;vec2 d=(w-vec2(x,1.2))/vec2(2.4,4.6);l+=.055*exp(-dot(d,d)*1.6);}
 l-=.045*smoothstep(2.,15.,w.y);float g=(h(floor(s*.7))-.5)*.012;vec3 c=paint;if(paper>.004){float k=texture2D(t,(w-at)/tile+.5).r;vec3 e=mix(2.*c*k,1.-2.*(1.-c)*(1.-k),step(.5,k));c=mix(c,e,paper);}
 gl_FragColor=vec4(c*(l-.03)+g,1.);}`;
-const WALL_FS=`precision highp float;varying vec2 q;uniform sampler2D t;uniform vec4 cell;uniform vec2 org;uniform float dot_,px,shelf,hook;
+const WALL_FS=`precision highp float;varying vec2 q;uniform sampler2D t;uniform vec4 cell;uniform vec2 org;uniform float dot_,px,shelf,hook,fade;
 const float N=454.;
 vec3 pic(vec2 u){u=clamp(u,.002,.998);return texture2D(t,cell.xy+u*cell.zw).rgb;}
 void main(){vec2 p=q*1.7;float r=length(p);
 /* an empty hook: a nail, its shadow and the ring a face would fill */
 if(hook>.5){float a=atan(p.y,p.x),w=1.6/px;float ring=(1.-smoothstep(w,w*2.,abs(r-.96)))*step(.45,fract(a*40./6.2831853));
  float n=1.-smoothstep(.07,.07+w*2.,length(p-vec2(0.,-.5)));float ns=.45*(1.-smoothstep(.03,.2,length((p-vec2(.07,-.38))*vec2(1.2,.8))));
- float hi=1.-smoothstep(.02,.04,length(p-vec2(-.02,-.52)));vec3 c=mix(vec3(0.),vec3(.35)+.55*hi,n);float al=max(n,max(ns,ring*.42));gl_FragColor=vec4(c*n,al);return;}
+ float hi=1.-smoothstep(.02,.04,length(p-vec2(-.02,-.52)));vec3 c=mix(vec3(0.),vec3(.35)+.55*hi,n);float al=max(n,max(ns,ring*.42));gl_FragColor=vec4(c*n,al)*fade;return;}
 /* shadow on the wall */
 vec2 sp=p-vec2(.05,.13);float sh=.42*(1.-smoothstep(.72,1.34,length(sp)));
 if(shelf>.5){vec2 e=(p-vec2(0.,1.02))/vec2(.62,.075);sh=.18*(1.-smoothstep(.7,1.25,length(p-vec2(.04,.06))))+.5*exp(-dot(e,e));}
@@ -32,7 +32,7 @@ if(inside>0.){vec2 u=p*.5+.5;c=pic(u);
   c=mix(c,dots,smoothstep(2.6,5.5,dot_));c=mix(c,em,smoothstep(9.,17.,dot_));}
  float rim=smoothstep(.975,.995,r);c=mix(c,vec3(.09)+.35*smoothstep(.2,1.,-p.y*.8-p.x*.5),rim*.9*(1.-smoothstep(8.,14.,dot_)));
 }
-float a=max(inside,sh*(1.-inside));gl_FragColor=vec4(c*inside,a);}`;
+float a=max(inside,sh*(1.-inside));gl_FragColor=vec4(c*inside,a)*fade;}`;
 const WALL_SHELF=`precision mediump float;varying vec2 q;uniform vec3 paint;
 void main(){float y=q.y*.5+.5;vec3 c=y<.16?paint*1.18:y<.4?paint:vec3(0.);float a=y<.4?1.:.30*(1.-smoothstep(.4,1.,y));gl_FragColor=vec4(c*step(y,.4),a);}`;
 
@@ -48,7 +48,7 @@ class WallScene{
  get(url,mip=true){let t=this.tex[url];if(!t){t=this.tex[url]={ok:false,at:0};this.env.load(url,url.includes('all.webp')?2048:url.startsWith('walls/')?1024:512,src=>{const gl=this.gl;t.t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t.t);this.env.upload(gl,src);
    gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);this.clamp();t.ok=true;this.env.dirty()})}t.at=++this.tick;return t}
  clamp(){const gl=this.gl;for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE)}
- video(v){const gl=this.gl;let t=v._tex;if(!t){t=v._tex=gl.createTexture();(v.free=v.free||[]).push(()=>gl.deleteTexture(t));gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);this.clamp()}
+ video(v){const gl=this.gl;let t=v._gl===gl&&v._tex;if(!t){v._gl=gl;t=v._tex=gl.createTexture();(v.free=v.free||[]).push(()=>gl.deleteTexture(t));gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);this.clamp()}
   gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v);return t}
  trim(most=16){const k=Object.keys(this.tex).filter(u=>this.tex[u].ok&&!u.includes('all.webp'));if(k.length>most){k.sort((a,b)=>this.tex[a].at-this.tex[b].at);for(const u of k.slice(0,k.length-most+2)){this.gl.deleteTexture(this.tex[u].t);delete this.tex[u]}}}
  /* cam: x, y the middle of the view on the wall; z device pixels to one unit of wall */
@@ -57,10 +57,11 @@ class WallScene{
   const pp=this.paper&&this.paper.k>.004?this.get('walls/'+this.paper.t+'.webp'):null;if(pp&&pp.ok){gl.bindTexture(gl.TEXTURE_2D,pp.t);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.REPEAT);gl.uniform1i(P.u('t'),0);gl.uniform2f(P.u('at'),this.paper.x,this.paper.y);gl.uniform1f(P.u('tile'),this.paper.tile)}gl.uniform1f(P.u('paper'),pp&&pp.ok?this.paper.k:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   P=this.sh;gl.useProgram(P.p);gl.uniform2f(P.u('res'),W,H);gl.uniform3fv(P.u('paint'),this.shelfPaint);
   for(const y of hang.shelves){const h=.17,cy=(y+h/2-cam.y)*cam.z+H/2;gl.uniform4f(P.u('box'),(hang.w/2-cam.x)*cam.z+W/2,cy,(hang.w/2+40)*cam.z,h/2*cam.z);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
-  P=this.disc;gl.useProgram(P.p);gl.uniform2f(P.u('res'),W,H);gl.uniform1i(P.u('t'),0);const atlas=this.get('gallery/all.webp');
-  const vis=[];
+  P=this.disc;gl.useProgram(P.p);gl.uniform2f(P.u('res'),W,H);gl.uniform1i(P.u('t'),0);const vis=[];
   for(const p of hang.p){const R=p.r*cam.z,X=(p.x-cam.x)*cam.z+W/2,Y=(p.y-cam.y)*cam.z+H/2;if(X+R*1.7<0||X-R*1.7>W||Y+R*1.7<0||Y-R*1.7>H)continue;vis.push({p,R,X,Y})}
-  for(const{p,R,X,Y}of vis){gl.uniform1f(P.u('hook'),p.id[0]==='+'?1:0);if(p.id[0]==='+'){gl.uniform4f(P.u('box'),X,Y,R*1.7,R*1.7);gl.uniform1f(P.u('px'),R);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);continue}
+  /* the sheet of small pictures waits until the piece you stand at is there: on a slow line they share it */
+  const sheet='gallery/all.webp',atlas=this.tex[sheet]||vis.every(v=>v.p.id[0]!=='+'&&v.R>95&&this.get('faces/'+v.p.id+'.webp').ok)||vis.some(v=>v.R<=95)?this.get(sheet):{ok:false};
+  for(const{p,R,X,Y}of vis){gl.uniform1f(P.u('fade'),this.fade?this.fade(p.id):1);gl.uniform1f(P.u('hook'),p.id[0]==='+'?1:0);if(p.id[0]==='+'){gl.uniform4f(P.u('box'),X,Y,R*1.7,R*1.7);gl.uniform1f(P.u('px'),R);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);continue}
    const i=this.index[p.id];let t=atlas,cell=[i%8/8+.001,(i>>3)/8+.001,.123,.123];
    const v=videos[p.id];if(R>95){const s=this.get('faces/'+p.id+'.webp');if(s.ok){t=s;cell=[0,0,1,1]}}
    if(v&&v.readyState>=2&&!v.dead){t={ok:true,t:this.video(v)};cell=[0,0,1,1]}

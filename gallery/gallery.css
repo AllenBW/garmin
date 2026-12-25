@@ -5,7 +5,9 @@ html.gal #catalogue { display: none; }
 html.gal #gallery { display: block; position: fixed; inset: 0; background: #f3f4f3; color: #141414; font-size: 16px; line-height: 1.35; }
 #stage, #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #stage canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-#stage canvas:focus-visible { outline: 3px solid #0a5cff; outline-offset: -4px; }
+/* the keyboard's place is blue inside white, so it shows on every wall: blue alone was under 3:1 on eight of the ten */
+#stage canvas:focus-visible { outline: 3px solid #0a5cff; outline-offset: -3px; }
+#stage:has(canvas:focus-visible)::after { content: ""; position: absolute; inset: 0; z-index: 1; border: 3px solid #0a5cff; box-shadow: inset 0 0 0 3px #fff; pointer-events: none; }
 #places { position: absolute; top: 10px; left: 0; right: 0; z-index: 3; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
 html.gal #places { position: fixed; }
 #places a { flex-direction: column; line-height: 1.15; min-height: 48px; border-radius: 24px; } #places small { font-size: 11.5px; font-weight: 500; opacity: .8; }
@@ -13,7 +15,10 @@ html.gal #places { position: fixed; }
   font: inherit; font-size: 15px; font-weight: 600; color: #141414; background: #fff; text-decoration: none; white-space: nowrap; cursor: pointer; pointer-events: auto;
   box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 4px 14px rgba(0,0,0,.12); -webkit-tap-highlight-color: transparent; }
 #places a[aria-current], #controls .main, #label .go { background: #141414; color: #fff; }
-#places a:focus-visible, #controls button:focus-visible, #label .go:focus-visible { outline: 3px solid #0a5cff; outline-offset: 2px; border-radius: 22px; }
+/* where you are, and the way back, keep an edge on a dark wall */
+#places a[aria-current], #controls .main { box-shadow: 0 0 0 2px #fff, 0 4px 14px rgba(0,0,0,.12); }
+#places a:focus-visible, #controls button:focus-visible, #label .go:focus-visible { outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px #0a5cff; border-radius: 22px; }
+#places a:focus-visible { border-radius: 24px; }
 /* the way in: one thing to do, said large */
 #cue { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; width: min(340px, calc(100% - 40px)); padding: 24px 22px 12px; text-align: center; background: #fff; border-radius: 4px; box-shadow: 0 2px 3px rgba(0,0,0,.25), 0 18px 60px rgba(0,0,0,.45); }
 #cue h2 { margin: 0 0 6px; font-size: 27px; line-height: 1.12; letter-spacing: -.01em; }
@@ -23,7 +28,9 @@ html.gal #places { position: fixed; }
 #cue .big::after { content: ""; position: absolute; inset: 0; border: 3px solid #c92f16; border-radius: 32px; animation: call 1.8s ease-out infinite; pointer-events: none; }
 @keyframes call { from { transform: scale(1); opacity: .8; } to { transform: scale(1.09, 1.4); opacity: 0; } }
 #cue .plain { min-height: 48px; padding: 0 16px; font-size: 16px; font-weight: 600; color: #141414; background: none; text-decoration: underline; text-underline-offset: 3px; }
-#cue button:focus-visible, #rooms button:focus-visible { outline: 3px solid #0a5cff; outline-offset: 3px; }
+#cue button:focus-visible { outline: 3px solid #0a5cff; outline-offset: 3px; }
+#rooms button:focus-visible { outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px #0a5cff; }
+.still #cue .big::after { animation: none; opacity: 0; }
 @media (prefers-reduced-motion: reduce) { #cue .big::after { animation: none; opacity: 0; } }
 #rooms button::after { content: ""; position: absolute; inset: -8px 0; }
 #rooms button { position: absolute; transform: translate(4px, -62%); min-height: 24px; padding: 0 10px; font: inherit; font-size: 13px; font-weight: 600; color: #141414; background: #fff; border: 0; border-radius: 16px; white-space: nowrap; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.25), 0 3px 10px rgba(0,0,0,.15); }
@@ -36,6 +43,8 @@ html.gal #places { position: fixed; }
 #pick { position: absolute; left: 0; top: 0; z-index: 1; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 3px #fff, 0 0 0 7px #c92f16, 0 6px 30px 6px rgba(0,0,0,.45); }
 #pick[hidden] { display: none; }
 #pick span { position: absolute; top: calc(100% + 13px); transform: translateX(-50%); padding: 4px 11px; font-size: 14px; font-weight: 700; line-height: 1.3; white-space: nowrap; color: #fff; background: #c92f16; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.35); } #pick span.over { top: auto; bottom: calc(100% + 13px); }
+/* the two empty rings on the wall: what is coming, and the ideas */
+.ring { position: absolute; z-index: 1; transform: translate(-50%, -50%); font-size: 11px; font-weight: 600; line-height: 1; color: #141414; pointer-events: none; }
 /* what to do, beside where to do it */
 #tip { position: absolute; z-index: 2; transform: translate(-50%, -50%); padding: 11px 18px; font-size: 16px; font-weight: 700; color: #fff; background: #c92f16; border-radius: 24px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 4px rgba(0,0,0,.3), 0 8px 26px rgba(0,0,0,.4); }
 /* what this view shows */
@@ -49,7 +58,7 @@ html.gal #places { position: fixed; }
 #label h2 { font-size: 20px; line-height: 1.15; margin: 0; letter-spacing: 0; }
 #label p { font-size: 14px; margin: 3px 0 0; }
 #label .meta { color: #55565a; }
-#label .go { flex: none; box-shadow: none; }
+#label .go { flex: none; box-shadow: none; flex-direction: column; line-height: 1.15; min-height: 48px; border-radius: 24px; } #label .go small { font-size: 11.5px; font-weight: 500; color: #dcdcdc; }      /* a colour, not an opacity: axe reads a paler layer as standing on the wall */
 #controls { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 #controls button { padding: 0 14px; }
 @media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 559px) {
@@ -65,3 +74,9 @@ html.gal #places { position: fixed; }
   #title { top: 18px; right: 14px; font-size: 21px; } #oclock { font-size: 34px; } #oclock small { font-size: 14px; margin-top: 3px; } #controls button { padding: 0 11px; }
 }
 @media (max-width: 480px) { #rooms button { font-size: 11.5px; padding: 0 6px; min-height: 21px; transform: translate(0, -62%); } } @media (max-width: 374px) { #rooms button { font-size: 10.5px; padding: 0 5px; } }
+/* the page enlarged until little of it fits (400% on a laptop): nothing is cut off, it scrolls inside itself */
+#cue { max-height: calc(100% - 16px); overflow: auto; }
+@media (orientation: landscape) and (max-height: 559px) and (max-width: 600px) {
+  #places { flex-wrap: wrap; } #cue { z-index: 4; } #label { flex-wrap: wrap; }
+  #foot { right: 12px; width: auto; max-height: calc(100% - 70px); overflow: auto; pointer-events: auto; }
+}

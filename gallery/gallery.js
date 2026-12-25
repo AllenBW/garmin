@@ -6,8 +6,8 @@
 const $ = i => document.getElementById(i), root = document.documentElement;
 const DATA = JSON.parse($("pieces").textContent), FACES = DATA.faces;
 const stage = $("stage"), card = $("label"), bar = $("controls"), oclock = $("oclock"), cue = $("cue");
-const HOOKS = { "+soon": { id: "+soon", f: "next", n: "Coming soon", d: DATA.soon, u: "#soon", go: "What’s coming", w: "#e9e7e1", r: .42 },
-                "+ideas": { id: "+ideas", f: "next", n: "What should be next?", d: "Tap an idea or add yours", u: "#ideas", go: "Ideas", w: "#e9e7e1", r: .42 } };
+const HOOKS = { "+soon": { id: "+soon", f: "next", n: "Coming soon", s: "Soon", d: DATA.soon, u: "#soon", go: "What’s coming", w: "#e9e7e1", r: .42 },
+                "+ideas": { id: "+ideas", f: "next", n: "What should be next?", s: "Ideas", d: "Tap an idea or add yours", u: "#ideas", go: "Ideas", w: "#e9e7e1", r: .42 } };
 const piece = { ...HOOKS }; for (const f of FACES) piece[f.id] = f;
 const family = Object.fromEntries(DATA.families.map(f => [f.id, f])), isNew = f => f && f.when === DATA.families[0].when;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -21,7 +21,7 @@ const el = (tag, props = {}, ...kids) => { const { aria, ...p } = props, e = Obj
 const W = () => stage.clientWidth, H = () => stage.clientHeight;
 /* A large, dense screen has eight million points, and a drawing costs memory for each, several times over: no view
    draws more than most (millions; less for the building, which smooths its edges by drawing each point four times) */
-const dpr = (most = 4.2) => Math.min(2, window.devicePixelRatio || 1, Math.max(.8, Math.sqrt(most * 1e6 / Math.max(1, W() * H()))));
+const dpr = (most = 4.2) => Math.min(2, window.devicePixelRatio || 1, Math.max(.55, Math.sqrt(most * 1e6 / Math.max(1, W() * H()))));
 const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
 /* where a piece goes on this screen: between the places above and its label below or, on a wide screen, beside */
 const broad = () => W() > H() && (W() >= 900 || H() < 560);      // room beside the piece for its label: a computer, or a phone on its side
@@ -45,18 +45,23 @@ const hint = {
   done(k) { this.known[k] = true; tip.hidden = true; try { sessionStorage.setItem("did-" + k, "1"); } catch (e) {} } };
 
 /* pictures and films, read whole and once */
-const got = {}, own = u => got[u] || (got[u] = (async () => { try { const r = await fetch(u); if (!r.ok) throw 0; return URL.createObjectURL(await r.blob()); } catch (e) { return u; } })());
+/* a file of the gallery's own is asked for by its version (tools/site.py), so a new page never reads an old sheet,
+   whose small pictures stood in other places */
+const versed = u => u + (DATA.v && DATA.v[u] ? "?v=" + DATA.v[u] : "");
+const got = {}, own = u => got[u] || (got[u] = (async () => { try { const r = await fetch(versed(u)); if (!r.ok) throw 0; return URL.createObjectURL(await r.blob()); } catch (e) { return u; } })());
 const pics = {};
 function pic(u, then) {
   let p = pics[u];
-  if (!p) { p = pics[u] = { img: new Image(), ok: false, then: [] }; p.img.onload = () => { p.ok = true; p.then.splice(0).forEach(f => f(p.img)); }; own(u).then(v => p.img.src = v); }
+  if (!p) { p = pics[u] = { img: new Image(), ok: false, then: [], tries: 0 }; const load = () => own(u).then(v => p.img.src = v); p.img.onload = () => { p.ok = true; p.then.splice(0).forEach(f => f(p.img)); }; p.img.onerror = () => { delete got[u]; if (p.tries < 5) setTimeout(load, 1000 * 2 ** p.tries++); }; load(); }
   if (then) p.ok ? then(p.img) : p.then.push(then);
   return p.ok ? p.img : null;
 }
-const films = {}; let playing = [];
+const films = {}, asked = {}, shot = v => Math.floor(v.currentTime * 15); let playing = [];
 const start = v => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
 function film(ids) {
-  ids = paused || document.hidden ? [] : ids.filter(i => piece[i] && piece[i].v).slice(0, 3);
+  const t = performance.now(); ids = paused || document.hidden ? [] : ids.filter(i => piece[i] && piece[i].v).slice(0, 3);
+  for (const i in asked) if (!ids.includes(i)) delete asked[i];
+  ids = ids.filter(i => { if (films[i]) return true; asked[i] = asked[i] || t; if (pic("faces/" + i + ".webp") && pic("gallery/all.webp") && t - asked[i] > 300) return true; now.touch(); return false; });
   for (const i of playing) if (!ids.includes(i)) films[i].pause();
   for (const i of ids) {
     let v = films[i];
@@ -80,9 +85,10 @@ function label(id, meta, plain) {
   const f = id ? piece[id] : plain, words = el("div", {}, el("h2", { textContent: f.n }));
   if (f.d) words.append(el("p", { textContent: f.d.replace(/\.$/, "") + "." }));
   if (!id && plain.meta) meta = plain.meta;
+  if (f.x) meta = meta ? `${meta}. ${f.x}` : f.x;
   if (meta) words.append(el("p", { className: "meta", textContent: meta }));
   card.append(words);
-  if (f.u) { const out = f.u[0] !== "#"; card.append(el("a", { className: "go", href: f.u, textContent: f.go || (f.p ? "Get it for " + f.p : "Get it free") })); if (out) card.lastChild.setAttribute("aria-label", `${f.n}: ${f.p ? "get it for " + f.p : "get it free"} in Garmin's Connect IQ store`); }
+  if (f.u) { const out = f.u[0] !== "#", get = f.go || (f.p ? "Get it for " + f.p : "Get it free"); card.append(el("a", { className: "go", href: f.u }, get + " ", out ? el("small", { textContent: "Connect IQ store" }) : "")); if (out) card.lastChild.setAttribute("aria-label", `${f.n}: ${get} Connect IQ store`); }
 }
 
 /* Which piece the mouse is on: a ring round it and its name, at once and in every view. A finger has no hover: a tap
@@ -116,10 +122,10 @@ const surface = name => { const c = el("canvas", { tabIndex: 0, aria: name }); c
 const fit = c => { const w = Math.round(W() * dpr()), h = Math.round(H() * dpr()); if (c.width === w && c.height === h) return false; c.width = w; c.height = h; return true; };
 /* the address says what is in view, so it can be sent to someone. Said once: a link pressed on the page changes the
    address a moment before we hear of it, and saying the old place again would undo it */
-let said = null;
-const address = h => { if (h === said) return; said = h; if (location.hash !== h) try { history.replaceState(null, "", h); } catch (e) {} };
+let said = null, turned = false;      // turned: the visitor has just chosen another view, so Back returns to this one
+const address = h => { const how = turned || /^#face-/.test(h) && /^#(wall|family-)/.test(said) ? "pushState" : "replaceState"; turned = false; if (h === said) return; said = h; if (location.hash !== h) try { history[how](null, "", h); } catch (e) {} };
 function motion() {
-  const b = el("button", { id: "motion", type: "button" }), say = () => { b.textContent = paused ? "Play" : "Pause"; b.setAttribute("aria-label", paused ? "Play the moving faces" : "Pause the moving faces"); };
+  const b = el("button", { id: "motion", type: "button" }), say = () => { root.classList.toggle("still", paused); b.textContent = paused ? "Play" : "Pause"; b.setAttribute("aria-label", paused ? "Play the moving faces" : "Pause the moving faces"); };
   b.onclick = () => { paused = !paused; try { localStorage.setItem("motion", paused ? "off" : "on"); } catch (e) {} say(); now && now.touch(); }; say(); return b;
 }
 
@@ -128,7 +134,8 @@ const wall = {
   make() {
     const c = this.c = surface("The wall of watch faces. Arrow keys go from piece to piece, minus steps back, plus walks closer.");
     const gl = c.getContext("webgl", { alpha: false, antialias: false }); if (!gl) { c.remove(); this.c = null; throw Error("no WebGL"); }
-    c.addEventListener("webglcontextlost", e => { e.preventDefault(); c.remove(); this.c = null; this.S = null; if (now === this) setTimeout(() => go(this, this.focus), 300); });
+    c.addEventListener("webglcontextlost", e => { e.preventDefault(); c.remove(); this.c = null; this.S = null; const s = this.stood || this.kind, f = piece[this.focus].f, to = this.entry ? undefined : s === "wall" ? "all" : (s === "family" || s === "pros") && family[f] ? { family: f, pro: s === "pros" } : this.focus; if (now === this) setTimeout(() => { if (now === this) go(this, to); }, 300); });
+    if (!this.rings) { this.rings = Object.keys(HOOKS).map(id => Object.assign(el("span", { className: "ring", textContent: HOOKS[id].s, hidden: true }), { id_: id })); for (const s of this.rings) { s.setAttribute("aria-hidden", "true"); stage.append(s); } }
     this.S = new WallScene(gl, {
       dirty: () => this.touch(),
       load: (u, s, then) => pic(u, im => { const k = document.createElement("canvas"); k.width = k.height = s; k.getContext("2d").drawImage(im, 0, 0, s, s); then(k); }),
@@ -151,8 +158,8 @@ const wall = {
     const on = this.entry && (k === "dots" || k === "stuff"), words = k === "dots" ? "You’re standing too close." : "Still too close.";
     if (cue.hidden === !on && (!on || cue.said === words)) return;
     const had = cue.contains(document.activeElement); cue.said = words; cue.hidden = !on; if (!on) { if (had) this.c.focus({ preventScroll: true }); return; }
-    cue.replaceChildren(el("h2", { textContent: words }), el("p", { textContent: k === "dots" ? (isNew(family[piece[this.focus].f]) ? "This is one of the newest faces, dot by dot." : "This is a face, dot by dot.") : "Now you can see what it’s made of." }), el("button", { type: "button", className: "big", textContent: "Step back", onclick: () => this.leave() }),
-      el("button", { type: "button", className: "plain", textContent: `See all ${FACES.length}`, onclick: () => { this.entry = false; this.stepped = true; this.fly(this.place(this.at(this.focus), "wall"), 2200, "wall"); } }));
+    cue.replaceChildren(el("h2", { textContent: words }), el("p", { textContent: k === "dots" ? "This is a Garmin watch face, dot by dot." : "Now you can see what it’s made of." }), el("button", { type: "button", className: "big", textContent: "Step back", onclick: () => this.leave() }),
+      el("button", { type: "button", className: "plain", textContent: `See all ${FACES.length}`, onclick: () => { this.entry = false; this.from = null; this.stepped = true; this.fly(this.place(this.at(this.focus), "wall"), 2200, "wall"); } }));
     this.arrived = performance.now(); if (had) cue.querySelector(".big").focus({ preventScroll: true });
   },
   /* the hang for this screen's shape */
@@ -192,12 +199,13 @@ const wall = {
     return { ...p, x: a.x + (u.d.X - W() / 2) / z, y: a.y + (u.d.Y - H() / 2) / z, r: R / z, shelf: p.shelf && u.k < .5, k: u.k };
   },
   fly(to, ms, k) { this.up = null; this.stood = k; this.fly_ = { a: { ...this.cam }, b: to, s: performance.now(), ms: calm.matches ? 0 : ms }; this.touch(); },
-  back() { const p = this.at(this.focus), z = (this.fly_ ? this.fly_.b : this.cam).z; this.stepped = true; for (const k of ["stuff", "piece", "family", "wall"]) { const s = this.place(p, k); if (s.z < z * .93) return this.fly(s, 1500, k); } },
+  /* a family as wide as a phone's wall is seen from as far as the wall is: stepping back from it must still let the others return */
+  back() { const p = this.at(this.focus), z = (this.fly_ ? this.fly_.b : this.cam).z; this.stepped = true; for (const k of ["stuff", "piece", "family", "wall"]) { const s = this.place(p, k); if (s.z >= z * .93 && !(k === "wall" && (this.stood === "family" || this.stood === "pros"))) continue; if (k === "piece" && this.entry && this.from) return go(...this.from); return this.fly(s, 1500, k); } },
   closer(at) { const p = this.at(this.focus), z = (this.fly_ ? this.fly_.b : this.cam).z; for (const k of ["family", "piece", "stuff", "dots"]) { if (p.id[0] === "+" && k !== "piece" && k !== "family") return; const s = this.place(p, k); if (s.z > z * 1.07) { if (at && k !== "piece") { s.x = at[0]; s.y = at[1]; } return this.fly(s, 1500, k); } } },
   keep() { const h = this.hang(); this.cam.x = clamp(this.cam.x, 0, h.w); this.cam.y = clamp(this.cam.y, 0, h.h); },
   touch() { this.dirty = true; },
   /* put away, a view gives back the memory its picture took */
-  rest() { this.fly_ = null; this.size = false; this.c.width = this.c.height = 1; if (this.S) this.S.trim(4); },
+  rest() { this.fly_ = null; this.size = false; this.c.width = this.c.height = 1; for (const s of this.rings) s.hidden = true; if (this.S) this.S.trim(4); },
   /* arg: nothing (nose to the first piece), "all", { family, pro } or a piece's id; near: at its material */
   show(arg, near) {
     this.bBack = el("button", { type: "button", className: "main", textContent: "Step back", onclick: () => this.back() });
@@ -219,14 +227,20 @@ const wall = {
     const want = [.955, .957, .953].map((v, i) => mix(v, rgb(piece[f.id].w)[i], up)), far = Math.max(...want.map((v, i) => Math.abs(v - this.paint[i])));
     if (far > .002) { const k = calm.matches ? 1 : 1 - Math.exp(-dt * 9); this.paint = this.paint.map((v, i) => mix(v, want[i], k)); this.touch(); }
     { const s = this.sheet || (this.sheet = { id: f.id, t: paperOf(piece[f.id]), x: f.x, y: f.y, k: 0 }), w = s.id === f.id && f.id[0] !== "+" ? PAPER * up : 0; if (Math.abs(w - s.k) > .004) { s.k = calm.matches ? w : mix(s.k, w, 1 - Math.exp(-dt * 10)); this.touch(); } else s.k = w; if (s.id !== f.id && s.k < .02) { this.sheet = { id: f.id, t: paperOf(piece[f.id]), x: f.x, y: f.y, k: 0 }; this.touch(); } else if (s.id === f.id) { s.x = f.x; s.y = f.y; } }
-    const vids = {}; for (const i of playing) { const v = live(i); if (v) { vids[i] = v; if (v.currentTime !== v.seen) { v.seen = v.currentTime; this.touch(); } } }
-    let lean = 1; if (this.entry && !this.fly_ && !calm.matches && this.arrived) { const s = (t - this.arrived) / 1000 - 1.3; if (s > 0 && s % 3.6 < 1.5) { lean = 1 - .3 * Math.sin(s % 3.6 / 1.5 * Math.PI) ** 2; this.touch(); } }
+    const vids = {}; for (const i of playing) { const v = live(i); if (v) { vids[i] = v; if (shot(v) !== v.seen) { v.seen = shot(v); this.touch(); } } }
+    let lean = 1; if (this.entry && !this.fly_ && !paused && !calm.matches && this.arrived) { const s = (t - this.arrived) / 1000 - 1.3; if (s > 0 && s % 3.6 < 1.5) { lean = 1 - .3 * Math.sin(s % 3.6 / 1.5 * Math.PI) ** 2; this.touch(); } }
     const lent = this.lift(t, dt);
     if (!this.dirty) return; this.dirty = false;
     const d = dpr(), m = room(), zoomed = this.place(f, "piece").z; this.S.paint = this.paint; this.S.paper = this.sheet && this.sheet.id !== "+" ? { ...this.sheet, tile: sheetOf(this.sheet.t) / zoomed } : null;
+    /* at a family's address, or its Pros', the other pieces stand back until you drag or step away: hung among their
+       neighbours, nothing said which they were */
+    { const only = this.stood === "family" || this.stood === "pros", to = +only; if (only) this.of = [piece[this.focus].f, this.stood === "pros"];
+      this.dim = calm.matches || this.dim === undefined ? to : mix(this.dim, to, 1 - Math.exp(-dt * 5)); if (Math.abs(to - this.dim) > .01) this.touch(); else this.dim = to;
+      this.S.fade = this.dim && this.of ? id => lent && lent.id === id ? 1 : 1 - this.dim * (piece[id].f !== this.of[0] ? .88 : this.of[1] && !piece[id].p ? .6 : 0) : null; }
     const vis = this.S.draw({ x: a.x, y: a.y, z: a.z * d * lean }, this.c.width, this.c.height, lent ? { ...this.hang(), p: [...this.hang().p.filter(p => p.id !== lent.id), lent] } : this.hang(), vids);
     if (lent) this.c.style.cursor = "pointer"; if (lent && lent.k > .6) film([lent.id]); else film(vis.filter(v => v.R / d > 48).sort((p, q) => Math.hypot(p.X / d - m.x, p.Y / d - m.y) - Math.hypot(q.X / d - m.x, q.Y / d - m.y)).map(v => v.p.id));
     const zs = this.place(f, "stuff").z, k = !this.fly_ && (this.stood === "family" || this.stood === "pros") ? "family" : a.z > zs * 1.5 ? "dots" : a.z > zp * 1.5 ? "stuff" : a.z > zp * .62 ? "piece" : a.z > zw * 1.22 ? "family" : "wall", x = piece[f.id], g = family[x.f];
+    for (const s of this.rings) { const v = !this.fly_ && !this.entry && k === "wall" && vis.find(v => v.p.id === s.id_); s.hidden = !v; if (v) { s.style.left = v.X / d + "px"; s.style.top = v.Y / d + v.R / d * .26 + "px"; } }
     this.kind = k; if (this.entry && !this.fly_ && k !== "dots" && k !== "stuff") this.entry = false; this.cued(k); this.bNear.hidden = this.entry; this.bBack.hidden = this.entry || k === "wall";
     if (lent && lent.k > .5) { const p = piece[lent.id], q = family[p.f]; label(p.id, q ? `${q.n}, ${isNew(q) ? "new in " : ""}${q.when}` : ""); }
     else if (k === "piece") label(f.id, g ? `${g.n}, ${isNew(g) ? "new in " : ""}${g.when}` : ""); else if (k === "family" && g) this.stood === "pros" && g.pro ? label(null, "", { n: `${g.n} Pro`, d: `The same faces with your readings on them, ${g.pro} each, bought once through Garmin’s store` }) : label(null, "", { n: g.n, d: g.sub, meta: isNew(g) ? "New in " + g.when : "" }); else if (k === "wall" && !this.fly_) label(null, "", null); else label(null, "", null);
@@ -249,12 +263,12 @@ const clock = {
        middle of the face, a swipe is the next one */
     const round = (x, y) => Math.hypot(x - this.L.cx, y - this.L.cy), onRing = (x, y) => { const r = round(x, y); return r > this.L.R - 36 && r < this.L.R + 46; };
     hands(this.c, {
-      hover: (x, y) => { if (!this.L) return; const r = onRing(x, y); if (r) { this.demo = null; this.at = minute(x, y); } this.over = r; this.mid = !r && round(x, y) < this.L.rc && this.min < this.hung.length; this.c.style.cursor = this.mid ? "pointer" : round(x, y) < this.L.R + 60 ? "grab" : ""; },
-      down: (x, y) => { this.demo = null; this.over = this.mid = false; pick.off(); const r = round(x, y); this.held = onRing(x, y); this.turning = !this.held && r > this.L.rc * .45 && r < this.L.R + 90; this.last = minute(x, y); this.c.style.cursor = "grabbing"; this.run = 0; if (this.held) turn(x, y); else this.at = this.min; },
+      hover: (x, y) => { if (!this.L) return; const r = onRing(x, y); if (r) { this.end(); this.at = minute(x, y); } this.over = r; this.mid = !r && round(x, y) < this.L.rc && this.min < this.hung.length; this.c.style.cursor = this.mid ? "pointer" : round(x, y) < this.L.R + 60 ? "grab" : ""; },
+      down: (x, y) => { this.end(); this.over = this.mid = false; pick.off(); const r = round(x, y); this.held = onRing(x, y); this.turning = !this.held && r > this.L.rc * .45 && r < this.L.R + 90; this.last = minute(x, y); this.c.style.cursor = "grabbing"; this.run = 0; if (this.held) turn(x, y); else this.at = this.min; },
       drag: (dx, dy, x, y) => { hint.done("clock"); if (this.held && !this.turning) return turn(x, y);
         if (this.turning) { const m = minute(x, y); let d = m - this.last; if (d > 30) d -= 60; if (d < -30) d += 60; this.last = m; this.held = true; this.at = (this.at + d + 60) % 60; return this.set(Math.round(this.at) % 60); }
         this.run += dx; while (Math.abs(this.run) > 52) { this.set(this.min - Math.sign(this.run)); this.run -= 52 * Math.sign(this.run); } },
-      up: () => { this.held = this.turning = false; this.c.style.cursor = "grab"; if (this.L) this.at = this.min; }, tap: (x, y) => { if (round(x, y) < this.L.rc && this.min < this.hung.length) this.closer(); },
+      up: () => { const was = this.held; this.held = this.turning = false; this.c.style.cursor = "grab"; if (this.L) this.at = this.min; if (was) { card.setAttribute("aria-live", "polite"); shown = undefined; this.words(); } }, tap: (x, y) => { if (round(x, y) < this.L.rc && this.min < this.hung.length) this.closer(); },
       zoom: k => { this.spin = (this.spin || 0) + Math.log(k); if (Math.abs(this.spin) > .3) { this.set(this.min + (this.spin < 0 ? 1 : -1)); this.spin = 0; } },
       key: k => { if (k === "ArrowRight") this.set(this.min + 1); else if (k === "ArrowLeft") this.set(this.min - 1); else if (k === "ArrowDown" || k === "ArrowUp") this.other(k === "ArrowDown" ? 1 : -1); else if (k === "Enter" || k === "+") this.closer(); else return false; return true; } });
   },
@@ -279,35 +293,37 @@ const clock = {
     const g = this.g; g.fillStyle = `rgb(${this.tint.map(v => Math.round(v * 255))})`; g.fillRect(0, 0, W(), H()); g.save(); g.globalCompositeOperation = "hard-light";
 for (const t in this.on) { const c = this.lay(t); if (!c) continue; const k = sheetOf(t) / c.n, o = this.L0, z = sheetOf(t) / 2; g.save(); g.globalAlpha = PAPER * this.on[t]; g.translate(o.x - z, o.y - z); g.scale(k, k); g.fillStyle = c.p; g.fillRect((z - o.x) / k, (z - o.y) / k, W() / k, H() / k); g.restore(); } g.restore();
   },
-  closer() { if (this.min < this.hung.length && wallWorks) go(wall, this.piece(this.min).id, true); },
+  closer() { if (this.min < this.hung.length && wallWorks) nearer(this, this.piece(this.min).id); },
   set(m, itself) {
-    m = (m + 60) % 60; if (!itself) this.follow = false;
+    m = (m + 60) % 60; if (!itself) { this.follow = false; this.demo = this.showing = null; this.told = true; tip.hidden = true; }
     if (m !== this.min) { let d = (m - this.min + 60) % 60; this.dir = d <= 30 ? 1 : -1; const t = performance.now(), was = this.soft ? clamp((t - this.since) / this.span, 0, 1) : 1; this.soft = !itself || !!this.demo;
       /* one piece goes before the next comes, so two are never read through each other; a quick drag carries on from wherever that had got to */
       if (was >= .5) this.prev = this.min; this.min = m; const from = was < .5 ? was : 1 - was; this.span = this.demo ? 340 : itself ? 1100 : this.held ? 260 : 480; this.since = t - (this.soft ? from * this.span : 0); if (!this.held && !this.demo) this.at = m;
       for (const n of [m, (m + 1) % 60, (m + 59) % 60]) if (n < this.hung.length) pic("faces/" + this.hung[n].id + ".webp"); }
     this.words();
   },
-  words() { const p = this.piece(this.min); const f = family[p.f]; label(p.id, `${f ? f.n + ". " : ""}Hangs at :${pad(this.min)}, every hour`); this.bNow.hidden = this.follow; this.bNear.hidden = this.min >= this.hung.length || !wallWorks; },
+  /* the label holds still while the hand shows the ring: what "Get it" gets must not change under a finger */
+  end() { if (!this.demo) return; this.demo = this.showing = null; this.words(); },
+  words() { if (this.demo) return; card.setAttribute("aria-live", this.held ? "off" : "polite"); const p = this.piece(this.min); const f = family[p.f]; label(p.id, `${f ? f.n + ". " : ""}Hangs at :${pad(this.min)}, every hour`); this.bNow.hidden = this.follow; this.bNear.hidden = this.min >= this.hung.length || !wallWorks; },
   show(arg) {
     this.bNow = el("button", { type: "button", textContent: "Now", aria: "Back to this minute", onclick: () => { this.follow = true; this.set(new Date().getMinutes(), true); } });
     this.bNear = el("button", { type: "button", className: "main", textContent: "Closer", onclick: () => this.closer() });
     bar.append(el("button", { type: "button", textContent: "‹", aria: "A minute earlier", onclick: () => this.set(this.min - 1) }), this.bNear, el("button", { type: "button", textContent: "›", aria: "A minute later", onclick: () => this.set(this.min + 1) }), this.bNow, broad() ? el("button", { type: "button", textContent: "Next family", onclick: () => this.other(1) }) : "", motion());
     oclock.hidden = false; this.follow = true; this.min = this.prev = this.at = new Date().getMinutes(); 
     const m = this.hung.findIndex(p => p.id === arg || p.f === arg); if (m >= 0) { this.min = this.prev = this.at = m; this.follow = false; }
-    this.state = null; this.since = 0; this.words(); address("#clock"); this.demo = hint.seen("clock") || calm.matches ? null : { s: performance.now() + 700, m: this.min, f: this.follow };
+    this.state = null; this.since = 0; this.words(); address("#clock"); this.demo = this.told || hint.seen("clock") || paused || calm.matches ? null : { s: performance.now() + 700, m: this.min, f: this.follow };
   },
   touch() {},
   rest() { this.c.width = this.c.height = 1; this.sheets = {}; this.demo = null; },
   frame(t) {
-    const resized = fit(this.c), dt = clamp((t - (this.was || t)) / 1000, 0, .1), n = new Date(), m = n.getMinutes(), d = dpr(); this.was = t; if (resized) this.sheets = {}; if (this.follow && !this.demo && m !== this.min) this.set(m, true);
+    const resized = fit(this.c), dt = clamp((t - (this.was || t)) / 1000, 0, .1), n = new Date(), m = n.getMinutes(), d = dpr(); this.was = t; if (resized) this.sheets = {}; if (this.follow && !paused && !this.demo && m !== this.min) this.set(m, true);
     /* the first time, a hand shows it: round a few minutes and back */
-    if (this.demo) { const k = (t - this.demo.s) / 5200; if (k > 0 && k < 1) { this.at = (this.demo.m + 9.4 * Math.sin(clamp((k - .12) / .76, 0, 1) * Math.PI) ** 2) % 60; this.showing = true; this.set(Math.round(this.at) % 60, true); } else if (k >= 1) { this.demo = this.showing = null; this.at = this.min; } } else this.showing = null;
+    if (this.demo) { const k = (t - this.demo.s) / 5200; if (k > 0 && k < 1) { this.at = (this.demo.m + 9.4 * Math.sin(clamp((k - .12) / .76, 0, 1) * Math.PI) ** 2) % 60; this.showing = true; this.set(Math.round(this.at) % 60, true); } else if (k >= 1) { this.end(); this.at = this.min; } } else this.showing = null;
     const wants = this.held || this.over || this.showing; if (!wants && !this.demo) this.at = this.min;
     this.open = calm.matches ? +!!wants : clamp(this.open + (wants ? .11 : -.05), 0, 1);
     const k = calm.matches ? 1 : clamp((t - this.since) / this.span, 0, 1), id = this.piece(this.min).id; film(id[0] === "+" ? [] : [id]);
     const moving = this.drift(dt), calls = !hint.seen("clock") && !paused && !calm.matches && !this.held;
-    const v = live(id), state = [moving || calls ? t : 0, this.min, k, this.open, this.at, v ? v.currentTime : 0, paused, calm.matches ? n.getSeconds() : this.follow ? Math.floor(n / 50) : 0, !!pic("gallery/all.webp"), id[0] === "+" || !!pic("faces/" + id + ".webp"), !!this.showing, hint.seen("clock"), !!this.mid].join();
+    const v = live(id), state = [moving ? t : calls ? Math.floor(t / 33) : 0, this.min, k, this.open, this.at, v ? shot(v) : 0, paused, paused ? 0 : calm.matches ? n.getSeconds() : this.follow ? Math.floor(n / 50) : 0, !!pic("gallery/all.webp"), id[0] === "+" || !!pic("faces/" + id + ".webp"), !!this.showing, hint.seen("clock"), !!this.mid].join();
     if (state === this.state && !resized) return; this.state = state;
     const q = room(), g = this.g; g.setTransform(d, 0, 0, d, 0, 0);
     const y = q.wide ? q.y : q.y + 12, R = (q.wide ? q.size - 44 : Math.min(W() - 46, H() - 62 - 194 - 44)) / 2; this.L0 = { x: q.x, y: q.y };
@@ -315,7 +331,7 @@ for (const t in this.on) { const c = this.lay(t); if (!c) continue; const k = sh
       { n: this.hung.length, grip: q.wide ? 44 : 37, wall: () => this.wall(), fam: this.fam, names: q.wide, cell: i => { const j = FACES.indexOf(this.hung[i]); return [j % 8 * 256, (j >> 3) * 256]; }, sheet: pic("gallery/all.webp"), pic: i => live(this.hung[i].id) || pic("faces/" + this.hung[i].id + ".webp") });
     if (this.over && !this.held) { const m = Math.round(this.at) % 60, s = this.L.spot(m); m === this.min ? pick.off() : pick.on(this.piece(m).id, s[0], s[1], Math.max(s[2], 9)); } else if (this.mid) pick.on(id, this.L.cx, this.L.cy, this.L.rc, undefined, false); else pick.off();
     const h = n.getHours(); oclock.firstChild.textContent = `${h % 12 || 12}:${pad(this.min)}`; oclock.lastChild.textContent = `All ${FACES.length}, one a minute`;
-    if (!hint.seen("clock")) { hint.say("clock", mouse ? "Hold and drag round the ring" : "Drag round the ring"); const half = tip.textContent.length * 4.6 + 22, c = Math.cos(this.L.ka), s = Math.sin(this.L.ka), r = 26 + Math.min(Math.abs(c) * half + Math.abs(s) * 24, half) + 8 + 16 * this.open; hint.at(clamp(this.L.kx - c * r, half + 6, W() - half - 6), this.L.ky - s * r); }
+    if (!hint.seen("clock") && !this.told) { hint.say("clock", mouse ? "Hold and drag round the ring" : "Drag round the ring"); const half = tip.textContent.length * 4.6 + 22, c = Math.cos(this.L.ka), s = Math.sin(this.L.ka), r = 26 + Math.min(Math.abs(c) * half + Math.abs(s) * 24, half) + 8 + 16 * this.open; hint.at(clamp(this.L.kx - c * r, half + 6, W() - half - 6), this.L.ky - s * r); }
   }
 };
 
@@ -323,11 +339,13 @@ for (const t in this.on) { const c = this.lay(t); if (!c) continue; const k = sh
 const NUM = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen"], head = $("title"), title = words => { head.textContent = words; head.hidden = !words; };
 const roomTags = $("rooms"), hour = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
 const say = h => { const m = Math.round(h * 60), q = Math.floor(m / 60) % 24; return `${q % 12 || 12}:${pad(m % 60)} ${q < 12 ? "AM" : "PM"}`; };
-const script = u => new Promise((yes, no) => document.head.append(el("script", { src: u, onload: yes, onerror: no })));
+const script = u => new Promise((yes, no) => document.head.append(el("script", { src: versed(u), onload: yes, onerror: no })));
+const three = () => window.THREE && window.buildMuseum ? Promise.resolve() : Promise.all([script("gallery/three.min.js"), script("gallery/building.js")]);
 const building = {
   make() {
-    this.c = surface("The building: a room for each family. Choose a room with the buttons; Escape steps back.");
-    (window.THREE && window.buildMuseum ? Promise.resolve() : script("gallery/three.min.js").then(() => script("gallery/building.js"))).then(() => this.open()).catch(e => { console.error(e); this.broken = true; if (now === this) this.controls(); });
+    this.c = surface("The building: a room for each family. Choose a room with the buttons; in a room, left and right go from face to face; Escape steps back.");
+    this.broken = false; this.c.addEventListener("webglcontextrestored", () => { this.shadow = true; this.touch(); });
+    three().then(() => this.open()).catch(e => { console.error(e); this.c.remove(); this.c = null; if (this.R) this.R.dispose(); this.R = null; this.broken = true; if (now === this) this.controls(); });
   },
   open() {
     const T = window.THREE, R = this.R = new T.WebGLRenderer({ canvas: this.c, antialias: true, powerPreference: "low-power" });
@@ -354,7 +372,7 @@ const building = {
         if (this.room && k < 1 && a.v > o.v * .97) return this.back(); const v = clamp(a.v / k, this.room ? 2.4 : 3.6, o.v * (this.room ? 1 : 1.5)), g = 1 - v / a.v, u = a.v / H(); a.v = v; this.slide((x - W() / 2) * u * g, (y - H() / 2) * u * g / Math.sin(a.tilt));
         if (k < 1) { const out = clamp((v / o.v - .55) / .45, 0, 1) * .3; for (const q of ["x", "y", "z"]) a[q] = mix(a[q], o[q], out); } this.touch(); },
       tap: (x, y) => this.tap(x, y),
-      key: k => { const n = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[k]; if (k === "Escape" || k === "-") { this.back(); return true; } if (this.piece && n && n[0]) { this.step(n[0]); return true; } if (this.piece && (k === "Enter" || k === "+")) { this.closer(); return true; } if (n && !this.piece && this.at) { const o = this.at; this.fly({ ...o, yaw: clamp(o.yaw + n[0] * .22, -1.05, 1.05), tilt: clamp(o.tilt + n[1] * .1, .3, 1.3) }, 300); return true; } return false; } });
+      key: k => { const n = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[k]; if (k === "Escape" || k === "-") { this.back(); return true; } if (this.piece && n && n[0]) { this.step(n[0]); return true; } if (this.piece && (k === "Enter" || k === "+")) { this.closer(); return true; } if (this.room && !this.piece && (n && n[0] || k === "Enter" || k === "+")) { const q = FACES.filter(f => f.f === this.room); this.look(q[k === "ArrowLeft" ? q.length - 1 : 0].id); return true; } if (n && !this.piece && this.at) { const o = this.at; this.fly({ ...o, yaw: clamp(o.yaw + n[0] * .22, -1.05, 1.05), tilt: clamp(o.tilt + n[1] * .1, .3, 1.3) }, 300); return true; } return false; } });
     this.build(); if (now === this) { this.arrive(); this.show(this.want); }
   },
   slide(x, z) { const a = this.at, c = Math.cos(a.yaw), s = Math.sin(a.yaw); a.x = clamp(a.x + x * c + z * s, 0, this.M.w); a.z = clamp(a.z - x * s + z * c, -2, this.M.d + 4); },
@@ -372,15 +390,15 @@ const building = {
   /* one row of rooms, or all of them: what is put away throws no shadow either */
   only(id) { this.M.enter(id); this.shadow = true; this.touch(); },
   free() { if (this.fly_) this.fly_ = null; if (this.room) { this.room = null; this.only(null); this.tags(); this.controls(); } },
-  /* in a room: its whole wall and its floor; on a narrow screen its first few pieces, and a drag goes along */
-  inside(id) { const r = this.M.rooms[id], low = H() < 560, w = Math.min(r.w, !broad() ? 4.5 : low ? 6 : 99), f = broad() ? low ? [W() * .44, 26, W() - 12, H() - 12] : [40, 78, W() - 40, H() - 216] : [6, 112, W() - 6, H() - 190]; return fitTo(window.THREE, this.cam, [r.x, r.x + w, 0, WALL, r.z, r.z + r.d * .5], f, 0, broad() ? .4 : .5, W(), H()); },
+  /* in a room: its whole wall and its floor; on a narrow screen its first pieces, the next one peeping in, and a drag goes along */
+  inside(id) { const r = this.M.rooms[id], low = H() < 560, w = Math.min(r.w, !broad() ? 3.5 : low ? 6 : 99), first = Math.min(...this.M.discs.filter(d => piece[d.id].f === id && !piece[d.id].p).map(d => d.g.position.x - d.r)), x0 = broad() && !low ? r.x : r.x + clamp(first - .18, 0, r.w - w), f = broad() ? low ? [W() * .44, 26, W() - 12, H() - 12] : [40, 78, W() - 40, H() - 216] : [6, 112, W() - 6, H() - 190]; return fitTo(window.THREE, this.cam, [x0, x0 + w, 0, WALL, r.z, r.z + r.d * .5], f, 0, broad() ? .4 : .5, W(), H()); },
   before(id) { const d = this.M.discs.find(d => d.id === id), p = new window.THREE.Vector3(), m = room(), t = d.tilt; d.g.getWorldPosition(p); const v = 2 * d.r * H() / m.size, y = (m.y - H() / 2) * v / H(); return { x: p.x - (m.x - W() / 2) * v / H(), y: p.y + y * Math.cos(t), z: p.z - y * Math.sin(t), yaw: 0, tilt: t, v, near: .9 }; },
   fly(to, ms = 1300) { this.fly_ = { a: { ...this.at, near: 0 }, b: to, s: performance.now(), ms: calm.matches ? 0 : ms }; this.touch(); },
   enter(id) { this.room = id; this.piece = null; this.only(id); this.sharp(id); this.fly(this.inside(id)); this.tags(); this.controls(); },
   look(id) { this.piece = id; const f = piece[id].f; if (this.room !== f) { this.room = f; this.only(f); this.sharp(f); } this.only(f); this.fly(this.before(id), 1000); this.tags(); this.controls(); },
   step(k) { const q = FACES.filter(f => f.f === this.room).map(f => f.id); this.look(q[(q.indexOf(this.piece) + k + q.length) % q.length]); },
   back() { if (this.piece) { this.piece = null; this.only(this.room); this.fly(this.inside(this.room), 900); } else if (this.room) { this.room = null; this.only(null); this.fly(this.outside()); } else this.fly(this.outside(), 700); this.tags(); this.controls(); },
-  closer() { if (this.piece && wallWorks) go(wall, this.piece, true); },
+  closer() { if (this.piece && wallWorks) nearer(this, this.piece); },
   /* the full picture, once you are in the room */
   sharp(f) { const T = window.THREE; this.dull(f); for (const d of this.M.discs) if (piece[d.id].f === f && !d.sharp) { d.sharp = true; pic("faces/" + d.id + ".webp", im => { if (!d.sharp || d.still) return; d.far = [d.m.geometry, d.m.material]; const t = new T.Texture(im); t.needsUpdate = true; t.minFilter = T.LinearFilter; d.still = t; d.m.geometry = new T.CircleGeometry(d.r, 128); d.m.material = new T.MeshBasicMaterial({ map: t }); this.touch(); }); } },
   /* what is at a place on the screen: a piece, or the room whose floor it is */
@@ -403,10 +421,10 @@ const building = {
   sun() { this.M.light(this.h); head.classList.toggle("dark", this.h < 7.2 || this.h > 18.4); this.shadow = true; this.touch(); },
   tags() { roomTags.replaceChildren(); this.tag = {}; if (this.room || now !== this) return; for (const f of DATA.families) { const b = el("button", { type: "button", textContent: f.s || f.n, onclick: () => this.enter(f.id) }); roomTags.append(b); this.tag[f.id] = b; } },
   controls() {
-    bar.replaceChildren(); title(""); tip.hidden = true; if (this.broken) return label(null, "", { n: "The building can’t open here.", d: "The wall and the clock have every piece" }); if (!this.M) return label(null, "", null);
+    bar.replaceChildren(); title(""); tip.hidden = true; if (this.broken) { bar.append(el("button", { type: "button", className: "main", textContent: "Try again", onclick: () => go(this, this.want) })); return label(null, "", { n: "The building didn’t open.", d: "The other views have every piece" }); } if (!this.M) return label(null, "", null);
     const back = () => el("button", { type: "button", className: "main", textContent: "Step back", onclick: () => this.back() });
     if (this.piece) { const f = piece[this.piece]; label(f.id, `${family[f.f].n}, ${isNew(family[f.f]) ? "new in " : ""}${family[f.f].when}`); bar.append(back(), el("button", { type: "button", textContent: "‹", aria: "The piece before", onclick: () => this.step(-1) }), el("button", { type: "button", textContent: "›", aria: "The next piece", onclick: () => this.step(1) }), el("button", { type: "button", textContent: "Closer", onclick: () => this.closer(), hidden: !wallWorks }), motion()); }
-    else if (this.room) { const f = family[this.room]; label(null, "", { n: f.n, d: f.sub }); bar.append(back()); }
+    else if (this.room) { const f = family[this.room]; label(null, "", { n: f.n, d: f.sub }); bar.append(back(), el("button", { type: "button", textContent: "Closer", onclick: () => this.look(FACES.find(p => p.f === this.room).id) })); }
     else { label(null, "", null); title(`${NUM[DATA.families.length] || DATA.families.length} families, a room each`); if (!hint.seen("building")) { hint.say("building", mouse ? "Drag to walk round it, scroll to go in" : "Drag to walk round it, pinch to go in"); hint.at(broad() ? Math.max(W() / 2, 655) : W() / 2, H() - (broad() ? 44 : 92)); } const o = el("span", { textContent: say(this.h) }), i = el("input", { type: "range", id: "hour", min: 5, max: 23.9, step: .05, value: this.h, aria: "Time of day", oninput: () => { this.h = +i.value; o.textContent = say(this.h); this.sun(); } }); bar.append(el("label", { className: "slide" }, i, o), motion(), el("button", { type: "button", textContent: "Now", aria: "The light as it is now", onclick: () => { this.h = hour(); i.value = this.h; o.textContent = say(this.h); this.sun(); } })); }
   },
   touch() { this.dirty = true; },
@@ -426,46 +444,61 @@ const building = {
     if (this.fly_) { const { a, b, s, ms } = this.fly_, k = ms ? clamp((t - s) / ms, 0, 1) : 1, e = ease(k), at = {}; for (const q of ["x", "y", "z", "yaw", "tilt"]) at[q] = mix(a[q], b[q], e); at.v = Math.exp(mix(Math.log(a.v), Math.log(b.v), e)); at.near = k === 1 ? b.near : 0; this.at = at; this.touch(); if (k === 1) this.fly_ = null; }
     film(this.piece && !this.fly_ ? [this.piece] : []);
     for (const q of this.M.discs) { if (!q.still) continue; const v = q.id === this.piece ? live(q.id) : null;
-      if (v) { if (q.film && q.film.image !== v) { q.film.dispose(); q.film = null; } if (!q.film) { q.film = new T.Texture(v); q.film.minFilter = T.LinearFilter; q.film.generateMipmaps = false; q.film.format = T.RGBFormat; } q.m.material.map = q.film; if (v.currentTime !== v.seen) { v.seen = v.currentTime; q.film.needsUpdate = true; this.touch(); } }
+      if (v) { if (q.film && q.film.image !== v) { q.film.dispose(); q.film = null; } if (!q.film) { q.film = new T.Texture(v); q.film.minFilter = T.LinearFilter; q.film.generateMipmaps = false; q.film.format = T.RGBFormat; } q.m.material.map = q.film; if (shot(v) !== v.seen) { v.seen = shot(v); q.film.needsUpdate = true; this.touch(); } }
       else if (q.m.material.map !== q.still) { q.m.material.map = q.still; this.touch(); } }
-    if (!paused && !this.piece) { this.clock_ = (this.clock_ || 0) + Math.min(.05, (t - (this.last || t)) / 1000); if (!(t - this.stepped < 30)) { this.stepped = t; this.M.walk(this.clock_); this.touch(); } } this.last = t;
-    if (!this.dirty) { if (this.look_) { this.look_ = false; this.point(); } return; } this.dirty = this.look_ = false; const M = this.M; if (!this.room) head.hidden = this.at.v < this.outside().v * .8; aim(this.cam, this.at, this.w, this.hh); this.point();
-    if (this.shadow) { this.R.shadowMap.needsUpdate = true; this.shadow = false; this.R.render(M.S, this.cam); } M.reflect(this.R, this.cam, this.at, this.w * d, this.hh * d); this.R.render(M.S, this.cam);
-    const put = {}; for (const { id } of this.P.rooms) { if (!this.tag[id]) continue; const r = this.M.rooms[id], p = new T.Vector3(r.x, WALL + .1, r.z).project(this.cam), b = this.tag[id]; x = (p.x + 1) / 2 * this.w, w = b.wide || (b.wide = b.offsetWidth || b.textContent.length * 7 + 14), l = put[r.z], up = l && l.x > x && !l.up; put[r.z] = { x: x + w + 5, up }; b.style.left = x + "px"; b.style.top = (1 - p.y) / 2 * this.hh - (up ? 23 : 0) + "px"; }
+    if (!paused && !this.room) { this.clock_ = (this.clock_ || 0) + Math.min(.05, (t - (this.last || t)) / 1000); if (!(t - this.stepped < 30)) { this.stepped = t; this.M.walk(this.clock_); this.strolled = true; } } this.last = t;
+    const same = !this.dirty; if (same && !this.strolled) { if (this.look_) { this.look_ = false; this.point(); } return; } this.dirty = this.look_ = this.strolled = false; const M = this.M; if (!this.room) head.hidden = this.at.v < this.outside().v * .8; aim(this.cam, this.at, this.w, this.hh); this.point();
+    if (this.shadow) { this.R.shadowMap.needsUpdate = true; this.shadow = false; this.R.render(M.S, this.cam); } if (!same) M.reflect(this.R, this.cam, this.at, this.w * d, this.hh * d); this.R.render(M.S, this.cam);
+    const put = {}; for (const { id } of this.P.rooms) { if (!this.tag[id]) continue; const r = this.M.rooms[id], p = new T.Vector3(r.x + .12, .04, r.z + .62).project(this.cam), b = this.tag[id]; x = (p.x + 1) / 2 * this.w, w = b.wide || (b.wide = b.offsetWidth || b.textContent.length * 7 + 14), l = Math.max(x, put[r.z] || 0); put[r.z] = l + w + 5; b.style.left = l + "px"; b.style.top = (1 - p.y) / 2 * this.hh + "px"; }      // on the floor at the foot of its wall (over it, a name hid the first face), and beside its neighbour, never on it
   }
 };
 
 /* ---------- between the wall, the building, the clock and the catalogue ---------- */
-let now = null, wallWorks = true;
+const has3d = () => { try { const g = document.createElement("canvas").getContext("webgl"), x = g && g.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); return !!g; } catch (e) { return false; } };
+let now = null, wallWorks = has3d();
+if (!wallWorks) $("to-wall").hidden = $("to-building").hidden = true;
+/* closer than a view can show it: the piece at its material, on the wall. Stepping back from there, or Back, returns to
+   that view and the same piece */
+function nearer(place, id) { place.told = turned = true; go(wall, id, true); wall.from = [place, id]; }
+const came = place => wall.from && wall.from[0] === place ? wall.from[1] : undefined;
 function go(place, arg, near) {
+  wall.from = null;
   if (now && now.c) { now.c.hidden = true; if (now !== place) now.rest(); } film([]); pick.off(); shown = undefined; label(null); cue.hidden = true; roomTags.replaceChildren(); bar.replaceChildren(); oclock.hidden = tip.hidden = head.hidden = true; now = place;
   root.classList.toggle("gal", !!place);
   for (const [a, p] of [["to-wall", wall], ["to-building", building], ["to-clock", clock], ["to-catalogue", null]]) if (p === place) $(a).setAttribute("aria-current", "page"); else $(a).removeAttribute("aria-current");
-  if (!place) return;
+  if (!place) { dispatchEvent(new Event("resize")); return; }      // the list's bar can be measured only now
   scrollTo(0, 0);
   try { if (!place.c) place.make(); place.c.hidden = false; place.show(arg, near); }
   catch (e) { console.error(e); if (place === wall) { wallWorks = false; $("to-wall").hidden = $("to-building").hidden = true; const h = location.hash; h && h !== "#wall" ? go(null) : go(clock); } else go(null); }
 }
 function fromAddress() {
   said = null;
-  const h = decodeURIComponent(location.hash.slice(1)); let m;
-  if (h === "clock") go(clock);
-  else if (h === "building" && wallWorks) go(building);
-  else if (h === "wall") go(wall, "all");
+  let h = location.hash.slice(1), m; try { h = decodeURIComponent(h); } catch (e) {}
+  if (h === "clock") go(clock, came(clock));
+  else if (h === "building") wallWorks ? go(building, came(building)) : go(clock);
+  else if (h === "wall" && wallWorks) go(wall, "all");
   else if (wallWorks && (m = /^face-(.+)$/.exec(h)) && piece[m[1]]) go(wall, m[1]);
   else if (wallWorks && (m = /^family-(.+?)(-pro)?$/.exec(h)) && family[m[1]]) go(wall, { family: m[1], pro: !!m[2] });
-  else if (!h) go(wall);
+  else if (!h || h === "wall") go(wallWorks ? wall : clock);
   else if (wallWorks && /^(face|family)-/.test(h)) go(wall, "all");      // a piece that has gone
   else { go(null); const e = $(h); if (e) e.scrollIntoView(); else scrollTo(0, 0); }
 }
 /* what you were looking at comes with you: the same piece, at the same size, on the same wall */
 const held = () => now === wall ? (wall.kind === "piece" && !wall.entry && wall.focus[0] !== "+" ? wall.focus : wall.kind === "family" && piece[wall.focus].f !== "next" ? piece[wall.focus].f : null) : now === clock ? (clock.min < clock.hung.length ? clock.piece(clock.min).id : null) : now === building ? building.piece || building.room : null;
-for (const [i, p] of [["to-building", building], ["to-clock", clock]]) $(i).addEventListener("click", e => { if (p === building && !wallWorks) return; e.preventDefault(); if (now !== p) go(p, held()); else if (p === building) while (building.M && (building.piece || building.room)) building.back(); });
-$("to-wall").addEventListener("click", e => { e.preventDefault(); if (now === wall && wall.entry) return; const h = held(); now !== wall && h && piece[h] ? go(wall, h, true) : go(wall); });
+for (const [i, p] of [["to-building", building], ["to-clock", clock]]) $(i).addEventListener("click", e => { if (p === building && !wallWorks) return; e.preventDefault(); if (now !== p) { turned = !!now; go(p, held()); } else if (p === building) while (building.M && (building.piece || building.room)) building.back(); });
+$("to-wall").addEventListener("click", e => { e.preventDefault(); if (now === wall && wall.entry) return; const h = held(); turned = !!now && now !== wall; now !== wall && h && piece[h] ? go(wall, h, true) : go(wall); });
+if ($("to-gallery")) $("to-gallery").hidden = false;
+/* the list's own bar and menu go to places in the list, not to the walls of the same name */
+$("catalogue").addEventListener("click", e => { const a = !e.metaKey && !e.ctrlKey && e.target.closest('a[href^="#family-"], a[href^="#face-"]'), to = a && $(a.getAttribute("href").slice(1)); if (to) { e.preventDefault(); to.scrollIntoView(); } });
 addEventListener("hashchange", fromAddress);
 addEventListener("resize", () => now && now.touch());
 document.addEventListener("visibilitychange", () => { if (document.hidden) film([]); else now && now.touch(); });
-const loop = t => { requestAnimationFrame(loop); if (document.hidden || !now || !W() || !H()) return; try { now.frame(t); } catch (e) { if (!now.told) { now.told = true; console.error(e); } } };
+/* The buttons are made again as the view changes. The one that had the keyboard's focus has it still, or the picture
+   does, so a press never sends you back to the top of the page */
+let kept = null;
+addEventListener("pointerdown", () => { kept = null; }, true);
+const hold = () => { const a = document.activeElement; if (a && a !== document.body) { kept = $("gallery").contains(a) ? a.textContent : null; return; } if (kept === null || !now || !now.c) return; (!cue.hidden && cue.querySelector(".big") || [...bar.querySelectorAll("button")].find(b => !b.hidden && b.textContent === kept) || now.c).focus({ preventScroll: true }); };
+const loop = t => { requestAnimationFrame(loop); hold(); if (document.hidden || !now || !now.c || !W() || !H()) return; try { now.frame(t); } catch (e) { if (!now.told) { now.told = true; console.error(e); } } };
 $("places").hidden = false; fromAddress(); requestAnimationFrame(loop);
 window.gallery = { wall, building, clock, go, get now() { return now; }, playing: () => playing.filter(i => !films[i].paused).length };
 }
