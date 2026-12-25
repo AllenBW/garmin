@@ -20,7 +20,7 @@ function planRooms(families, faces, w, h) {
   return { w: best.w, d: best.rows.length * DEEP, rooms, rows: best.rows.length, key: rooms.map(r => r.id + r.z).join() };
 }
 /* wall and floor; a family not named here takes a pair from ROOM */
-const LOOK = { texture: ['#e6e2f0', '#9a8fc0'], neon: ['#1b1626', '#120f1a'], garden: ['#dff0e2', '#3f9f56'], terrain: ['#f1dfc8', '#6fabc2'], household: ['#ffcf33', '#fff6e0'], picture: ['#ff9fb6', '#d2506a'], whole: ['#f6f3ea', '#26262b'], sky: ['#2f57d6', '#dfe6f4'], everyday: ['#fff1dc', '#ff7340'], jobs: ['#e9b06a', '#f0dfc6'] };
+const LOOK = { linger: ['#dcbcd8', '#33426b'], texture: ['#e6e2f0', '#9a8fc0'], neon: ['#1b1626', '#120f1a'], garden: ['#dff0e2', '#3f9f56'], terrain: ['#f1dfc8', '#6fabc2'], household: ['#ffcf33', '#fff6e0'], picture: ['#ff9fb6', '#d2506a'], whole: ['#f6f3ea', '#26262b'], sky: ['#2f57d6', '#dfe6f4'], everyday: ['#fff1dc', '#ff7340'], jobs: ['#e9b06a', '#f0dfc6'] };
 const ROOM = [['#cfe6ee', '#2f7f96'], ['#ffd9c2', '#e0683c'], ['#e9dcf5', '#7a5bd0'], ['#e8efc9', '#7f9b3a']];
 function buildMuseum(T, env, plan, FACES, families) {
   const S = new T.Scene(), discs = [], rooms = {}, halos = [], walkers = [], gloss = [], BW = plan.w, BD = plan.d, t = .12, F = .04;
@@ -69,6 +69,8 @@ vec3 v=normalize(cameraPosition-vW);float k=mK*(.62+.38*pow(1.-abs(v.y),1.5));gl
     const h = new T.Mesh(new T.PlaneGeometry(r * 4.4, r * 4.4), new T.MeshBasicMaterial({ map: halo, color: '#888', transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); h.position.z = -.036; g.add(h); halos.push(h); glowOf(FACES.indexOf(f), h.material.color);
     discs.push({ id: f.id, m, g, r, tilt }); };
   const extrude = (s, d, c, par) => { const m = new T.Mesh(new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }), mat(c)); m.castShadow = m.receiveShadow = true; par.add(m); return m; };
+  /* someone on a bench, looking at the wall */
+  const sitter = (par, x, y, z) => { put(new T.CylinderGeometry(.08, .13, .4, 14), mat('#ffc93c'), x, y + .2, z, par); put(new T.SphereGeometry(.105, 16, 12), mat('#8a5a3c'), x, y + .51, z, par); const l = put(new T.CylinderGeometry(.055, .055, .26, 10), mat('#26262b'), x, y + .03, z - .16, par); l.rotation.x = Math.PI / 2; put(new T.CylinderGeometry(.05, .05, .3, 10), mat('#26262b'), x, y - .15, z - .29, par); };
   plan.rooms.forEach((R, at) => {
     const { id, x, z, w, d } = R, [wall, ground] = LOOK[id] || ROOM[id.length % 4], G = new T.Group(); G.position.set(x, 0, z); S.add(G); rooms[id] = { ...R, h: WALL, G };
     const q = FACES.filter(f => f.f === id), fam = families.find(f => f.id === id), free = q.filter(f => !f.p), pro = free.length ? q.filter(f => f.p) : [], row = free.length ? free : q, use = q.some(f => f.shelf), B = (...a) => box(G, ...a);
@@ -87,6 +89,11 @@ vec3 v=normalize(cameraPosition-vW);float k=mK*(.62+.38*pow(1.-abs(v.y),1.5));gl
     /* the thing in the room */
     const mid = d * .62;
     if (id === 'texture') for (let k = 0; k < 7; k++) B(.35 + k * (w - .7) / 7, F, d - .82, (w - .7) / 7 - .1, .01, .34, floor(['#c8553a', '#e6e2f0', '#b3263c', '#5c5f78', '#26242e', '#2f8f86', '#f2b94b'][k]));      // a rack of swatches
+    if (id === 'linger') {                                                           // a bench, with the last of the sun on the floor, and the only visitor who has sat down
+      const lean = .5, pane = (a, b) => { const s = new T.Shape(), X = u => w * .16 + u * .92, Y = v => v * .62; s.moveTo(X(a) + lean * Y(b), Y(b)); s.lineTo(X(a + .9) + lean * Y(b), Y(b)); s.lineTo(X(a + .9) + lean * Y(b + .9), Y(b + .9)); s.lineTo(X(a) + lean * Y(b + .9), Y(b + .9)); const m = new T.Mesh(new T.ShapeGeometry(s), floor('#ffcf8a')); m.rotation.x = -Math.PI / 2; m.position.set(0, F + .006, d - .5); m.receiveShadow = true; G.add(m); };
+      for (const a of [0, 1, 2]) for (const b of [0, 1]) pane(a, b);
+      const X = w * .62, Z = d - .72; B(X - .8, F + .27, Z, 1.6, .07, .34, '#ff7a59'); for (const a of [-.66, .58]) B(X + a, F, Z + .05, .08, .27, .24, '#26262b');
+      sitter(G, X + .22, F + .34, Z + .15); }
     if (id === 'whole') ['#f3f1ea', '#ffb02e', '#f2589a', '#5aa6ff'].forEach((c, i) => B(t, F, 1.15 + i * .5, w - t, .01, .34, floor(c)));
     if (id === 'household') for (let a = 0; a < 4; a++) for (let b = 0; b < 6; b++) if ((a + b) % 2) B(t + a * (w - t) / 4, F, t + b * (d - t) / 6, (w - t) / 4, .008, (d - t) / 6, floor('#1e1e20'));
     if (id === 'terrain') for (let k = 0; k < 5; k++) { const s = new T.Shape(); for (let a = 0; a <= 60; a++) { const q = a / 60 * Math.PI * 2, R = (1.3 - k * .24) * (1 + .16 * Math.sin(q * 2 + k * .5) + .1 * Math.sin(q * 3 + 1)), X = Math.cos(q) * R * 1.2, Y = Math.sin(q) * R * .62; a ? s.lineTo(X, Y) : s.moveTo(X, Y); } const m = extrude(s, .13, ['#9ec9d6', '#c5dcc4', '#e6d9a8', '#e0b98a', '#ffffff'][k], G); m.rotation.x = -Math.PI / 2; m.position.set(w / 2, F + k * .13, mid + .1); }
