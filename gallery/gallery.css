@@ -4,6 +4,7 @@ html.gal #catalogue { display: none; }
 #gallery { display: none; }
 html.gal #gallery { display: block; position: fixed; inset: 0; background: #f3f4f3; color: #141414; font-size: 16px; line-height: 1.35; }
 #stage, #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#stage[hidden] { display: none; }
 #stage canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 /* the keyboard's place is blue inside white, so it shows on every wall: blue alone was under 3:1 on eight of the ten */
 #stage canvas:focus-visible { outline: 3px solid #0a5cff; outline-offset: -3px; }

@@ -3,6 +3,7 @@
    (#pieces). Without this script, or without WebGL for the wall, the
    catalogue is the page. */
 {
+if (window.galleryGone) throw Error("the gallery's scripts did not all come: the list is the page");      // one of the others failed and the page said so (noGallery); begun all the same, this took the page back and left it at the top
 const $ = i => document.getElementById(i), root = document.documentElement;
 const DATA = JSON.parse($("pieces").textContent), FACES = DATA.faces;
 const stage = $("stage"), card = $("label"), bar = $("controls"), oclock = $("oclock"), cue = $("cue");
@@ -158,7 +159,7 @@ const wall = {
       drag: (dx, dy) => { if (this.entry) return; this.fly_ = this.stood = null; this.cam.x -= dx / this.cam.z; this.cam.y -= dy / this.cam.z; this.keep(); this.touch(); },
       up: (dx, dy, dragged) => { if (this.entry) return this.leave(); if (!dragged) return; const p = this.near(), z = this.place(p, "piece").z;      // let go near a piece: it, or the next one the way you swiped
         if (this.cam.z > z * .55 && this.cam.z < z * 1.5) { let q = p; if (p.id === this.focus && Math.hypot(dx, dy) > 40) q = this.toward(-dx, -dy) || p; this.see(q, "piece", 600); } else { this.focus = p.id; this.touch(); } },
-      zoom: (k, x, y) => { if (this.entry) return this.leave(); this.drop(); this.fly_ = this.stood = null; const X = wx(x), Y = wy(y), p = this.near(); this.cam.z = clamp(this.cam.z * k, this.place(p, "wall").z * .94, 60 * 454 / (2 * p.r)); this.cam.x = X - (x - W() / 2) / this.cam.z; this.cam.y = Y - (y - H() / 2) / this.cam.z; this.focus = this.near().id; this.keep(); this.touch(); },
+      zoom: (k, x, y) => { if (this.entry) return this.roll(); this.drop(); this.fly_ = this.stood = null; const X = wx(x), Y = wy(y), p = this.near(); this.cam.z = clamp(this.cam.z * k, this.place(p, "wall").z * .94, 60 * 454 / (2 * p.r)); this.cam.x = X - (x - W() / 2) / this.cam.z; this.cam.y = Y - (y - H() / 2) / this.cam.z; this.focus = this.near().id; this.keep(); this.touch(); },
       tap: (x, y) => { if (this.entry) return; const up = this.hit; this.hit = null; if (up) return this.see(this.at(up), "piece"); const X = wx(x), Y = wy(y), p = this.hang().p.find(p => Math.hypot(p.x - X, p.y - Y) < p.r); if (!p) return; if (p.id === this.focus && this.cam.z > this.place(p, "piece").z * .9) { if (p.id[0] !== "+") this.closer([X, Y]); } else this.see(p, "piece"); },
       key: k => { if (this.entry) { if (/^(Arrow|Enter| |-|\+|Escape)/.test(k)) { this.leave(); return true; } return false; } const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k]; if (d) { const q = this.toward(...d); if (q) this.see(q, "piece", 700); return true; } if (k === "-" || k === "Escape") { this.back(); return true; } if (k === "+" || k === "=" || k === "Enter") { this.closer(); return true; } } });
   },
@@ -166,6 +167,8 @@ const wall = {
      view leans back and forth to show it, and anything at all (a tap, a swipe, a scroll, a key) does it. */
   fresh() { const q = DATA.new, k = this.turn === undefined ? 0 : this.turn + 1; let n = k; if (this.turn === undefined) try { n = +(localStorage.getItem("came") || 0); localStorage.setItem("came", n + 1); } catch (e) {} this.turn = n; return q[n % q.length]; },
   leave() { if (!this.fly_ || this.fly_.k > .8) this.back(); },
+  /* a scroll on the way in is one step back: a trackpad goes on saying it for a second, and went on from the material to the piece */
+  roll() { const t = performance.now(), on = t - (this.rolled || 0) < 220; this.rolled = t; if (!on) this.leave(); },
   cued(k) {
     const on = this.entry && (k === "dots" || k === "stuff"), words = k === "dots" ? "You’re standing too close." : "Still too close.";
     if (cue.hidden === !on && (!on || cue.said === words)) return;
@@ -260,7 +263,8 @@ const wall = {
     if (lent) this.c.style.cursor = "pointer"; if (lent && lent.k > .6) film([lent.id]); else film(vis.filter(v => v.R / d > 48).sort((p, q) => Math.hypot(p.X / d - m.x, p.Y / d - m.y) - Math.hypot(q.X / d - m.x, q.Y / d - m.y)).map(v => v.p.id));
     const zs = this.place(f, "stuff").z, k = !this.fly_ && (this.stood === "family" || this.stood === "pros") ? "family" : a.z > zs * 1.5 ? "dots" : a.z > zp * 1.5 ? "stuff" : a.z > zp * .62 ? "piece" : a.z > zw * 1.22 ? "family" : "wall", x = piece[f.id], g = family[x.f];
     for (const s of this.rings) { const v = !this.fly_ && !this.entry && k === "wall" && vis.find(v => v.p.id === s.id_); s.hidden = !v; if (v) { s.style.left = v.X / d + "px"; s.style.top = v.Y / d + v.R / d * .26 + "px"; } }
-    this.kind = k; if (this.entry && !this.fly_ && k !== "dots" && k !== "stuff") this.entry = false; this.cued(k); this.bNear.hidden = this.entry; this.bBack.hidden = this.entry || k === "wall";
+    this.kind = k; if (this.entry && !this.fly_ && k !== "dots" && k !== "stuff") this.entry = false; /* on the way in to the dots (Closer, from Sixty or a room) the card waits for them: "Still too close" showed for a moment as the material went by */
+    this.cued(this.entry && this.fly_ && this.fly_.b.z > a.z ? "" : k); this.bNear.hidden = this.entry; this.bBack.hidden = this.entry || k === "wall";
     card.classList.toggle("thru", !!(lent && lent.k > .5));      // this label lies on other faces: only its button takes the mouse
     if (lent && lent.k > .5) { const p = piece[lent.id], q = family[p.f]; label(p.id, q ? `${q.n}, ${isNew(q) ? "new in " : ""}${q.when}` : ""); }
     else if (k === "piece") label(f.id, g ? `${g.n}, ${isNew(g) ? "new in " : ""}${g.when}` : ""); else if (k === "family" && g) this.stood === "pros" && g.pro ? label(null, "", { n: `${g.n} Pro`, d: `The same faces with your readings on them, ${g.pro} each, bought once through Garmin’s store` }) : label(null, "", { n: g.n, d: g.sub, meta: isNew(g) ? "New in " + g.when : "" }); else if (k === "wall" && !this.fly_) label(null, "", null); else label(null, "", null);
@@ -393,11 +397,20 @@ const building = {
       hover: (x, y) => { this.mouse = x < -999 ? null : [x, y]; this.look_ = true; },
       /* outside, a drag walks you round it; once you have gone in closer it slides you along */
       drag: (dx, dy) => { if (!this.at || this.piece) return; this.mouse = null; pick.off(); this.look_ = true; const a = this.at, u = a.v / H(), P = this.M;
-        if (this.room) { if (this.fly_) return; const r = P.rooms[this.room], e = Math.min(r.w / 2, a.v * W() / H() / 2 - .15); a.x = clamp(a.x - dx * u, r.x + e, r.x + r.w - e); return this.touch(); }
+        /* along the room, from its start to its end. On a phone held sideways the room stands to the right of its label,
+           off the middle of the screen: its ends are reckoned from that part (inside(), the same edges), where they were
+           reckoned about the middle and the first touch jumped the room by a third of the screen. A room that fits stays put */
+        if (this.room) { if (this.fly_) return; const r = P.rooms[this.room], e = Math.min(r.w / 2, a.v * W() / H() / 2 - .15); let lo = r.x + e, hi = r.x + r.w - e;
+          if (broad() && H() < 560) { lo = r.x + W() * .06 * u; hi = r.x + r.w - (W() / 2 - 12) * u; if (lo > hi) lo = hi = a.x; }
+          a.x = clamp(a.x - dx * u, Math.min(lo, a.x), Math.max(hi, a.x)); return this.touch(); }
         this.free(); const k = clamp((this.outside().v / a.v - 1.15) / .7, 0, 1); a.yaw = clamp(a.yaw - dx * mix(.0046, 0, k), -1.05, 1.05); a.tilt = clamp(a.tilt + dy * mix(.0036, 0, k), .3, 1.3); this.slide(-dx * u * k, -dy * u * k / Math.sin(a.tilt)); this.touch(); },
       up: (dx, dy, dragged) => { if (dragged && this.piece && Math.abs(dx) > 40) this.step(dx < 0 ? 1 : -1); },
-      zoom: (k, x, y) => { if (!this.at || this.fly_ && performance.now() - this.fly_.s < 700) return; if (this.piece) { this.out = Math.min(0, (this.out || 0) + Math.log(k)); if (this.out < -.25) { this.out = 0; this.back(); } return; } /* counted up: two fingers closing say it a little at a time */ hint.done("building"); this.fly_ = null; const a = this.at, o = this.room ? this.inside(this.room) : this.outside();
-        if (this.room && k < 1 && a.v > o.v * .97) return this.back(); const v = clamp(a.v / k, this.room ? 2.4 : 3.6, o.v * (this.room ? 1 : 1.5)), g = 1 - v / a.v, u = a.v / H(); a.v = v;
+      /* one scroll steps back once: a trackpad goes on saying it for a second after the fingers have left, and that took
+         the visitor from a piece out through its room to the street. A new scroll is one that comes after a pause */
+      zoom: (k, x, y) => { const t = performance.now(), on = t - (this.wheeled || 0) < 220, flying = this.fly_ && t - this.fly_.s < 700; this.wheeled = t; if (!on && !flying) this.spent = false;      // a frame that took long (the step back redraws the shadows) is not a pause of the hand
+        if (this.spent) { if (k < 1) return; this.turned = (this.turned || 0) + Math.log(k); if (this.turned > .1) this.spent = false; }      // two fingers that open again have turned round: the next closing is theirs
+        if (!this.at || this.fly_ && t - this.fly_.s < 700) return; if (this.piece) { this.out = Math.min(0, (this.out || 0) + Math.log(k)); if (this.out < -.25) { this.out = 0; this.spent = true; this.turned = 0; this.back(); } return; } /* counted up: two fingers closing say it a little at a time */ hint.done("building"); this.fly_ = null; const a = this.at, o = this.room ? this.inside(this.room) : this.outside();
+        if (this.room && k < 1 && a.v > o.v * .97) { this.spent = true; this.turned = 0; return this.back(); } const v = clamp(a.v / k, this.room ? 2.4 : 3.6, o.v * (this.room ? 1 : 1.5)), g = 1 - v / a.v, u = a.v / H(); a.v = v;
         /* in a room you face its wall, so the place under the mouse is along it and up it. Taken for a place on the
            floor, as it is outside, five turns of the wheel at a face put the view through the wall */
         if (this.room) { const r = this.M.rooms[this.room]; a.x = clamp(a.x + (x - W() / 2) * u * g, r.x, r.x + r.w); a.y = clamp(a.y - (y - H() / 2) * u * g * Math.cos(a.tilt), Math.min(WALL * .25, o.y), Math.max(WALL * .75, o.y)); }
@@ -482,7 +495,19 @@ const building = {
     if (!paused && !this.room) { this.clock_ = (this.clock_ || 0) + Math.min(.05, (t - (this.last || t)) / 1000); if (!(t - this.stepped < 30)) { this.stepped = t; this.M.walk(this.clock_); this.strolled = true; } } this.last = t;
     const same = !this.dirty; if (same && !this.strolled) { if (this.look_) { this.look_ = false; this.point(); } return; } this.dirty = this.look_ = this.strolled = false; const M = this.M; if (!this.room) head.hidden = this.at.v < this.outside().v * .8; aim(this.cam, this.at, this.w, this.hh); this.point();
     if (this.shadow) { this.R.shadowMap.needsUpdate = true; this.shadow = false; this.R.render(M.S, this.cam); } if (!same) M.reflect(this.R, this.cam, this.at, this.w * d, this.hh * d); this.R.render(M.S, this.cam);
-    const put = {}; for (const { id } of this.P.rooms) { if (!this.tag[id]) continue; const r = this.M.rooms[id], p = new T.Vector3(r.x + .12, .04, r.z + .62).project(this.cam), b = this.tag[id], x = (p.x + 1) / 2 * this.w, w = b.wide || (b.wide = b.offsetWidth || b.textContent.length * 7 + 14), l = Math.max(x, put[r.z] || 0); put[r.z] = l + w + 5; b.style.left = l + "px"; b.style.top = (1 - p.y) / 2 * this.hh + "px"; }      // on the floor at the foot of its wall (over it, a name hid the first face), and beside its neighbour, never on it
+    /* A room's name stands on its floor, close under the wall, beside its neighbour and never on it. Where on the floor is
+       asked of the picture: over the wall a name hid the first face, and at one set place on the floor it lay on the top
+       of the first Pro standing there (Texture, Garden and Neon on a wide screen). So it takes the first place, of a few
+       from the wall outwards, that is clear of its room's faces, and keeps it while it is. Where none is (a phone, whose
+       faces out here are smaller than a name) it keeps the one it has unless another is better by a good deal: taking
+       the best at every frame, a name hopped a pixel or two back and forth as the building turned */
+    const put = {}, on = (x, y, z) => { const p = new T.Vector3(x, y, z).project(this.cam); return [(p.x + 1) / 2 * this.w, (1 - p.y) / 2 * this.hh]; };
+    for (const { id } of this.P.rooms) { if (!this.tag[id]) continue; const r = this.M.rooms[id], b = this.tag[id], w = b.wide || (b.wide = b.offsetWidth || b.textContent.length * 7 + 14), h = b.high || (b.high = b.offsetHeight || 24);
+      b.hidden = on(r.x + .12, .04, r.z + .32)[0] < 0 && on(r.x + r.w, .04, r.z + .32)[0] < w + 12; if (b.hidden) continue;      // a room gone off the left has no name on the screen: walked along, every name of the row gathered at the left edge. (Only one gone off: a narrow room in full sight keeps its name)
+      const round = this.M.discs.filter(d => piece[d.id].f === id).map(d => { const at = (x, y) => { const p = d.g.localToWorld(new T.Vector3(x, y, .04)).project(this.cam); return [(p.x + 1) / 2 * this.w, (1 - p.y) / 2 * this.hh]; }, c = at(0, 0), a = at(d.r, 0), e = at(0, d.r); return [c[0], c[1], Math.hypot(a[0] - c[0], a[1] - c[1]) || 1, Math.hypot(e[0] - c[0], e[1] - c[1]) || 1]; });
+      const clear = z => { const [x, y] = on(r.x + .12, .04, r.z + z); return Math.min(9, ...round.map(([cx, cy, rx, ry]) => ((clamp(cx, x + 4, x + 4 + w) - cx) / rx) ** 2 + ((clamp(cy, y - h * .62, y + h * .38) - cy) / ry) ** 2)); };
+      const has = b.z ? clear(b.z) : -1; if (has < 1.1) { const q = [.32, .44, .2, .56, .62, .1].map(z => [clear(z), z]); b.z = (q.find(c => c[0] >= 1.1) || q.reduce((a, c) => c[0] > a[0] + .15 ? c : a, b.z ? [has, b.z] : q[0]))[1]; }
+      const [x, y] = on(r.x + .12, .04, r.z + b.z), l = Math.max(x, put[r.z] || 0); put[r.z] = l + w + 5; b.style.left = l + "px"; b.style.top = y + "px"; }
   }
 };
 
@@ -497,7 +522,7 @@ const came = place => wall.from && wall.from[0] === place ? wall.from[1] : undef
 function go(place, arg, near) {
   wall.from = null;
   if (now && now.c) { now.c.hidden = true; if (now !== place) now.rest(); } film([]); pick.off(); shown = undefined; label(null); card.classList.remove("thru"); cue.hidden = true; roomTags.replaceChildren(); bar.replaceChildren(); oclock.hidden = tip.hidden = head.hidden = true; now = place;
-  root.classList.toggle("gal", !!place);
+  root.classList.toggle("gal", !!place); stage.hidden = !place; if ($("list")) $("list").hidden = !!place;      // one main at a time, said as well as shown
   for (const [a, p] of [["to-wall", wall], ["to-building", building], ["to-clock", clock], ["to-catalogue", null]]) if (p === place) $(a).setAttribute("aria-current", "page"); else $(a).removeAttribute("aria-current");
   if (!place) { dispatchEvent(new Event("resize")); return; }      // the list's bar can be measured only now
   scrollTo(0, 0);
@@ -523,8 +548,16 @@ $("to-wall").addEventListener("click", e => { e.preventDefault(); if (now === wa
 if ($("to-gallery")) $("to-gallery").hidden = false;
 /* the list's own bar and menu go to places in the list, not to the walls of the same name */
 $("catalogue").addEventListener("click", e => { const a = !e.metaKey && !e.ctrlKey && e.target.closest('a[href^="#family-"], a[href^="#face-"]'), to = a && $(a.getAttribute("href").slice(1)); if (to) { e.preventDefault(); to.scrollIntoView(); } });
-addEventListener("hashchange", () => { const ours = performance.now() - quiet < 1500; quiet = 0; if (ours && location.hash === said) return; fromAddress(); });
+addEventListener("hashchange", () => { if (!(window.gallery && window.gallery.go)) return;      /* not begun, or broken: the list has the page (noGallery). The box of that name answers to window.gallery too */ const ours = performance.now() - quiet < 1500; quiet = 0; if (ours && location.hash === said) return; fromAddress(); });
 addEventListener("resize", () => now && now.touch());
+/* On the way in anything at all steps back, and that was so of the picture only: a key pressed before anything had been
+   clicked went to the page, and a scroll or a tap on the card itself went to nothing */
+const entering = () => now === wall && wall.c && wall.entry;
+addEventListener("keydown", e => { if (!entering() || e.target === wall.c || e.ctrlKey || e.metaKey || e.altKey || !/^(Arrow|Escape$|Enter$| $|-$|\+$)/.test(e.key)) return;
+  if (e.target.closest && e.target.closest("a, button, input, summary") && !/^(Arrow|Escape)/.test(e.key)) return;      // Enter on a button is that button
+  e.preventDefault(); wall.leave(); });
+cue.addEventListener("wheel", e => { if (!entering() || cue.scrollHeight > cue.clientHeight + 1) return;      /* a card too tall for its screen scrolls itself */ e.preventDefault(); wall.roll(); }, { passive: false });
+cue.addEventListener("click", e => { if (entering() && !e.target.closest("button")) wall.leave(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) film([]); else now && now.touch(); });
 /* The buttons are made again as the view changes. The one that had the keyboard's focus has it still, or the picture
    does, so a press never sends you back to the top of the page */
