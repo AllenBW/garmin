@@ -34,7 +34,7 @@ function room() {
 /* the wall behind a piece: its family's paint and material. A sheet of it is this many
    pixels, and it lies the same on the wall and on the clock, so going from one to the other the piece and its wall
    stay put. BIG: a material that is one large sheet behind the piece */
-const PAPER = .4, BIG = { sky: 5.2, seasons: 5.2 }, paperOf = p => (family[p.f] || {}).t || "plaster", sheetOf = t => clamp(room().size * .6, 250, 420) * (BIG[t] || 1);
+const PAPER = .4, BIG = { sky: 5.2,  }, paperOf = p => (family[p.f] || {}).t || "plaster", sheetOf = t => clamp(room().size * .6, 250, 420) * (BIG[t] || 1);
 
 /* What to do here, said until it has been done once: words beside the thing itself */
 const tip = $("tip"), mouse = !matchMedia("(pointer: coarse)").matches;
@@ -45,7 +45,7 @@ const hint = {
   done(k) { this.known[k] = true; tip.hidden = true; try { sessionStorage.setItem("did-" + k, "1"); } catch (e) {} } };
 
 /* pictures and films, read whole and once */
-/* a file of the gallery's own is asked for by its version (tools/site.py), so a new page never reads an old sheet,
+/* a file of the gallery's own is asked for by its version, so a new page never reads an old sheet,
    whose small pictures stood in other places */
 const versed = u => u + (DATA.v && DATA.v[u] ? "?v=" + DATA.v[u] : "");
 const got = {}, own = u => got[u] || (got[u] = (async () => { try { const r = await fetch(versed(u)); if (!r.ok) throw 0; return URL.createObjectURL(await r.blob()); } catch (e) { return u; } })());
@@ -104,15 +104,20 @@ const pick = {
 
 /* a finger, two, a mouse, a wheel or keys */
 function hands(c, h) {
-  const at = new Map(); let moved = 0, first = null, pinch = 0;
-  c.addEventListener("pointerdown", e => { try { c.setPointerCapture(e.pointerId); } catch (_) {} at.set(e.pointerId, [e.offsetX, e.offsetY]); pinch = 0; if (at.size === 1) { moved = 0; first = [e.offsetX, e.offsetY]; h.down && h.down(e.offsetX, e.offsetY); } });
+  const at = new Map(); let moved = 0, first = null, pinch = 0, two = false;
+  /* The other buttons of a mouse are not a press: where the button's release arrives a right-click went to the face
+     under it, with the menu on top; where it doesn't (a Mac), the view then followed the bare mouse */
+  c.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button) return; try { c.setPointerCapture(e.pointerId); } catch (_) {} at.set(e.pointerId, [e.offsetX, e.offsetY]); pinch = 0; if (at.size === 1) { moved = 0; two = false; first = [e.offsetX, e.offsetY]; h.down && h.down(e.offsetX, e.offsetY); } else two = true; });
   c.addEventListener("pointermove", e => {
+    if (e.pointerType === "mouse" && !e.buttons && at.has(e.pointerId)) return up(e);      // let go where we could not hear it
     const p = at.get(e.pointerId), x = e.offsetX, y = e.offsetY; if (!p) { if (!at.size && e.pointerType !== "touch" && h.hover) h.hover(x, y); return; }
     at.set(e.pointerId, [x, y]);
     if (at.size === 2) { const [a, b] = [...at.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch && h.zoom) h.zoom(d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = d; moved = 99; return; }
     moved += Math.hypot(x - p[0], y - p[1]); if (moved > 6 && h.drag) h.drag(x - p[0], y - p[1], x, y);
   });
-  const up = e => { if (!at.delete(e.pointerId) || at.size) return; const x = e.offsetX, y = e.offsetY; if (e.type === "pointerup" && moved <= 6) h.tap && h.tap(x, y); h.up && h.up(x - first[0], y - first[1], moved > 6); };
+  /* two fingers, or a press the system took back, end where they are: read as a swipe (the last finger's place less the
+     first one's start), a pinch that ended at a face slid on to its neighbour */
+  const up = e => { if (!at.delete(e.pointerId) || at.size) return; const x = e.offsetX, y = e.offsetY, swipe = !two && e.type === "pointerup"; if (swipe && moved <= 6) h.tap && h.tap(x, y); h.up && h.up(swipe ? x - first[0] : 0, swipe ? y - first[1] : 0, moved > 6); };
   c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
   c.addEventListener("pointerleave", () => h.hover && h.hover(-1e4, -1e4));
   c.addEventListener("wheel", e => { e.preventDefault(); h.zoom && h.zoom(Math.exp(-clamp(e.deltaY * (e.deltaMode ? 18 : 1), -120, 120) * .0032), e.offsetX, e.offsetY); }, { passive: false });
@@ -123,7 +128,14 @@ const fit = c => { const w = Math.round(W() * dpr()), h = Math.round(H() * dpr()
 /* the address says what is in view, so it can be sent to someone. Said once: a link pressed on the page changes the
    address a moment before we hear of it, and saying the old place again would undo it */
 let said = null, turned = false;      // turned: the visitor has just chosen another view, so Back returns to this one
-const address = h => { const how = turned || /^#face-/.test(h) && /^#(wall|family-)/.test(said) ? "pushState" : "replaceState"; turned = false; if (h === said) return; said = h; if (location.hash !== h) try { history[how](null, "", h); } catch (e) {} };
+/* under: the address we stepped on from, when the step was ours (a face from the wall, Closer from Sixty or a room).
+   Saying it again is going back to it: written over the top instead, the history held the same address twice, and Back
+   did nothing once for every face looked at. quiet: that step back is ours, so it is not read as a new address */
+let under = [], quiet = 0;
+const address = h => {
+  const push = turned || /^#face-/.test(h) && /^#(wall|family-)/.test(said), was = said; turned = false; if (h === said) return; said = h; if (location.hash === h) return;
+  try { if (!push && under.length && h === under[under.length - 1]) { under.pop(); quiet = performance.now(); history.back(); } else if (push) { history.pushState(null, "", h); under.push(was); } else history.replaceState(null, "", h); } catch (e) {}
+};
 function motion() {
   const b = el("button", { id: "motion", type: "button" }), say = () => { root.classList.toggle("still", paused); b.textContent = paused ? "Play" : "Pause"; b.setAttribute("aria-label", paused ? "Play the moving faces" : "Pause the moving faces"); };
   b.onclick = () => { paused = !paused; try { localStorage.setItem("motion", paused ? "off" : "on"); } catch (e) {} say(); now && now.touch(); }; say(); return b;
@@ -142,12 +154,12 @@ const wall = {
       upload: (g, k) => { g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, k); k.width = k.height = 0; } }, FACES.map(f => f.id));
     const wx = x => this.cam.x + (x - W() / 2) / this.cam.z, wy = y => this.cam.y + (y - H() / 2) / this.cam.z;
     hands(c, {
-      hover: (x, y) => { this.mouse = x < -999 ? null : [x, y]; this.touch(); }, down: () => this.drop(),
+      hover: (x, y) => { this.mouse = x < -999 ? null : [x, y]; this.touch(); }, down: (x, y) => { this.hit = this.lent(x, y) || (this.up && this.up.k > .5 && this.aims(x, y).on ? this.up.id : null); this.drop(); },      // the face that has come forward, or its label: it is gone by the time the tap is heard
       drag: (dx, dy) => { if (this.entry) return; this.fly_ = this.stood = null; this.cam.x -= dx / this.cam.z; this.cam.y -= dy / this.cam.z; this.keep(); this.touch(); },
       up: (dx, dy, dragged) => { if (this.entry) return this.leave(); if (!dragged) return; const p = this.near(), z = this.place(p, "piece").z;      // let go near a piece: it, or the next one the way you swiped
         if (this.cam.z > z * .55 && this.cam.z < z * 1.5) { let q = p; if (p.id === this.focus && Math.hypot(dx, dy) > 40) q = this.toward(-dx, -dy) || p; this.see(q, "piece", 600); } else { this.focus = p.id; this.touch(); } },
       zoom: (k, x, y) => { if (this.entry) return this.leave(); this.drop(); this.fly_ = this.stood = null; const X = wx(x), Y = wy(y), p = this.near(); this.cam.z = clamp(this.cam.z * k, this.place(p, "wall").z * .94, 60 * 454 / (2 * p.r)); this.cam.x = X - (x - W() / 2) / this.cam.z; this.cam.y = Y - (y - H() / 2) / this.cam.z; this.focus = this.near().id; this.keep(); this.touch(); },
-      tap: (x, y) => { if (this.entry) return; const up = this.lent(x, y); if (up) return this.see(this.at(up), "piece"); const X = wx(x), Y = wy(y), p = this.hang().p.find(p => Math.hypot(p.x - X, p.y - Y) < p.r); if (!p) return; if (p.id === this.focus && this.cam.z > this.place(p, "piece").z * .9) { if (p.id[0] !== "+") this.closer([X, Y]); } else this.see(p, "piece"); },
+      tap: (x, y) => { if (this.entry) return; const up = this.hit; this.hit = null; if (up) return this.see(this.at(up), "piece"); const X = wx(x), Y = wy(y), p = this.hang().p.find(p => Math.hypot(p.x - X, p.y - Y) < p.r); if (!p) return; if (p.id === this.focus && this.cam.z > this.place(p, "piece").z * .9) { if (p.id[0] !== "+") this.closer([X, Y]); } else this.see(p, "piece"); },
       key: k => { if (this.entry) { if (/^(Arrow|Enter| |-|\+|Escape)/.test(k)) { this.leave(); return true; } return false; } const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k]; if (d) { const q = this.toward(...d); if (q) this.see(q, "piece", 700); return true; } if (k === "-" || k === "Escape") { this.back(); return true; } if (k === "+" || k === "=" || k === "Enter") { this.closer(); return true; } } });
   },
   /* The way in. You begin too close to see what it is, and there is one thing to do: a large button says it, the
@@ -173,7 +185,9 @@ const wall = {
     if (k === "piece") return centre(p.x, p.y, m.size / (2 * p.r));
     if (k === "family" || k === "pros") { const [a, b, c, d] = this.bounds(this.group(piece[p.id].f, k === "pros")); const z = Math.min((m.wide ? W() - 500 : W() - 20) / (b - a), (m.wide ? H() - 110 : H() - 270) / (d - c), m.size / (1.2 * p.r)); return centre((a + b) / 2, (c + d) / 2, z); }
     if (k === "wall") { const z = Math.min((W() - 8) / h.w, (H() - 134) / h.h); return { x: h.w / 2, y: h.h / 2 + 4 / z, z }; }
-    const e = piece[p.id].e || [0, 0]; return { x: p.x + e[0] * p.r, y: p.y + e[1] * p.r, z: (k === "dots" ? 8.5 : 3.9) * 454 / (2 * p.r) };
+    /* never nearer the piece's own stand than this: on a screen over 1150 high the piece stood as large as its material
+       did, so the first step back went past "Still too close" and left the face cut off, its label on it */
+    const e = piece[p.id].e || [0, 0], stuff = Math.max(3.9 * 454, m.size * 1.7); return { x: p.x + e[0] * p.r, y: p.y + e[1] * p.r, z: (k === "dots" ? Math.max(8.5 * 454, stuff * 1.8) : stuff) / (2 * p.r) };
   },
   near() { const m = room(), a = this.cam, far = this.place(this.hang().p[0], "wall").z * 2.2 > a.z, X = a.x + (far ? 0 : (m.x - W() / 2) / a.z), Y = a.y + (far ? 0 : (m.y - H() / 2) / a.z); let b = null, s = 1e9; for (const p of this.hang().p) { const d = Math.hypot(p.x - X, p.y - Y) - p.r; if (d < s) { s = d; b = p; } } return b; },
   toward(x, y) { const o = this.at(this.focus), l = Math.hypot(x, y); let b = null, s = 1e9; for (const p of this.hang().p) { if (p === o) continue; const dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy), c = (dx * x + dy * y) / (d * l); if (c < .45) continue; const v = d / (c * c); if (v < s) { s = v; b = p; } } return b; },
@@ -183,12 +197,17 @@ const wall = {
      the way to its label it stays. No click, and the rest of the wall holds still */
   drop() { this.up = null; this.mouse = null; pick.off(); this.touch(); },
   lent(x, y) { const u = this.up; return u && u.d && Math.hypot(u.d.X - x, u.d.Y - y) < u.d.R ? u.id : null; },
+  /* where the mouse is by the label: on it, and how far from its button */
+  aims(x, y) { const go = card.hidden ? null : card.querySelector(".go"); if (!go) return { far: 1e9, on: false }; const o = this.c.getBoundingClientRect(), X = x + o.left, Y = y + o.top, b = go.getBoundingClientRect(), c = card.getBoundingClientRect(); return { far: Math.hypot(X - clamp(X, b.left, b.right), Y - clamp(Y, b.top, b.bottom)), on: X > c.left && X < c.right && Y > c.top && Y < c.bottom }; },
+  /* Is the visitor on the way to the label's button? Getting nearer it, a moment ago at the latest; or resting on the
+     label with no face beneath. Before, the first bare wall the mouse crossed took the label away, button and all */
+  going(x, y, t, bare) { const u = this.up, a = this.aims(x, y); if (u.far === undefined) { u.far = a.far; u.left = t; u.aim = t - 60; } else if (a.far < u.far - 1) { u.far = a.far; u.aim = t; } u.rests = bare && a.on; return u.rests || t - u.aim < 140 && t - u.left < 2500; },
   lift(t, dt) {
     const a = this.cam, z = a.z, far = this.kind === "wall" || this.kind === "family"; if (this.fly_ || this.entry || !far && this.kind !== "piece") { this.up = null; pick.off(); return null; }
     const [x, y] = this.mouse || [-1e4, -1e4], over = this.mouse && this.hang().p.find(p => Math.hypot((p.x - a.x) * z + W() / 2 - x, (p.y - a.y) * z + H() / 2 - y) < p.r * z), ring = p => pick.on(p.id, (p.x - a.x) * z + W() / 2, (p.y - a.y) * z + H() / 2, p.r * z, undefined, far || p.id !== this.focus);
     if (!far) { this.up = null; this.c.style.cursor = over ? "pointer" : ""; over ? ring(over) : pick.off(); return null; }
-    if (this.mouse) { const on = this.lent(x, y) || (over && over.id[0] !== "+" ? over.id : null);
-      if (on && !(this.up && this.up.id === on)) this.up = { id: on, s: t, k: 0 }; else if (!on && this.up) this.up.off = true; else if (on) this.up.off = false; }
+    if (this.mouse) { const on = this.lent(x, y) || (over && over.id[0] !== "+" ? over.id : null), u = this.up;
+      if (u && u.id === on) { u.off = false; u.far = undefined; } else if (u && !u.off && u.k > .5 && this.going(x, y, t, !on)) { if (!u.rests) this.touch(); } else if (on) this.up = { id: on, s: t, k: 0 }; else if (u) u.off = true; }
     if (!this.up || this.up.off) { this.c.style.cursor = over ? "pointer" : ""; over ? ring(over) : pick.off(); }
     const u = this.up; if (!u) return null;
     const s = (t - u.s) / 1000, want = u.off ? 0 : calm.matches ? +(s > 2) : s < .4 ? .1 * s / .4 : s < 1.5 ? .1 : 1; u.k = calm.matches ? want : mix(u.k, want, 1 - Math.exp(-dt * (want === 1 ? 5 : 8))); if (u.off && u.k < .01) { this.up = null; this.touch(); return null; }
@@ -211,7 +230,7 @@ const wall = {
     this.bBack = el("button", { type: "button", className: "main", textContent: "Step back", onclick: () => this.back() });
     this.bNear = el("button", { type: "button", textContent: "Closer", onclick: () => this.closer() });
     bar.append(this.bBack, this.bNear, motion());
-    const first = DATA.new[0]; if (arg) this.entry = false;
+    const first = DATA.new[0]; if (arg) { this.entry = false; this.fly_ = null; }      // a flight under way ended where it was going, whatever the address now said
     if (arg === "all") { this.focus = this.focus || first; this.cam = this.place(this.at(this.focus), this.stood = "wall"); this.stepped = true; }
     else if (arg && arg.family) { const q = this.group(arg.family, arg.pro); this.focus = q.reduce((a, b) => b.r > a.r ? b : a).id; this.cam = this.place(this.at(this.focus), this.stood = arg.pro ? "pros" : "family"); this.stepped = true; }
     else if (arg && this.at(arg)) { this.focus = arg; this.cam = this.place(this.at(arg), this.stood = "piece"); this.stepped = true; if (near) { this.stepped = false; this.entry = true; address("#face-" + arg); this.see(this.at(arg), "dots", 2200); } }
@@ -242,9 +261,10 @@ const wall = {
     const zs = this.place(f, "stuff").z, k = !this.fly_ && (this.stood === "family" || this.stood === "pros") ? "family" : a.z > zs * 1.5 ? "dots" : a.z > zp * 1.5 ? "stuff" : a.z > zp * .62 ? "piece" : a.z > zw * 1.22 ? "family" : "wall", x = piece[f.id], g = family[x.f];
     for (const s of this.rings) { const v = !this.fly_ && !this.entry && k === "wall" && vis.find(v => v.p.id === s.id_); s.hidden = !v; if (v) { s.style.left = v.X / d + "px"; s.style.top = v.Y / d + v.R / d * .26 + "px"; } }
     this.kind = k; if (this.entry && !this.fly_ && k !== "dots" && k !== "stuff") this.entry = false; this.cued(k); this.bNear.hidden = this.entry; this.bBack.hidden = this.entry || k === "wall";
+    card.classList.toggle("thru", !!(lent && lent.k > .5));      // this label lies on other faces: only its button takes the mouse
     if (lent && lent.k > .5) { const p = piece[lent.id], q = family[p.f]; label(p.id, q ? `${q.n}, ${isNew(q) ? "new in " : ""}${q.when}` : ""); }
     else if (k === "piece") label(f.id, g ? `${g.n}, ${isNew(g) ? "new in " : ""}${g.when}` : ""); else if (k === "family" && g) this.stood === "pros" && g.pro ? label(null, "", { n: `${g.n} Pro`, d: `The same faces with your readings on them, ${g.pro} each, bought once through Garmin’s store` }) : label(null, "", { n: g.n, d: g.sub, meta: isNew(g) ? "New in " + g.when : "" }); else if (k === "wall" && !this.fly_) label(null, "", null); else label(null, "", null);
-    if (!this.fly_ && this.stepped) address(k === "piece" && x.f !== "next" ? "#face-" + f.id : k === "family" && g ? `#family-${g.id}${this.stood === "pros" ? "-pro" : ""}` : k === "wall" ? "#wall" : location.hash || "#wall");
+    if (!this.fly_ && this.stepped) address(k === "piece" && x.f !== "next" ? "#face-" + f.id : k === "family" && g ? `#family-${g.id}${this.stood === "pros" ? "-pro" : ""}` : k === "wall" ? "#wall" : said);      // at the dots and the material the address stays as it was: "#wall" written there was a wall nobody had seen, one Back away
   }
 };
 
@@ -269,11 +289,11 @@ const clock = {
         if (this.turning) { const m = minute(x, y); let d = m - this.last; if (d > 30) d -= 60; if (d < -30) d += 60; this.last = m; this.held = true; this.at = (this.at + d + 60) % 60; return this.set(Math.round(this.at) % 60); }
         this.run += dx; while (Math.abs(this.run) > 52) { this.set(this.min - Math.sign(this.run)); this.run -= 52 * Math.sign(this.run); } },
       up: () => { const was = this.held; this.held = this.turning = false; this.c.style.cursor = "grab"; if (this.L) this.at = this.min; if (was) { card.setAttribute("aria-live", "polite"); shown = undefined; this.words(); } }, tap: (x, y) => { if (round(x, y) < this.L.rc && this.min < this.hung.length) this.closer(); },
-      zoom: k => { this.spin = (this.spin || 0) + Math.log(k); if (Math.abs(this.spin) > .3) { this.set(this.min + (this.spin < 0 ? 1 : -1)); this.spin = 0; } },
-      key: k => { if (k === "ArrowRight") this.set(this.min + 1); else if (k === "ArrowLeft") this.set(this.min - 1); else if (k === "ArrowDown" || k === "ArrowUp") this.other(k === "ArrowDown" ? 1 : -1); else if (k === "Enter" || k === "+") this.closer(); else return false; return true; } });
+      zoom: k => { this.spin = (this.spin || 0) + Math.log(k); if (Math.abs(this.spin) > .3) { this.end(); this.set(this.min + (this.spin < 0 ? 1 : -1)); this.spin = 0; } },
+      key: k => { if (/^Arrow/.test(k)) this.end(); if (k === "ArrowRight") this.set(this.min + 1); else if (k === "ArrowLeft") this.set(this.min - 1); else if (k === "ArrowDown" || k === "ArrowUp") this.other(k === "ArrowDown" ? 1 : -1); else if (k === "Enter" || k === "+") this.closer(); else return false; return true; } });
   },
   piece(m) { return this.hung[m] || (m === this.hung.length ? HOOKS["+soon"] : HOOKS["+ideas"]); },
-  other(k) { const n = this.fam.length, i = this.fam.findIndex(f => this.min >= f.a && this.min <= f.b); this.set(this.fam[i < 0 ? (k > 0 ? 0 : n - 1) : (i + k + n) % n].a); },
+  other(k) { this.end(); const n = this.fam.length, i = this.fam.findIndex(f => this.min >= f.a && this.min <= f.b); this.set(this.fam[i < 0 ? (k > 0 ? 0 : n - 1) : (i + k + n) % n].a); },
   /* The wall never jumps: its paint follows the finger between one piece and the next, and one material melts into
      another as you pass from family to family. Only the materials in sight are held */
   lay(t) {
@@ -293,7 +313,7 @@ const clock = {
     const g = this.g; g.fillStyle = `rgb(${this.tint.map(v => Math.round(v * 255))})`; g.fillRect(0, 0, W(), H()); g.save(); g.globalCompositeOperation = "hard-light";
 for (const t in this.on) { const c = this.lay(t); if (!c) continue; const k = sheetOf(t) / c.n, o = this.L0, z = sheetOf(t) / 2; g.save(); g.globalAlpha = PAPER * this.on[t]; g.translate(o.x - z, o.y - z); g.scale(k, k); g.fillStyle = c.p; g.fillRect((z - o.x) / k, (z - o.y) / k, W() / k, H() / k); g.restore(); } g.restore();
   },
-  closer() { if (this.min < this.hung.length && wallWorks) nearer(this, this.piece(this.min).id); },
+  closer() { this.end(); if (this.min < this.hung.length && wallWorks) nearer(this, this.piece(this.min).id); },
   set(m, itself) {
     m = (m + 60) % 60; if (!itself) { this.follow = false; this.demo = this.showing = null; this.told = true; tip.hidden = true; }
     if (m !== this.min) { let d = (m - this.min + 60) % 60; this.dir = d <= 30 ? 1 : -1; const t = performance.now(), was = this.soft ? clamp((t - this.since) / this.span, 0, 1) : 1; this.soft = !itself || !!this.demo;
@@ -303,21 +323,29 @@ for (const t in this.on) { const c = this.lay(t); if (!c) continue; const k = sh
     this.words();
   },
   /* the label holds still while the hand shows the ring: what "Get it" gets must not change under a finger */
-  end() { if (!this.demo) return; this.demo = this.showing = null; this.words(); },
+  /* cut short, the hand's showing ends at the minute it began at: the one the label has named all along */
+  end() { const d = this.demo; if (!d) return; this.demo = this.showing = null; if (this.min !== d.m) this.set(d.m, true); this.at = this.min; this.words(); },
   words() { if (this.demo) return; card.setAttribute("aria-live", this.held ? "off" : "polite"); const p = this.piece(this.min); const f = family[p.f]; label(p.id, `${f ? f.n + ". " : ""}Hangs at :${pad(this.min)}, every hour`); this.bNow.hidden = this.follow; this.bNear.hidden = this.min >= this.hung.length || !wallWorks; },
   show(arg) {
     this.bNow = el("button", { type: "button", textContent: "Now", aria: "Back to this minute", onclick: () => { this.follow = true; this.set(new Date().getMinutes(), true); } });
     this.bNear = el("button", { type: "button", className: "main", textContent: "Closer", onclick: () => this.closer() });
-    bar.append(el("button", { type: "button", textContent: "‹", aria: "A minute earlier", onclick: () => this.set(this.min - 1) }), this.bNear, el("button", { type: "button", textContent: "›", aria: "A minute later", onclick: () => this.set(this.min + 1) }), this.bNow, broad() ? el("button", { type: "button", textContent: "Next family", onclick: () => this.other(1) }) : "", motion());
+    bar.append(el("button", { type: "button", textContent: "‹", aria: "A minute earlier", onclick: () => { this.end(); this.set(this.min - 1); } }), this.bNear, el("button", { type: "button", textContent: "›", aria: "A minute later", onclick: () => { this.end(); this.set(this.min + 1); } }), this.bNow, broad() ? el("button", { type: "button", textContent: "Next family", onclick: () => this.other(1) }) : "", motion());
     oclock.hidden = false; this.follow = true; this.min = this.prev = this.at = new Date().getMinutes(); 
-    const m = this.hung.findIndex(p => p.id === arg || p.f === arg); if (m >= 0) { this.min = this.prev = this.at = m; this.follow = false; }
-    this.state = null; this.since = 0; this.words(); address("#clock"); this.demo = this.told || hint.seen("clock") || paused || calm.matches ? null : { s: performance.now() + 700, m: this.min, f: this.follow };
+    /* the piece itself; a Pro the sixty minutes had no room for comes as the face it is the Pro of; or a family's
+       first. A piece is looked for by its name before a family is: "garden" is a face and its family, and the face
+       brought here from the wall was hung as the family's first, Terrarium */
+    const at = i => this.hung.findIndex(p => p.id === i), fam = arg && arg.family, id = fam ? null : arg;
+    const m = fam ? this.hung.findIndex(p => p.f === fam) : !id ? -1 : at(id) >= 0 ? at(id) : at(id.replace(/-pro$/, "")) >= 0 ? at(id.replace(/-pro$/, "")) : this.hung.findIndex(p => p.f === (piece[id] || {}).f);
+    if (m >= 0) { this.min = this.prev = this.at = m; this.follow = false; }
+    this.state = null; this.since = 0; this.words(); address("#clock"); this.demo = this.told || this.shown_ || hint.seen("clock") || hint.seen("hand") || paused || calm.matches ? null : { s: performance.now() + 700, m: this.min, f: this.follow };
+    if (this.demo) { this.shown_ = true; try { sessionStorage.setItem("did-hand", "1"); } catch (e) {} }      // the hand shows it once, not at every return
   },
   touch() {},
-  rest() { this.c.width = this.c.height = 1; this.sheets = {}; this.demo = null; },
+  rest() { this.end(); this.c.width = this.c.height = 1; this.sheets = {}; },
   frame(t) {
     const resized = fit(this.c), dt = clamp((t - (this.was || t)) / 1000, 0, .1), n = new Date(), m = n.getMinutes(), d = dpr(); this.was = t; if (resized) this.sheets = {}; if (this.follow && !paused && !this.demo && m !== this.min) this.set(m, true);
     /* the first time, a hand shows it: round a few minutes and back */
+    if (this.demo && paused) this.end();      // Pause stops everything, the hand that shows the ring too
     if (this.demo) { const k = (t - this.demo.s) / 5200; if (k > 0 && k < 1) { this.at = (this.demo.m + 9.4 * Math.sin(clamp((k - .12) / .76, 0, 1) * Math.PI) ** 2) % 60; this.showing = true; this.set(Math.round(this.at) % 60, true); } else if (k >= 1) { this.end(); this.at = this.min; } } else this.showing = null;
     const wants = this.held || this.over || this.showing; if (!wants && !this.demo) this.at = this.min;
     this.open = calm.matches ? +!!wants : clamp(this.open + (wants ? .11 : -.05), 0, 1);
@@ -330,7 +358,7 @@ for (const t in this.on) { const c = this.lay(t); if (!c) continue; const k = sh
     this.L = drawClock(g, { W: W(), H: H(), x: q.x, y, R }, { min: this.min, prev: this.prev, k: this.soft ? k : 1 - Math.pow(1 - k, 2), dir: this.dir, sec: n.getSeconds() + (calm.matches ? 0 : n.getMilliseconds() / 1000), now: m, open: ease(this.open), at: this.at, soft: this.soft, beat: calls ? (t / 1700) % 1 || .001 : 0, hand: this.showing ? mouse ? "mouse" : "touch" : "" },
       { n: this.hung.length, grip: q.wide ? 44 : 37, wall: () => this.wall(), fam: this.fam, names: q.wide, cell: i => { const j = FACES.indexOf(this.hung[i]); return [j % 8 * 256, (j >> 3) * 256]; }, sheet: pic("gallery/all.webp"), pic: i => live(this.hung[i].id) || pic("faces/" + this.hung[i].id + ".webp") });
     if (this.over && !this.held) { const m = Math.round(this.at) % 60, s = this.L.spot(m); m === this.min ? pick.off() : pick.on(this.piece(m).id, s[0], s[1], Math.max(s[2], 9)); } else if (this.mid) pick.on(id, this.L.cx, this.L.cy, this.L.rc, undefined, false); else pick.off();
-    const h = n.getHours(); oclock.firstChild.textContent = `${h % 12 || 12}:${pad(this.min)}`; oclock.lastChild.textContent = `All ${FACES.length}, one a minute`;
+    const h = n.getHours(); oclock.firstChild.textContent = `${h % 12 || 12}:${pad(this.min)}`; oclock.lastChild.textContent = this.hung.length < FACES.length ? `${this.hung.length} of ${FACES.length}, one a minute` : `All ${FACES.length}, one a minute`;      // past sixty the Pros of the oldest families have no minute: "All" would not be so
     if (!hint.seen("clock") && !this.told) { hint.say("clock", mouse ? "Hold and drag round the ring" : "Drag round the ring"); const half = tip.textContent.length * 4.6 + 22, c = Math.cos(this.L.ka), s = Math.sin(this.L.ka), r = 26 + Math.min(Math.abs(c) * half + Math.abs(s) * 24, half) + 8 + 16 * this.open; hint.at(clamp(this.L.kx - c * r, half + 6, W() - half - 6), this.L.ky - s * r); }
   }
 };
@@ -365,11 +393,15 @@ const building = {
       hover: (x, y) => { this.mouse = x < -999 ? null : [x, y]; this.look_ = true; },
       /* outside, a drag walks you round it; once you have gone in closer it slides you along */
       drag: (dx, dy) => { if (!this.at || this.piece) return; this.mouse = null; pick.off(); this.look_ = true; const a = this.at, u = a.v / H(), P = this.M;
-        if (this.room) { const r = P.rooms[this.room], e = Math.min(r.w / 2, a.v * W() / H() / 2 - .15); this.fly_ = null; a.x = clamp(a.x - dx * u, r.x + e, r.x + r.w - e); return this.touch(); }
+        if (this.room) { if (this.fly_) return; const r = P.rooms[this.room], e = Math.min(r.w / 2, a.v * W() / H() / 2 - .15); a.x = clamp(a.x - dx * u, r.x + e, r.x + r.w - e); return this.touch(); }
         this.free(); const k = clamp((this.outside().v / a.v - 1.15) / .7, 0, 1); a.yaw = clamp(a.yaw - dx * mix(.0046, 0, k), -1.05, 1.05); a.tilt = clamp(a.tilt + dy * mix(.0036, 0, k), .3, 1.3); this.slide(-dx * u * k, -dy * u * k / Math.sin(a.tilt)); this.touch(); },
       up: (dx, dy, dragged) => { if (dragged && this.piece && Math.abs(dx) > 40) this.step(dx < 0 ? 1 : -1); },
-      zoom: (k, x, y) => { if (!this.at || this.fly_ && performance.now() - this.fly_.s < 700) return; if (this.piece) { if (k < .97) this.back(); return; } hint.done("building"); this.fly_ = null; const a = this.at, o = this.room ? this.inside(this.room) : this.outside();
-        if (this.room && k < 1 && a.v > o.v * .97) return this.back(); const v = clamp(a.v / k, this.room ? 2.4 : 3.6, o.v * (this.room ? 1 : 1.5)), g = 1 - v / a.v, u = a.v / H(); a.v = v; this.slide((x - W() / 2) * u * g, (y - H() / 2) * u * g / Math.sin(a.tilt));
+      zoom: (k, x, y) => { if (!this.at || this.fly_ && performance.now() - this.fly_.s < 700) return; if (this.piece) { this.out = Math.min(0, (this.out || 0) + Math.log(k)); if (this.out < -.25) { this.out = 0; this.back(); } return; } /* counted up: two fingers closing say it a little at a time */ hint.done("building"); this.fly_ = null; const a = this.at, o = this.room ? this.inside(this.room) : this.outside();
+        if (this.room && k < 1 && a.v > o.v * .97) return this.back(); const v = clamp(a.v / k, this.room ? 2.4 : 3.6, o.v * (this.room ? 1 : 1.5)), g = 1 - v / a.v, u = a.v / H(); a.v = v;
+        /* in a room you face its wall, so the place under the mouse is along it and up it. Taken for a place on the
+           floor, as it is outside, five turns of the wheel at a face put the view through the wall */
+        if (this.room) { const r = this.M.rooms[this.room]; a.x = clamp(a.x + (x - W() / 2) * u * g, r.x, r.x + r.w); a.y = clamp(a.y - (y - H() / 2) * u * g * Math.cos(a.tilt), Math.min(WALL * .25, o.y), Math.max(WALL * .75, o.y)); }
+        else this.slide((x - W() / 2) * u * g, (y - H() / 2) * u * g / Math.sin(a.tilt));
         if (k < 1) { const out = clamp((v / o.v - .55) / .45, 0, 1) * .3; for (const q of ["x", "y", "z"]) a[q] = mix(a[q], o[q], out); } this.touch(); },
       tap: (x, y) => this.tap(x, y),
       key: k => { const n = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[k]; if (k === "Escape" || k === "-") { this.back(); return true; } if (this.piece && n && n[0]) { this.step(n[0]); return true; } if (this.piece && (k === "Enter" || k === "+")) { this.closer(); return true; } if (this.room && !this.piece && (n && n[0] || k === "Enter" || k === "+")) { const q = FACES.filter(f => f.f === this.room); this.look(q[k === "ArrowLeft" ? q.length - 1 : 0].id); return true; } if (n && !this.piece && this.at) { const o = this.at; this.fly({ ...o, yaw: clamp(o.yaw + n[0] * .22, -1.05, 1.05), tilt: clamp(o.tilt + n[1] * .1, .3, 1.3) }, 300); return true; } return false; } });
@@ -395,7 +427,7 @@ const building = {
   before(id) { const d = this.M.discs.find(d => d.id === id), p = new window.THREE.Vector3(), m = room(), t = d.tilt; d.g.getWorldPosition(p); const v = 2 * d.r * H() / m.size, y = (m.y - H() / 2) * v / H(); return { x: p.x - (m.x - W() / 2) * v / H(), y: p.y + y * Math.cos(t), z: p.z - y * Math.sin(t), yaw: 0, tilt: t, v, near: .9 }; },
   fly(to, ms = 1300) { this.fly_ = { a: { ...this.at, near: 0 }, b: to, s: performance.now(), ms: calm.matches ? 0 : ms }; this.touch(); },
   enter(id) { this.room = id; this.piece = null; this.only(id); this.sharp(id); this.fly(this.inside(id)); this.tags(); this.controls(); },
-  look(id) { this.piece = id; const f = piece[id].f; if (this.room !== f) { this.room = f; this.only(f); this.sharp(f); } this.only(f); this.fly(this.before(id), 1000); this.tags(); this.controls(); },
+  look(id) { this.piece = id; this.out = 0; const f = piece[id].f; if (this.room !== f) { this.room = f; this.only(f); this.sharp(f); } this.only(f); this.fly(this.before(id), 1000); this.tags(); this.controls(); },
   step(k) { const q = FACES.filter(f => f.f === this.room).map(f => f.id); this.look(q[(q.indexOf(this.piece) + k + q.length) % q.length]); },
   back() { if (this.piece) { this.piece = null; this.only(this.room); this.fly(this.inside(this.room), 900); } else if (this.room) { this.room = null; this.only(null); this.fly(this.outside()); } else this.fly(this.outside(), 700); this.tags(); this.controls(); },
   closer() { if (this.piece && wallWorks) nearer(this, this.piece); },
@@ -423,22 +455,23 @@ const building = {
   controls() {
     bar.replaceChildren(); title(""); tip.hidden = true; if (this.broken) { bar.append(el("button", { type: "button", className: "main", textContent: "Try again", onclick: () => go(this, this.want) })); return label(null, "", { n: "The building didn’t open.", d: "The other views have every piece" }); } if (!this.M) return label(null, "", null);
     const back = () => el("button", { type: "button", className: "main", textContent: "Step back", onclick: () => this.back() });
-    if (this.piece) { const f = piece[this.piece]; label(f.id, `${family[f.f].n}, ${isNew(family[f.f]) ? "new in " : ""}${family[f.f].when}`); bar.append(back(), el("button", { type: "button", textContent: "‹", aria: "The piece before", onclick: () => this.step(-1) }), el("button", { type: "button", textContent: "›", aria: "The next piece", onclick: () => this.step(1) }), el("button", { type: "button", textContent: "Closer", onclick: () => this.closer(), hidden: !wallWorks }), motion()); }
+    if (this.piece) { const f = piece[this.piece], alone = FACES.filter(p => p.f === f.f).length < 2; label(f.id, `${family[f.f].n}, ${isNew(family[f.f]) ? "new in " : ""}${family[f.f].when}`); bar.append(back(), el("button", { type: "button", textContent: "‹", aria: "The piece before", onclick: () => this.step(-1), hidden: alone }), el("button", { type: "button", textContent: "›", aria: "The next piece", onclick: () => this.step(1), hidden: alone }), el("button", { type: "button", textContent: "Closer", onclick: () => this.closer(), hidden: !wallWorks }), motion()); }
     else if (this.room) { const f = family[this.room]; label(null, "", { n: f.n, d: f.sub }); bar.append(back(), el("button", { type: "button", textContent: "Closer", onclick: () => this.look(FACES.find(p => p.f === this.room).id) })); }
     else { label(null, "", null); title(`${NUM[DATA.families.length] || DATA.families.length} families, a room each`); if (!hint.seen("building")) { hint.say("building", mouse ? "Drag to walk round it, scroll to go in" : "Drag to walk round it, pinch to go in"); hint.at(broad() ? Math.max(W() / 2, 655) : W() / 2, H() - (broad() ? 44 : 92)); } const o = el("span", { textContent: say(this.h) }), i = el("input", { type: "range", id: "hour", min: 5, max: 23.9, step: .05, value: this.h, aria: "Time of day", oninput: () => { this.h = +i.value; o.textContent = say(this.h); this.sun(); } }); bar.append(el("label", { className: "slide" }, i, o), motion(), el("button", { type: "button", textContent: "Now", aria: "The light as it is now", onclick: () => { this.h = hour(); i.value = this.h; o.textContent = say(this.h); this.sun(); } })); }
   },
   touch() { this.dirty = true; },
-  rest() { if (!this.M) return; this.fly_ = null; this.w = 0; this.R.setPixelRatio(1); this.R.setSize(1, 1, false); this.M.dry(); this.dull(); },
+  rest() { if (!this.M) return; this.fly_ = null; this.left = [this.w, this.hh]; this.w = 0; this.R.setPixelRatio(1); this.R.setSize(1, 1, false); this.M.dry(); this.dull(); },
   show(arg) {
     address("#building"); this.want = arg; if (!this.M) return this.controls(); this.want = null;
-    if (arg && piece[arg] && this.M.discs.some(d => d.id === arg)) { const f = piece[arg].f; this.fly_ = null; this.w = 0; this.room = f; this.piece = arg; this.only(f); this.sharp(f); this.at = this.before(arg); }
-    else if (arg && family[arg]) { this.at = this.outside(); this.enter(arg); }
+    if (typeof arg === "string" && piece[arg] && this.M.discs.some(d => d.id === arg)) { const f = piece[arg].f; this.fly_ = null; this.w = 0; this.out = 0; this.room = f; this.piece = arg; this.only(f); this.sharp(f); this.at = this.before(arg); }
+    else if (arg && family[arg.family]) { this.at = this.outside(); this.enter(arg.family); }
+    else if (this.room) this.sharp(this.room);      // come back to as it was left: put away, its full pictures were given up
     this.tags(); this.controls(); this.touch();
   },
   frame(t) {
     if (!this.M) return; const T = window.THREE, d = dpr(2.6);
     if (this.w !== W() || this.hh !== H() || this.dp !== d) {
-      const first = !this.w; this.w = W(); this.hh = H(); this.dp = d; this.R.setPixelRatio(d); this.R.setSize(this.w, this.hh, false);
+      const first = !this.w && !(this.left && (this.left[0] !== W() || this.left[1] !== H())); this.left = null; this.w = W(); this.hh = H(); /* put away and brought back at another size is a new size too */ this.dp = d; this.R.setPixelRatio(d); this.R.setSize(this.w, this.hh, false);
       if (!first) { if (this.P.key !== this.rows().key) { const r = this.room, p = this.piece; this.build(); p ? this.look(p) : r ? this.enter(r) : this.controls(); } else { this.fly_ = null; this.at = this.piece ? this.before(this.piece) : this.room ? this.inside(this.room) : this.outside(); } } this.touch();
     }
     if (this.fly_) { const { a, b, s, ms } = this.fly_, k = ms ? clamp((t - s) / ms, 0, 1) : 1, e = ease(k), at = {}; for (const q of ["x", "y", "z", "yaw", "tilt"]) at[q] = mix(a[q], b[q], e); at.v = Math.exp(mix(Math.log(a.v), Math.log(b.v), e)); at.near = k === 1 ? b.near : 0; this.at = at; this.touch(); if (k === 1) this.fly_ = null; }
@@ -449,7 +482,7 @@ const building = {
     if (!paused && !this.room) { this.clock_ = (this.clock_ || 0) + Math.min(.05, (t - (this.last || t)) / 1000); if (!(t - this.stepped < 30)) { this.stepped = t; this.M.walk(this.clock_); this.strolled = true; } } this.last = t;
     const same = !this.dirty; if (same && !this.strolled) { if (this.look_) { this.look_ = false; this.point(); } return; } this.dirty = this.look_ = this.strolled = false; const M = this.M; if (!this.room) head.hidden = this.at.v < this.outside().v * .8; aim(this.cam, this.at, this.w, this.hh); this.point();
     if (this.shadow) { this.R.shadowMap.needsUpdate = true; this.shadow = false; this.R.render(M.S, this.cam); } if (!same) M.reflect(this.R, this.cam, this.at, this.w * d, this.hh * d); this.R.render(M.S, this.cam);
-    const put = {}; for (const { id } of this.P.rooms) { if (!this.tag[id]) continue; const r = this.M.rooms[id], p = new T.Vector3(r.x + .12, .04, r.z + .62).project(this.cam), b = this.tag[id]; x = (p.x + 1) / 2 * this.w, w = b.wide || (b.wide = b.offsetWidth || b.textContent.length * 7 + 14), l = Math.max(x, put[r.z] || 0); put[r.z] = l + w + 5; b.style.left = l + "px"; b.style.top = (1 - p.y) / 2 * this.hh + "px"; }      // on the floor at the foot of its wall (over it, a name hid the first face), and beside its neighbour, never on it
+    const put = {}; for (const { id } of this.P.rooms) { if (!this.tag[id]) continue; const r = this.M.rooms[id], p = new T.Vector3(r.x + .12, .04, r.z + .62).project(this.cam), b = this.tag[id], x = (p.x + 1) / 2 * this.w, w = b.wide || (b.wide = b.offsetWidth || b.textContent.length * 7 + 14), l = Math.max(x, put[r.z] || 0); put[r.z] = l + w + 5; b.style.left = l + "px"; b.style.top = (1 - p.y) / 2 * this.hh + "px"; }      // on the floor at the foot of its wall (over it, a name hid the first face), and beside its neighbour, never on it
   }
 };
 
@@ -463,7 +496,7 @@ function nearer(place, id) { place.told = turned = true; go(wall, id, true); wal
 const came = place => wall.from && wall.from[0] === place ? wall.from[1] : undefined;
 function go(place, arg, near) {
   wall.from = null;
-  if (now && now.c) { now.c.hidden = true; if (now !== place) now.rest(); } film([]); pick.off(); shown = undefined; label(null); cue.hidden = true; roomTags.replaceChildren(); bar.replaceChildren(); oclock.hidden = tip.hidden = head.hidden = true; now = place;
+  if (now && now.c) { now.c.hidden = true; if (now !== place) now.rest(); } film([]); pick.off(); shown = undefined; label(null); card.classList.remove("thru"); cue.hidden = true; roomTags.replaceChildren(); bar.replaceChildren(); oclock.hidden = tip.hidden = head.hidden = true; now = place;
   root.classList.toggle("gal", !!place);
   for (const [a, p] of [["to-wall", wall], ["to-building", building], ["to-clock", clock], ["to-catalogue", null]]) if (p === place) $(a).setAttribute("aria-current", "page"); else $(a).removeAttribute("aria-current");
   if (!place) { dispatchEvent(new Event("resize")); return; }      // the list's bar can be measured only now
@@ -472,7 +505,7 @@ function go(place, arg, near) {
   catch (e) { console.error(e); if (place === wall) { wallWorks = false; $("to-wall").hidden = $("to-building").hidden = true; const h = location.hash; h && h !== "#wall" ? go(null) : go(clock); } else go(null); }
 }
 function fromAddress() {
-  said = null;
+  said = null; under = [];
   let h = location.hash.slice(1), m; try { h = decodeURIComponent(h); } catch (e) {}
   if (h === "clock") go(clock, came(clock));
   else if (h === "building") wallWorks ? go(building, came(building)) : go(clock);
@@ -484,13 +517,13 @@ function fromAddress() {
   else { go(null); const e = $(h); if (e) e.scrollIntoView(); else scrollTo(0, 0); }
 }
 /* what you were looking at comes with you: the same piece, at the same size, on the same wall */
-const held = () => now === wall ? (wall.kind === "piece" && !wall.entry && wall.focus[0] !== "+" ? wall.focus : wall.kind === "family" && piece[wall.focus].f !== "next" ? piece[wall.focus].f : null) : now === clock ? (clock.min < clock.hung.length ? clock.piece(clock.min).id : null) : now === building ? building.piece || building.room : null;
+const held = () => now === wall ? (wall.kind === "piece" && !wall.entry && wall.focus[0] !== "+" ? wall.focus : wall.kind === "family" && piece[wall.focus].f !== "next" ? { family: piece[wall.focus].f } : null) : now === clock ? (clock.end(), clock.min < clock.hung.length ? clock.piece(clock.min).id : null) : now === building ? building.piece || (building.room ? { family: building.room } : null) : null;
 for (const [i, p] of [["to-building", building], ["to-clock", clock]]) $(i).addEventListener("click", e => { if (p === building && !wallWorks) return; e.preventDefault(); if (now !== p) { turned = !!now; go(p, held()); } else if (p === building) while (building.M && (building.piece || building.room)) building.back(); });
-$("to-wall").addEventListener("click", e => { e.preventDefault(); if (now === wall && wall.entry) return; const h = held(); turned = !!now && now !== wall; now !== wall && h && piece[h] ? go(wall, h, true) : go(wall); });
+$("to-wall").addEventListener("click", e => { e.preventDefault(); if (now === wall && wall.entry) return; const h = held(); turned = !!now && now !== wall; now !== wall && typeof h === "string" && piece[h] ? go(wall, h, true) : go(wall); });
 if ($("to-gallery")) $("to-gallery").hidden = false;
 /* the list's own bar and menu go to places in the list, not to the walls of the same name */
 $("catalogue").addEventListener("click", e => { const a = !e.metaKey && !e.ctrlKey && e.target.closest('a[href^="#family-"], a[href^="#face-"]'), to = a && $(a.getAttribute("href").slice(1)); if (to) { e.preventDefault(); to.scrollIntoView(); } });
-addEventListener("hashchange", fromAddress);
+addEventListener("hashchange", () => { const ours = performance.now() - quiet < 1500; quiet = 0; if (ours && location.hash === said) return; fromAddress(); });
 addEventListener("resize", () => now && now.touch());
 document.addEventListener("visibilitychange", () => { if (document.hidden) film([]); else now && now.touch(); });
 /* The buttons are made again as the view changes. The one that had the keyboard's focus has it still, or the picture

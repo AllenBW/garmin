@@ -50,9 +50,12 @@ class WallScene{
  clamp(){const gl=this.gl;for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE)}
  video(v){const gl=this.gl;let t=v._gl===gl&&v._tex;if(!t){v._gl=gl;t=v._tex=gl.createTexture();(v.free=v.free||[]).push(()=>gl.deleteTexture(t));gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);this.clamp()}
   gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v);return t}
- trim(most=16){const k=Object.keys(this.tex).filter(u=>this.tex[u].ok&&!u.includes('all.webp'));if(k.length>most){k.sort((a,b)=>this.tex[a].at-this.tex[b].at);for(const u of k.slice(0,k.length-most+2)){this.gl.deleteTexture(this.tex[u].t);delete this.tex[u]}}}
+ /* since: what this drawing used is kept, however many. With more than sixteen large pieces in sight (a whole wall on a
+    dense screen, most families' addresses) the oldest thrown out were ones just drawn: made again the next frame, five
+    of them, for ever, paused or not */
+ trim(most=16,since=1/0){const k=Object.keys(this.tex).filter(u=>this.tex[u].ok&&!u.includes('all.webp')&&this.tex[u].at<=since);const all=Object.keys(this.tex).filter(u=>this.tex[u].ok&&!u.includes('all.webp')).length;if(all>most){k.sort((a,b)=>this.tex[a].at-this.tex[b].at);for(const u of k.slice(0,Math.max(0,all-most+2))){this.gl.deleteTexture(this.tex[u].t);delete this.tex[u]}}}
  /* cam: x, y the middle of the view on the wall; z device pixels to one unit of wall */
- draw(cam,W,H,hang,videos={}){const gl=this.gl;this.tick=this.tick||0;gl.viewport(0,0,W,H);
+ draw(cam,W,H,hang,videos={}){const gl=this.gl;this.tick=this.tick||0;const t0=this.tick;gl.viewport(0,0,W,H);
   let P=this.bg;gl.useProgram(P.p);gl.uniform4f(P.u('box'),W/2,H/2,W/2,H/2);gl.uniform2f(P.u('res'),W,H);gl.uniform2f(P.u('cam'),cam.x,cam.y);gl.uniform1f(P.u('z'),cam.z);gl.uniform3fv(P.u('paint'),this.paint);
   const pp=this.paper&&this.paper.k>.004?this.get('walls/'+this.paper.t+'.webp'):null;if(pp&&pp.ok){gl.bindTexture(gl.TEXTURE_2D,pp.t);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.REPEAT);gl.uniform1i(P.u('t'),0);gl.uniform2f(P.u('at'),this.paper.x,this.paper.y);gl.uniform1f(P.u('tile'),this.paper.tile)}gl.uniform1f(P.u('paper'),pp&&pp.ok?this.paper.k:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   P=this.sh;gl.useProgram(P.p);gl.uniform2f(P.u('res'),W,H);gl.uniform3fv(P.u('paint'),this.shelfPaint);
@@ -68,6 +71,6 @@ class WallScene{
    if(!t.ok)continue;gl.bindTexture(gl.TEXTURE_2D,t.t);const d=R*2/454;
    gl.uniform4f(P.u('box'),X,Y,R*1.7,R*1.7);gl.uniform4f(P.u('cell'),...cell);gl.uniform1f(P.u('dot_'),d);gl.uniform1f(P.u('px'),R);gl.uniform1f(P.u('shelf'),p.shelf?1:0);
    gl.uniform2f(P.u('org'),227-X/d,227+(H-Y)/d);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
-  this.trim();return vis}
+  this.trim(16,t0);return vis}
 }
 if(typeof module!=='undefined')module.exports={WallScene};
