@@ -11,15 +11,23 @@ html.gal #gallery { display: block; position: fixed; inset: 0; background: #f3f4
 #stage:has(canvas:focus-visible)::after { content: ""; position: absolute; inset: 0; z-index: 1; border: 3px solid #0a5cff; box-shadow: inset 0 0 0 3px #fff; pointer-events: none; }
 #places { position: absolute; top: 10px; left: 0; right: 0; z-index: 3; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
 html.gal #places { position: fixed; }
-#places a { flex-direction: column; line-height: 1.15; min-height: 48px; border-radius: 24px; } #places small { font-size: 11.5px; font-weight: 500; opacity: .8; }
-#places a, #controls button, #label .go { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px;
+/* one bar, as solid as the views are loud, with a small picture of each view on its way in: as four small pills they
+   were "a little bit of an afterthought" (the owner, 2026-12-28). The views measure it (ways(), gallery.js) */
+#places .bar4 { display: flex; gap: 4px; padding: 6px; background: #fff; border-radius: 24px; pointer-events: auto; box-shadow: 0 2px 3px rgba(0,0,0,.22), 0 10px 34px rgba(0,0,0,.28); }
+#places a { display: flex; align-items: center; gap: 11px; min-height: 60px; padding: 0 18px 0 8px; border-radius: 18px; color: #141414; text-decoration: none; white-space: nowrap; font-size: 19px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#places svg { flex: none; width: 46px; height: 46px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(0,0,0,.18); }
+#places small { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 500; letter-spacing: 0; color: #55565a; }
+#places a[hidden] { display: none; }
+@media (hover: hover) { #places a:not([aria-current]):hover { background: #eceae4; } }
+#places a[aria-current] { background: #141414; color: #fff; } #places a[aria-current] small { color: #dcdcdc; }
+#controls button, #label .go { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px;
   font: inherit; font-size: 15px; font-weight: 600; color: #141414; background: #fff; text-decoration: none; white-space: nowrap; cursor: pointer; pointer-events: auto;
   box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 4px 14px rgba(0,0,0,.12); -webkit-tap-highlight-color: transparent; }
-#places a[aria-current], #controls .main, #label .go { background: #141414; color: #fff; }
-/* where you are, and the way back, keep an edge on a dark wall */
-#places a[aria-current], #controls .main { box-shadow: 0 0 0 2px #fff, 0 4px 14px rgba(0,0,0,.12); }
+#controls .main, #label .go { background: #141414; color: #fff; }
+/* the way back keeps an edge on a dark wall */
+#controls .main { box-shadow: 0 0 0 2px #fff, 0 4px 14px rgba(0,0,0,.12); }
 #places a:focus-visible, #controls button:focus-visible, #label .go:focus-visible { outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px #0a5cff; border-radius: 22px; }
-#places a:focus-visible { border-radius: 24px; }
+#places a:focus-visible { border-radius: 18px; z-index: 1; }
 /* the way in: one thing to do, said large */
 #cue { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; width: min(340px, calc(100% - 40px)); padding: 24px 22px 12px; text-align: center; background: #fff; border-radius: 4px; box-shadow: 0 2px 3px rgba(0,0,0,.25), 0 18px 60px rgba(0,0,0,.45); }
 #cue h2 { margin: 0 0 6px; font-size: 27px; line-height: 1.12; letter-spacing: -.01em; }
@@ -37,8 +45,6 @@ html.gal #places { position: fixed; }
 #rooms button { position: absolute; transform: translate(4px, -62%); min-height: 24px; padding: 0 10px; font: inherit; font-size: 13px; font-weight: 600; color: #141414; background: #fff; border: 0; border-radius: 16px; white-space: nowrap; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.25), 0 3px 10px rgba(0,0,0,.15); }
 #controls .slide { pointer-events: auto; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; background: #fff; border-radius: 22px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 4px 14px rgba(0,0,0,.12); }
 #controls input { width: min(210px, 42vw); height: 44px; margin: 0; accent-color: #141414; }
-@media (max-width: 480px) { #places { gap: 4px; } #places a { padding: 0 10px; font-size: 14px; } #places small { font-size: 11px; } }
-@media (max-width: 374px) { #places a { padding: 0 7px; } }
 #rooms button.on { background: #c92f16; color: #fff; }
 /* the piece the mouse is on */
 #pick { position: absolute; left: 0; top: 0; z-index: 1; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 3px #fff, 0 0 0 7px #c92f16, 0 6px 30px 6px rgba(0,0,0,.45); }
@@ -49,9 +55,9 @@ html.gal #places { position: fixed; }
 /* what to do, beside where to do it */
 #tip { position: absolute; z-index: 2; transform: translate(-50%, -50%); padding: 11px 18px; font-size: 16px; font-weight: 700; color: #fff; background: #c92f16; border-radius: 24px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 4px rgba(0,0,0,.3), 0 8px 26px rgba(0,0,0,.4); }
 /* what this view shows */
-#title { position: absolute; z-index: 1; top: 74px; left: 12px; right: 12px; margin: 0; text-align: center; font-size: 25px; line-height: 1.1; letter-spacing: -.01em; pointer-events: none; } #title.dark { color: #fff; }
+#title { position: absolute; z-index: 1; top: calc(var(--ways, 90px) + 16px); left: 12px; right: 12px; margin: 0; text-align: center; font-size: 25px; line-height: 1.1; letter-spacing: -.01em; pointer-events: none; } #title.dark { color: #fff; }
 #oclock small { display: inline-block; margin-left: 8px; font-size: 15px; font-weight: 600; letter-spacing: 0; }
-#oclock { position: fixed; top: 66px; left: 0; right: 0; text-align: center; font-size: 22px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
+#oclock { position: fixed; top: calc(var(--ways, 90px) + 10px); left: 0; right: 0; text-align: center; font-size: 22px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
 #foot { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
 #label { pointer-events: auto; display: flex; align-items: center; gap: 14px; justify-content: space-between; width: min(430px, 100%); padding: 12px 14px 12px 16px; background: #fff; border-radius: 3px;
   box-shadow: 0 1px 1px rgba(0,0,0,.2), 0 8px 24px rgba(0,0,0,.18); }
@@ -63,6 +69,12 @@ html.gal #places { position: fixed; }
 #label .go { flex: none; box-shadow: none; flex-direction: column; line-height: 1.15; min-height: 48px; border-radius: 24px; } #label .go small { font-size: 11.5px; font-weight: 500; color: #dcdcdc; }      /* a colour, not an opacity: axe reads a paler layer as standing on the wall */
 #controls { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 #controls button { padding: 0 14px; }
+/* upright, a phone: the picture above its name, the four of them the width of the screen */
+@media (max-width: 720px) {
+  #places { top: 8px; left: 8px; right: 8px; } #places .bar4 { flex: 1; max-width: 520px; gap: 2px; padding: 4px; border-radius: 20px; }
+  #places a { flex: 1 1 auto; flex-direction: column; justify-content: center; gap: 5px; min-height: 76px; padding: 5px 2px; font-size: 15px; text-align: center; border-radius: 16px; } #places svg { width: 32px; height: 32px; } #places small { margin-top: 1px; font-size: 11.5px; }
+}
+@media (max-width: 374px) { #places a { font-size: 13.5px; } #places small { font-size: 10.5px; } }
 @media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 559px) {
   #foot { left: 22px; right: auto; bottom: 22px; align-items: flex-start; width: 416px; } #controls { justify-content: flex-start; }
   #places { justify-content: flex-start; left: 22px; top: 18px; } #label { padding: 20px; } #label h2 { font-size: 27px; } #label p { font-size: 16px; margin-top: 6px; }
@@ -70,15 +82,17 @@ html.gal #places { position: fixed; }
   #oclock { position: static; text-align: left; font-size: 64px; letter-spacing: -.02em; }
 }
 
+/* a small laptop or a tablet: room beside the ways to look for the view's own title */
+@media (min-width: 721px) and (max-width: 1219px) { #places a { gap: 8px; min-height: 52px; padding: 0 12px 0 6px; font-size: 16.5px; } #places svg { width: 36px; height: 36px; } #places small { font-size: 12.5px; } #title { font-size: 25px; } }
 /* a phone on its side: the same places, smaller */
 @media (orientation: landscape) and (max-height: 559px) {
-  #foot { left: 12px; bottom: 10px; width: min(416px, 42vw); gap: 7px; } #places { left: 12px; top: 8px; } #label { padding: 9px 12px; gap: 8px; } #label h2 { font-size: 18px; } #label p { font-size: 13px; line-height: 1.25; margin-top: 2px; }
+  #foot { left: 12px; bottom: 10px; width: min(416px, 42vw); gap: 7px; } #places { left: 12px; right: auto; top: 6px; } #places .bar4 { flex: none; padding: 3px; gap: 1px; border-radius: 18px; } #places svg { display: none; } #places a { flex: none; flex-direction: column; justify-content: center; gap: 0; min-height: 40px; padding: 0 10px; font-size: 14.5px; border-radius: 15px; } #places small { margin: 0; font-size: 11px; } #label { padding: 9px 12px; gap: 8px; } #label h2 { font-size: 18px; } #label p { font-size: 13px; line-height: 1.25; margin-top: 2px; }
   #title { top: 18px; right: 14px; font-size: 21px; } #oclock { font-size: 34px; } #oclock small { font-size: 14px; margin-top: 3px; } #controls button { padding: 0 11px; }
 }
 @media (max-width: 480px) { #rooms button { font-size: 11.5px; padding: 0 6px; min-height: 21px; transform: translate(0, -62%); } } @media (max-width: 374px) { #rooms button { font-size: 10.5px; padding: 0 5px; } }
 /* the page enlarged until little of it fits (400% on a laptop): nothing is cut off, it scrolls inside itself */
 #cue { max-height: calc(100% - 16px); overflow: auto; }
 @media (orientation: landscape) and (max-height: 559px) and (max-width: 600px) {
-  #places { flex-wrap: wrap; } #cue { z-index: 4; } #label { flex-wrap: wrap; }
+  #places .bar4 { flex-wrap: wrap; } #cue { z-index: 4; } #label { flex-wrap: wrap; }
   #foot { right: 12px; width: auto; max-height: calc(100% - 70px); overflow: auto; pointer-events: auto; }
 }

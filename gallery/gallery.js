@@ -27,10 +27,15 @@ const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
 /* where a piece goes on this screen: between the places above and its label below or, on a wide screen, beside */
 const broad = () => W() > H() && (W() >= 900 || H() < 560);      // room beside the piece for its label: a computer, or a phone on its side
 function room() {
-  const w = W(), h = H();
-  if (broad()) { const left = Math.min(460, w * .48); return { wide: true, x: left + (w - left) / 2, y: h < 560 ? h / 2 : 66 + (h - 90) / 2, size: Math.max(150, Math.min(h < 560 ? h - 24 : h - 104, w - left - 40)) }; }
-  const free = h - 62 - 194; return { wide: false, x: w / 2, y: 62 + free / 2, size: Math.max(150, Math.min(w * .93, free)) };
+  const w = W(), h = H(), top = ways() + (broad() ? 11 : 8);
+  if (broad()) { const left = Math.min(460, w * .48), free = h - top - 31; return { wide: true, x: left + (w - left) / 2, y: h < 560 ? h / 2 : top + free / 2, size: Math.max(150, Math.min(h < 560 ? h - 24 : free, w - left - 40)) }; }
+  const free = h - top - 194; return { wide: false, x: w / 2, y: top + free / 2, size: Math.max(150, Math.min(w * .93, free)) };
 }
+/* where the ways to look end, measured once for each size of screen: nothing hangs under them. The styles have it as
+   --ways. A phone on its side has them beside its piece, not above it, and its views keep places of their own */
+let measured = "", ends = 0;
+function ways() { const k = W() + "x" + H(); if (k !== measured && W()) { measured = k; const n = $("places"); ends = n.offsetTop + n.offsetHeight; root.style.setProperty("--ways", ends + "px"); } return ends; }
+const wallTop = () => broad() && H() < 560 ? 63 : ways() + 6;
 
 /* the wall behind a piece: its family's paint and material. A sheet of it is this many
    pixels, and it lies the same on the wall and on the clock, so going from one to the other the piece and its wall
@@ -178,7 +183,7 @@ const wall = {
     this.arrived = performance.now(); if (had) cue.querySelector(".big").focus({ preventScroll: true });
   },
   /* the hang for this screen's shape */
-  hang() { const a = clamp((W() - 8) / (H() - 134), .5, 2.6), key = a.toFixed(2); if (this.key !== key) { this.key = key; this.H = hangWall([...FACES.filter(f => !f.shelf), ...DATA.shelf.map(i => piece[i]), ...Object.values(HOOKS)], [...DATA.families.map(f => f.id), "next"], a); } return this.H; },
+  hang() { const a = clamp((W() - 8) / (H() - wallTop() - 71), .5, 2.6), key = a.toFixed(2); if (this.key !== key) { this.key = key; this.H = hangWall([...FACES.filter(f => !f.shelf), ...DATA.shelf.map(i => piece[i]), ...Object.values(HOOKS)], [...DATA.families.map(f => f.id), "next"], a); } return this.H; },
   at(id) { return this.hang().p.find(p => p.id === id); },
   bounds(q) { return [Math.min(...q.map(p => p.x - p.r)), Math.max(...q.map(p => p.x + p.r)), Math.min(...q.map(p => p.y - p.r)), Math.max(...q.map(p => p.y + p.r))]; },
   group(id, pro) { const q = this.hang().p.filter(p => piece[p.id].f === id && (!pro || piece[p.id].p)); return q.length ? q : this.hang().p; },
@@ -186,8 +191,8 @@ const wall = {
   place(p, k) {
     const m = room(), h = this.hang(), centre = (x, y, z) => ({ x: x - (m.x - W() / 2) / z, y: y - (m.y - H() / 2) / z, z });
     if (k === "piece") return centre(p.x, p.y, m.size / (2 * p.r));
-    if (k === "family" || k === "pros") { const [a, b, c, d] = this.bounds(this.group(piece[p.id].f, k === "pros")); const z = Math.min((m.wide ? W() - 500 : W() - 20) / (b - a), (m.wide ? H() - 110 : H() - 270) / (d - c), m.size / (1.2 * p.r)); return centre((a + b) / 2, (c + d) / 2, z); }
-    if (k === "wall") { const z = Math.min((W() - 8) / h.w, (H() - 134) / h.h); return { x: h.w / 2, y: h.h / 2 + 4 / z, z }; }
+    if (k === "family" || k === "pros") { const [a, b, c, d] = this.bounds(this.group(piece[p.id].f, k === "pros")); const z = Math.min((m.wide ? W() - 500 : W() - 20) / (b - a), (m.wide ? H() < 560 ? H() - 110 : H() - ways() - 48 : H() - ways() - 216) / (d - c), m.size / (1.2 * p.r)); return centre((a + b) / 2, (c + d) / 2, z); }
+    if (k === "wall") { const z = Math.min((W() - 8) / h.w, (H() - wallTop() - 71) / h.h); return { x: h.w / 2, y: h.h / 2 + (71 - wallTop()) / 2 / z, z }; }
     /* never nearer the piece's own stand than this: on a screen over 1150 high the piece stood as large as its material
        did, so the first step back went past "Still too close" and left the face cut off, its label on it */
     const e = piece[p.id].e || [0, 0], stuff = Math.max(3.9 * 454, m.size * 1.7); return { x: p.x + e[0] * p.r, y: p.y + e[1] * p.r, z: (k === "dots" ? Math.max(8.5 * 454, stuff * 1.8) : stuff) / (2 * p.r) };
@@ -215,7 +220,7 @@ const wall = {
     const u = this.up; if (!u) return null;
     const s = (t - u.s) / 1000, want = u.off ? 0 : calm.matches ? +(s > 2) : s < .4 ? .1 * s / .4 : s < 1.5 ? .1 : 1; u.k = calm.matches ? want : mix(u.k, want, 1 - Math.exp(-dt * (want === 1 ? 5 : 8))); if (u.off && u.k < .01) { this.up = null; this.touch(); return null; }
     if (Math.abs(want - u.k) > .002 || s < 2.6) this.touch();
-    const p = this.at(u.id), X = (p.x - a.x) * z + W() / 2, Y = (p.y - a.y) * z + H() / 2, r = p.r * z, big = Math.max(r * 1.25, Math.min(H() * .3, W() * .2, 230)), R = mix(r, big, u.k), top = 74 + R, low = H() - 18 - R, side = broad() && Y + R > H() - 250 ? 452 + R : 14 + R, in_ = clamp(u.k, 0, 1);
+    const p = this.at(u.id), X = (p.x - a.x) * z + W() / 2, Y = (p.y - a.y) * z + H() / 2, r = p.r * z, big = Math.max(r * 1.25, Math.min(H() * .3, W() * .2, 230)), R = mix(r, big, u.k), top = wallTop() + 11 + R, low = H() - 18 - R, side = broad() && Y + R > H() - 250 ? 452 + R : 14 + R, in_ = clamp(u.k, 0, 1);
     u.d = { R, X: mix(X, clamp(X, Math.min(side, W() - 14 - R), W() - 14 - R), in_), Y: mix(Y, clamp(Y, Math.min(top, low), low), in_) };
     if (!u.off) pick.on(u.id, u.d.X, u.d.Y, u.d.R, undefined, u.k < .5);
     return { ...p, x: a.x + (u.d.X - W() / 2) / z, y: a.y + (u.d.Y - H() / 2) / z, r: R / z, shelf: p.shelf && u.k < .5, k: u.k };
@@ -358,7 +363,7 @@ for (const t in this.on) { const c = this.lay(t); if (!c) continue; const k = sh
     const v = live(id), state = [moving ? t : calls ? Math.floor(t / 33) : 0, this.min, k, this.open, this.at, v ? shot(v) : 0, paused, paused ? 0 : calm.matches ? n.getSeconds() : this.follow ? Math.floor(n / 50) : 0, !!pic("gallery/all.webp"), id[0] === "+" || !!pic("faces/" + id + ".webp"), !!this.showing, hint.seen("clock"), !!this.mid].join();
     if (state === this.state && !resized) return; this.state = state;
     const q = room(), g = this.g; g.setTransform(d, 0, 0, d, 0, 0);
-    const y = q.wide ? q.y : q.y + 12, R = (q.wide ? q.size - 44 : Math.min(W() - 46, H() - 62 - 194 - 44)) / 2; this.L0 = { x: q.x, y: q.y };
+    const y = q.wide ? q.y : q.y + 12, R = (q.wide ? q.size - 44 : Math.min(W() - 46, H() - ways() - 8 - 194 - 44)) / 2; this.L0 = { x: q.x, y: q.y };
     this.L = drawClock(g, { W: W(), H: H(), x: q.x, y, R }, { min: this.min, prev: this.prev, k: this.soft ? k : 1 - Math.pow(1 - k, 2), dir: this.dir, sec: n.getSeconds() + (calm.matches ? 0 : n.getMilliseconds() / 1000), now: m, open: ease(this.open), at: this.at, soft: this.soft, beat: calls ? (t / 1700) % 1 || .001 : 0, hand: this.showing ? mouse ? "mouse" : "touch" : "" },
       { n: this.hung.length, grip: q.wide ? 44 : 37, wall: () => this.wall(), fam: this.fam, names: q.wide, cell: i => { const j = FACES.indexOf(this.hung[i]); return [j % 8 * 256, (j >> 3) * 256]; }, sheet: pic("gallery/all.webp"), pic: i => live(this.hung[i].id) || pic("faces/" + this.hung[i].id + ".webp") });
     if (this.over && !this.held) { const m = Math.round(this.at) % 60, s = this.L.spot(m); m === this.min ? pick.off() : pick.on(this.piece(m).id, s[0], s[1], Math.max(s[2], 9)); } else if (this.mid) pick.on(id, this.L.cx, this.L.cy, this.L.rc, undefined, false); else pick.off();
@@ -417,32 +422,34 @@ const building = {
         else this.slide((x - W() / 2) * u * g, (y - H() / 2) * u * g / Math.sin(a.tilt));
         if (k < 1) { const out = clamp((v / o.v - .55) / .45, 0, 1) * .3; for (const q of ["x", "y", "z"]) a[q] = mix(a[q], o[q], out); } this.touch(); },
       tap: (x, y) => this.tap(x, y),
-      key: k => { const n = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[k]; if (k === "Escape" || k === "-") { this.back(); return true; } if (this.piece && n && n[0]) { this.step(n[0]); return true; } if (this.piece && (k === "Enter" || k === "+")) { this.closer(); return true; } if (this.room && !this.piece && (n && n[0] || k === "Enter" || k === "+")) { const q = FACES.filter(f => f.f === this.room); this.look(q[k === "ArrowLeft" ? q.length - 1 : 0].id); return true; } if (n && !this.piece && this.at) { const o = this.at; this.fly({ ...o, yaw: clamp(o.yaw + n[0] * .22, -1.05, 1.05), tilt: clamp(o.tilt + n[1] * .1, .3, 1.3) }, 300); return true; } return false; } });
+      key: k => { const n = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[k]; if (k === "Escape" || k === "-") { this.back(); return true; } if (this.piece && n && n[0]) { this.step(n[0]); return true; } if (this.piece && (k === "Enter" || k === "+")) { this.closer(); return true; } if (this.room && !this.piece && (n && n[0] || k === "Enter" || k === "+")) { const q = FACES.filter(f => f.f === this.room), i = q.findIndex(f => f.id === this.mark), by = n ? n[0] : 0; this.look(q[i < 0 ? by < 0 ? q.length - 1 : 0 : (i + by + q.length) % q.length].id); return true; } if (n && !this.piece && this.at) { const o = this.at; this.fly({ ...o, yaw: clamp(o.yaw + n[0] * .22, -1.05, 1.05), tilt: clamp(o.tilt + n[1] * .1, .3, 1.3) }, 300); return true; } return false; } });
     this.build(); if (now === this) { this.arrive(); this.show(this.want); }
   },
   slide(x, z) { const a = this.at, c = Math.cos(a.yaw), s = Math.sin(a.yaw); a.x = clamp(a.x + x * c + z * s, 0, this.M.w); a.z = clamp(a.z - x * s + z * c, -2, this.M.d + 4); },
   /* the part of the screen that is free: left, top, right, bottom */
-  view() { return broad() ? H() < 560 ? [10, 60, W() - 10, H() - 50] : [26, 78, W() - 26, H() - 74] : [8, 122, W() - 8, H() - 92]; },
+  view() { return broad() ? H() < 560 ? [10, 60, W() - 10, H() - 50] : [26, ways() + 16, W() - 26, H() - 74] : [8, ways() + 68, W() - 8, H() - 92]; },
   /* everything the old rooms held, given back before new ones are made */
   clear() { if (!this.M) return; this.dull(); this.M.S.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m.map) m.map.dispose(); m.dispose(); } }); if (this.M.sun.shadow.map) this.M.sun.shadow.map.dispose(); this.M.dry(); this.R.renderLists.dispose(); },
   /* the full pictures, kept only for the room you are in */
   dull(but) { if (this.M) for (const d of this.M.discs) if (d.sharp && piece[d.id].f !== but) { if (d.film) d.film.dispose(); d.film = null; d.sharp = false; if (!d.still) continue; d.m.geometry.dispose(); d.m.material.dispose(); d.still.dispose(); d.still = null; [d.m.geometry, d.m.material] = d.far; } },
-  build() { this.clear(); this.P = this.rows(); this.M = buildMuseum(window.THREE, this.env, this.P, FACES, DATA.families); this.room = this.piece = null; this.at = this.outside(); this.sun(); this.tags(); },
+  build() { this.clear(); this.P = this.rows(); this.M = buildMuseum(window.THREE, this.env, this.P, FACES, DATA.families); this.room = this.piece = this.mark = null; this.at = this.outside(); this.sun(); this.tags(); },
   rows() { const [a, b, c, d] = this.view(); return planRooms(DATA.families, FACES, c - a, d - b); },
   outside() { const M = this.M; return fitTo(window.THREE, this.cam, [0, M.w, 0, WALL, 0, M.d + (broad() ? 1.3 : 1.7)], this.view(), -.13, LEAN, W(), H()); },
   /* the first time, you come round the corner and it opens up in front of you */
   arrive() { const o = this.outside(); if (!calm.matches && !this.been) { this.at = { ...o, yaw: -1, tilt: .34, v: o.v * 1.55 }; this.fly(o, 2600); } this.been = true; },
   /* one row of rooms, or all of them: what is put away throws no shadow either */
   only(id) { this.M.enter(id); this.shadow = true; this.touch(); },
-  free() { if (this.fly_) this.fly_ = null; if (this.room) { this.room = null; this.only(null); this.tags(); this.controls(); } },
-  /* in a room: its whole wall and its floor; on a narrow screen its first pieces, the next one peeping in, and a drag goes along */
-  inside(id) { const r = this.M.rooms[id], low = H() < 560, w = Math.min(r.w, !broad() ? 3.5 : low ? 6 : 99), first = Math.min(...this.M.discs.filter(d => piece[d.id].f === id && !piece[d.id].p).map(d => d.g.position.x - d.r)), x0 = broad() && !low ? r.x : r.x + clamp(first - .18, 0, r.w - w), f = broad() ? low ? [W() * .44, 26, W() - 12, H() - 12] : [40, 78, W() - 40, H() - 216] : [6, 112, W() - 6, H() - 190]; return fitTo(window.THREE, this.cam, [x0, x0 + w, 0, WALL, r.z, r.z + r.d * .5], f, 0, broad() ? .4 : .5, W(), H()); },
+  free() { if (this.fly_) this.fly_ = null; if (this.room) { this.room = this.mark = null; this.only(null); this.tags(); this.controls(); } },
+  /* in a room: its whole wall and its floor; on a narrow screen its first pieces, the next one peeping in, and a drag goes along.
+     With a piece marked, a narrow screen stands before that one */
+  inside(id) { const r = this.M.rooms[id], low = H() < 560, w = Math.min(r.w, !broad() ? 3.5 : low ? 6 : 99), first = Math.min(...this.M.discs.filter(d => piece[d.id].f === id && !piece[d.id].p).map(d => d.g.position.x - d.r)), kept = this.mark && piece[this.mark].f === id && this.M.discs.find(d => d.id === this.mark), x0 = broad() && !low ? r.x : r.x + clamp(kept ? kept.g.position.x - w / 2 : first - .18, 0, r.w - w), f = broad() ? low ? [W() * .44, 26, W() - 12, H() - 12] : [40, ways() + 16, W() - 40, H() - 216] : [6, ways() + 58, W() - 6, H() - 190]; return fitTo(window.THREE, this.cam, [x0, x0 + w, 0, WALL, r.z, r.z + r.d * .5], f, 0, broad() ? .4 : .5, W(), H()); },
   before(id) { const d = this.M.discs.find(d => d.id === id), p = new window.THREE.Vector3(), m = room(), t = d.tilt; d.g.getWorldPosition(p); const v = 2 * d.r * H() / m.size, y = (m.y - H() / 2) * v / H(); return { x: p.x - (m.x - W() / 2) * v / H(), y: p.y + y * Math.cos(t), z: p.z - y * Math.sin(t), yaw: 0, tilt: t, v, near: .9 }; },
   fly(to, ms = 1300) { this.fly_ = { a: { ...this.at, near: 0 }, b: to, s: performance.now(), ms: calm.matches ? 0 : ms }; this.touch(); },
-  enter(id) { this.room = id; this.piece = null; this.only(id); this.sharp(id); this.fly(this.inside(id)); this.tags(); this.controls(); },
+  /* mark: the piece the visitor came with, or has just stepped back from. The room shows its whole family, and that one keeps its ring */
+  enter(id, mark = null) { this.room = id; this.piece = null; this.mark = mark; this.only(id); this.sharp(id); this.fly(this.inside(id)); this.tags(); this.controls(); },
   look(id) { this.piece = id; this.out = 0; const f = piece[id].f; if (this.room !== f) { this.room = f; this.only(f); this.sharp(f); } this.only(f); this.fly(this.before(id), 1000); this.tags(); this.controls(); },
   step(k) { const q = FACES.filter(f => f.f === this.room).map(f => f.id); this.look(q[(q.indexOf(this.piece) + k + q.length) % q.length]); },
-  back() { if (this.piece) { this.piece = null; this.only(this.room); this.fly(this.inside(this.room), 900); } else if (this.room) { this.room = null; this.only(null); this.fly(this.outside()); } else this.fly(this.outside(), 700); this.tags(); this.controls(); },
+  back() { if (this.piece) { this.mark = this.piece; this.piece = null; this.only(this.room); this.fly(this.inside(this.room), 900); } else if (this.room) { this.room = this.mark = null; this.only(null); this.fly(this.outside()); } else this.fly(this.outside(), 700); this.tags(); this.controls(); },
   closer() { if (this.piece && wallWorks) nearer(this, this.piece); },
   /* the full picture, once you are in the room */
   sharp(f) { const T = window.THREE; this.dull(f); for (const d of this.M.discs) if (piece[d.id].f === f && !d.sharp) { d.sharp = true; pic("faces/" + d.id + ".webp", im => { if (!d.sharp || d.still) return; d.far = [d.m.geometry, d.m.material]; const t = new T.Texture(im); t.needsUpdate = true; t.minFilter = T.LinearFilter; d.still = t; d.m.geometry = new T.CircleGeometry(d.r, 128); d.m.material = new T.MeshBasicMaterial({ map: t }); this.touch(); }); } },
@@ -460,7 +467,7 @@ const building = {
   },
   /* the piece under the mouse has its ring, or its room's name stands out */
   point() {
-    const { id, room } = this.mouse && !this.fly_ ? this.spy(...this.mouse) : {}; this.c.style.cursor = id || room && !this.room ? "pointer" : ""; for (const k in this.tag) this.tag[k].classList.toggle("on", k === (id ? piece[id].f : room));
+    const { id: under, room } = this.mouse && !this.fly_ ? this.spy(...this.mouse) : {}, id = under || (this.room && !this.piece ? this.mark : null); this.c.style.cursor = under || room && !this.room ? "pointer" : ""; for (const k in this.tag) this.tag[k].classList.toggle("on", k === (id ? piece[id].f : room));
     if (!id) return pick.off(); const T = window.THREE, d = this.M.discs.find(d => d.id === id), at = (x, y) => { const p = d.g.localToWorld(new T.Vector3(x, y, .04)).project(this.cam); return [(p.x + 1) / 2 * W(), (1 - p.y) / 2 * H()]; }, c = at(0, 0), a = at(d.r, 0), b = at(0, d.r); pick.on(id, ...c, Math.hypot(a[0] - c[0], a[1] - c[1]), Math.hypot(b[0] - c[0], b[1] - c[1]), id !== this.piece);
   },
   sun() { this.M.light(this.h); head.classList.toggle("dark", this.h < 7.2 || this.h > 18.4); this.shadow = true; this.touch(); },
@@ -469,7 +476,7 @@ const building = {
     bar.replaceChildren(); title(""); tip.hidden = true; if (this.broken) { bar.append(el("button", { type: "button", className: "main", textContent: "Try again", onclick: () => go(this, this.want) })); return label(null, "", { n: "The building didn’t open.", d: "The other views have every piece" }); } if (!this.M) return label(null, "", null);
     const back = () => el("button", { type: "button", className: "main", textContent: "Step back", onclick: () => this.back() });
     if (this.piece) { const f = piece[this.piece], alone = FACES.filter(p => p.f === f.f).length < 2; label(f.id, `${family[f.f].n}, ${isNew(family[f.f]) ? "new in " : ""}${family[f.f].when}`); bar.append(back(), el("button", { type: "button", textContent: "‹", aria: "The piece before", onclick: () => this.step(-1), hidden: alone }), el("button", { type: "button", textContent: "›", aria: "The next piece", onclick: () => this.step(1), hidden: alone }), el("button", { type: "button", textContent: "Closer", onclick: () => this.closer(), hidden: !wallWorks }), motion()); }
-    else if (this.room) { const f = family[this.room]; label(null, "", { n: f.n, d: f.sub }); bar.append(back(), el("button", { type: "button", textContent: "Closer", onclick: () => this.look(FACES.find(p => p.f === this.room).id) })); }
+    else if (this.room) { const f = family[this.room]; label(null, "", { n: f.n, d: f.sub }); bar.append(back(), el("button", { type: "button", textContent: "Closer", onclick: () => this.look(this.mark || FACES.find(p => p.f === this.room).id) })); }
     else { label(null, "", null); title(`${NUM[DATA.families.length] || DATA.families.length} families, a room each`); if (!hint.seen("building")) { hint.say("building", mouse ? "Drag to walk round it, scroll to go in" : "Drag to walk round it, pinch to go in"); hint.at(broad() ? Math.max(W() / 2, 655) : W() / 2, H() - (broad() ? 44 : 92)); } const o = el("span", { textContent: say(this.h) }), i = el("input", { type: "range", id: "hour", min: 5, max: 23.9, step: .05, value: this.h, aria: "Time of day", oninput: () => { this.h = +i.value; o.textContent = say(this.h); this.sun(); } }); bar.append(el("label", { className: "slide" }, i, o), motion(), el("button", { type: "button", textContent: "Now", aria: "The light as it is now", onclick: () => { this.h = hour(); i.value = this.h; o.textContent = say(this.h); this.sun(); } })); }
   },
   touch() { this.dirty = true; },
@@ -477,7 +484,9 @@ const building = {
   show(arg) {
     address("#building"); this.want = arg; if (!this.M) return this.controls(); this.want = null;
     if (typeof arg === "string" && piece[arg] && this.M.discs.some(d => d.id === arg)) { const f = piece[arg].f; this.fly_ = null; this.w = 0; this.out = 0; this.room = f; this.piece = arg; this.only(f); this.sharp(f); this.at = this.before(arg); }
-    else if (arg && family[arg.family]) { this.at = this.outside(); this.enter(arg.family); }
+    /* the family is what the building shows (the owner, 2026-12-28). A piece brought here is where the view begins, as
+       large as it was, and it draws back until the whole family is in sight */
+    else if (arg && family[arg.family]) { const m = this.M.discs.some(d => d.id === arg.mark) ? arg.mark : null; this.fly_ = null; this.out = 0; this.room = arg.family; this.at = m ? this.before(m) : this.outside(); this.enter(arg.family, m); }
     else if (this.room) this.sharp(this.room);      // come back to as it was left: put away, its full pictures were given up
     this.tags(); this.controls(); this.touch();
   },
@@ -485,7 +494,7 @@ const building = {
     if (!this.M) return; const T = window.THREE, d = dpr(2.6);
     if (this.w !== W() || this.hh !== H() || this.dp !== d) {
       const first = !this.w && !(this.left && (this.left[0] !== W() || this.left[1] !== H())); this.left = null; this.w = W(); this.hh = H(); /* put away and brought back at another size is a new size too */ this.dp = d; this.R.setPixelRatio(d); this.R.setSize(this.w, this.hh, false);
-      if (!first) { if (this.P.key !== this.rows().key) { const r = this.room, p = this.piece; this.build(); p ? this.look(p) : r ? this.enter(r) : this.controls(); } else { this.fly_ = null; this.at = this.piece ? this.before(this.piece) : this.room ? this.inside(this.room) : this.outside(); } } this.touch();
+      if (!first) { if (this.P.key !== this.rows().key) { const r = this.room, p = this.piece, m = this.mark; this.build(); p ? this.look(p) : r ? this.enter(r, m) : this.controls(); } else { this.fly_ = null; this.at = this.piece ? this.before(this.piece) : this.room ? this.inside(this.room) : this.outside(); } } this.touch();
     }
     if (this.fly_) { const { a, b, s, ms } = this.fly_, k = ms ? clamp((t - s) / ms, 0, 1) : 1, e = ease(k), at = {}; for (const q of ["x", "y", "z", "yaw", "tilt"]) at[q] = mix(a[q], b[q], e); at.v = Math.exp(mix(Math.log(a.v), Math.log(b.v), e)); at.near = k === 1 ? b.near : 0; this.at = at; this.touch(); if (k === 1) this.fly_ = null; }
     film(this.piece && !this.fly_ ? [this.piece] : []);
@@ -542,8 +551,10 @@ function fromAddress() {
   else { go(null); const e = $(h); if (e) e.scrollIntoView(); else scrollTo(0, 0); }
 }
 /* what you were looking at comes with you: the same piece, at the same size, on the same wall */
-const held = () => now === wall ? (wall.kind === "piece" && !wall.entry && wall.focus[0] !== "+" ? wall.focus : wall.kind === "family" && piece[wall.focus].f !== "next" ? { family: piece[wall.focus].f } : null) : now === clock ? (clock.end(), clock.min < clock.hung.length ? clock.piece(clock.min).id : null) : now === building ? building.piece || (building.room ? { family: building.room } : null) : null;
-for (const [i, p] of [["to-building", building], ["to-clock", clock]]) $(i).addEventListener("click", e => { if (p === building && !wallWorks) return; e.preventDefault(); if (now !== p) { turned = !!now; go(p, held()); } else if (p === building) while (building.M && (building.piece || building.room)) building.back(); });
+const held = () => now === wall ? (wall.kind === "piece" && !wall.entry && wall.focus[0] !== "+" ? wall.focus : wall.kind === "family" && piece[wall.focus].f !== "next" ? { family: piece[wall.focus].f } : null) : now === clock ? (clock.end(), clock.min < clock.hung.length ? clock.piece(clock.min).id : null) : now === building ? building.piece || building.mark || (building.room ? { family: building.room } : null) : null;
+/* to the building a piece comes with its family round it; so does the one you are standing too close to */
+const housed = () => { const h = now === wall && (wall.entry || wall.kind === "stuff" || wall.kind === "dots") ? wall.focus : held(); return typeof h === "string" && family[piece[h].f] ? { family: piece[h].f, mark: h } : typeof h === "string" ? null : h; };
+for (const [i, p] of [["to-building", building], ["to-clock", clock]]) $(i).addEventListener("click", e => { if (p === building && !wallWorks) return; e.preventDefault(); if (now !== p) { turned = !!now; go(p, p === building ? housed() : held()); } else if (p === building) while (building.M && (building.piece || building.room)) building.back(); });
 $("to-wall").addEventListener("click", e => { e.preventDefault(); if (now === wall && wall.entry) return; const h = held(); turned = !!now && now !== wall; now !== wall && typeof h === "string" && piece[h] ? go(wall, h, true) : go(wall); });
 if ($("to-gallery")) $("to-gallery").hidden = false;
 /* the list's own bar and menu go to places in the list, not to the walls of the same name */

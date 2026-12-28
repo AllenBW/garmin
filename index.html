@@ -24,7 +24,7 @@
   // the gallery comes up at once, unless the address is a place in the catalogue
   if (!/^#(families|kind|pro|face|app|soon|ideas|catalogue|soon-.*)$/.test(location.hash) && window.CSS && CSS.supports("inset", "0")) document.documentElement.className = "gal";
 </script>
-<link rel="stylesheet" href="gallery/gallery.css?v=fe677497">
+<link rel="stylesheet" href="gallery/gallery.css?v=edefd44b">
 <style>
   /* the catalogue: ink on the gallery's white wall (it was light on black until the gallery, 2026-12: the
      covers' black squares needed a black page; the pieces are round pictures now) */
@@ -37,7 +37,7 @@
   a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; border-radius: 4px; }
   .chip:focus-visible, .views button:focus-visible, .menu summary:focus-visible { border-radius: 999px; }
   header, section, footer { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
-  header { padding-top: 84px; padding-bottom: 28px; }   /* the ways to look are above it */
+  header { padding-top: 116px; padding-bottom: 28px; }   /* the ways to look are above it */
   h1 { font-size: clamp(34px, 5vw, 48px); line-height: 1; margin: 0 0 10px; letter-spacing: -0.02em; font-weight: 700; }
   .lede { color: var(--dim); font-size: 18px; margin: 0 0 28px; max-width: 42em; }
   .ethos { max-width: 46em; font-size: 16px; margin: 0 0 12px; }
@@ -215,7 +215,7 @@
            color: var(--dim); font-size: 14px; }
   footer p { margin: 0 0 6px; }
   @media (max-width: 600px) {
-    header { padding-top: 76px; padding-bottom: 24px; }
+    header { padding-top: 112px; padding-bottom: 24px; }
     .lede, .ethos { font-size: 16px; }
     .lede { margin-bottom: 16px; }
     section.card { width: calc(100% - 24px); margin: 14px auto; padding: 24px 14px 28px; border-radius: 16px;
@@ -239,7 +239,7 @@
 </style>
 </head>
 <body>
-<nav id="places" aria-label="Ways to look" hidden><a id="to-wall" href="#wall">Too close <small>the newest</small></a><a id="to-building" href="#building">Building <small>the families</small></a><a id="to-clock" href="#clock">Sixty <small>one a minute</small></a><a id="to-catalogue" href="#catalogue">Catalogue <small>the list</small></a></nav>
+<nav id="places" aria-label="Ways to look" hidden><div class="bar4"><a id="to-wall" href="#wall"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M0 0h48v48H0z" fill="#141414"/><circle cx="4" cy="4" r="3.1" fill="#3a3a40"/><circle cx="12" cy="4" r="3.1" fill="#3a3a40"/><circle cx="20" cy="4" r="3.1" fill="#ff8a4c"/><circle cx="28" cy="4" r="3.1" fill="#fff"/><circle cx="36" cy="4" r="3.1" fill="#3a3a40"/><circle cx="44" cy="4" r="3.1" fill="#3a3a40"/><circle cx="4" cy="12" r="3.1" fill="#3a3a40"/><circle cx="12" cy="12" r="3.1" fill="#ffd23f"/><circle cx="20" cy="12" r="3.1" fill="#ff6f91"/><circle cx="28" cy="12" r="3.1" fill="#b58cf0"/><circle cx="36" cy="12" r="3.1" fill="#3a3a40"/><circle cx="44" cy="12" r="3.1" fill="#3a3a40"/><circle cx="4" cy="20" r="3.1" fill="#3a3a40"/><circle cx="12" cy="20" r="3.1" fill="#3a3a40"/><circle cx="20" cy="20" r="3.1" fill="#58e0d0"/><circle cx="28" cy="20" r="3.1" fill="#ffd23f"/><circle cx="36" cy="20" r="3.1" fill="#3a3a40"/><circle cx="44" cy="20" r="3.1" fill="#3a3a40"/><circle cx="4" cy="28" r="3.1" fill="#3a3a40"/><circle cx="12" cy="28" r="3.1" fill="#3a3a40"/><circle cx="20" cy="28" r="3.1" fill="#ff8a4c"/><circle cx="28" cy="28" r="3.1" fill="#fff"/><circle cx="36" cy="28" r="3.1" fill="#3a3a40"/><circle cx="44" cy="28" r="3.1" fill="#3a3a40"/><circle cx="4" cy="36" r="3.1" fill="#3a3a40"/><circle cx="12" cy="36" r="3.1" fill="#3a3a40"/><circle cx="20" cy="36" r="3.1" fill="#ff6f91"/><circle cx="28" cy="36" r="3.1" fill="#b58cf0"/><circle cx="36" cy="36" r="3.1" fill="#3a3a40"/><circle cx="44" cy="36" r="3.1" fill="#3a3a40"/><circle cx="4" cy="44" r="3.1" fill="#3a3a40"/><circle cx="12" cy="44" r="3.1" fill="#3a3a40"/><circle cx="20" cy="44" r="3.1" fill="#58e0d0"/><circle cx="28" cy="44" r="3.1" fill="#ffd23f"/><circle cx="36" cy="44" r="3.1" fill="#3a3a40"/><circle cx="44" cy="44" r="3.1" fill="#3a3a40"/></svg><span>Too close <small>the newest</small></span></a><a id="to-building" href="#building"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M0 0h48v48H0z" fill="#ffc93c"/><path d="M7 15h17v13H7z" fill="#ff9fb6"/><path d="M24 15h17v13H24z" fill="#2f57d6"/><path d="M7 28h17v9H3z" fill="#d2506a"/><path d="M24 28h17l4 9H24z" fill="#a9bdf2"/><circle cx="11.5" cy="21.5" r="3.2" fill="#141414"/><circle cx="19.5" cy="21.5" r="3.2" fill="#141414"/><circle cx="28.5" cy="21.5" r="3.2" fill="#141414"/><circle cx="36.5" cy="21.5" r="3.2" fill="#141414"/></svg><span>Building <small>the families</small></span></a><a id="to-clock" href="#clock"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M0 0h48v48H0z" fill="#cfe6ee"/><circle cx="24.0" cy="7.5" r="2.7" fill="#141414"/><circle cx="32.2" cy="9.7" r="2.7" fill="#141414"/><circle cx="38.3" cy="15.7" r="5.2" fill="#c92f16"/><circle cx="40.5" cy="24.0" r="2.7" fill="#141414"/><circle cx="38.3" cy="32.2" r="2.7" fill="#141414"/><circle cx="32.2" cy="38.3" r="2.7" fill="#141414"/><circle cx="24.0" cy="40.5" r="2.7" fill="#141414"/><circle cx="15.8" cy="38.3" r="2.7" fill="#141414"/><circle cx="9.7" cy="32.3" r="2.7" fill="#141414"/><circle cx="7.5" cy="24.0" r="2.7" fill="#141414"/><circle cx="9.7" cy="15.7" r="2.7" fill="#141414"/><circle cx="15.7" cy="9.7" r="2.7" fill="#141414"/><circle cx="24" cy="24" r="8.5" fill="#141414"/></svg><span>Sixty <small>one a minute</small></span></a><a id="to-catalogue" href="#catalogue"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M0 0h48v48H0z" fill="#2f8f86"/><circle cx="15" cy="15" r="3.5" fill="#fff"/><circle cx="24" cy="15" r="3.5" fill="#fff"/><circle cx="33" cy="15" r="3.5" fill="#fff"/><circle cx="15" cy="24" r="3.5" fill="#fff"/><circle cx="24" cy="24" r="3.5" fill="#fff"/><circle cx="33" cy="24" r="3.5" fill="#fff"/><circle cx="15" cy="33" r="3.5" fill="#fff"/><circle cx="24" cy="33" r="3.5" fill="#fff"/><circle cx="33" cy="33" r="3.5" fill="#fff"/></svg><span>Catalogue <small>the list</small></span></a></div></nav>
 <div id="gallery">
   <main id="stage" aria-label="The gallery" hidden></main>
   <div id="rooms"></div>
@@ -1512,7 +1512,7 @@
     dispatchEvent(new Event("hashchange")); dispatchEvent(new Event("resize"));
   }
 </script>
-<script src="gallery/pack.js?v=1de16e8a" onerror="noGallery()"></script><script src="gallery/wall.js?v=01894810" onerror="noGallery()"></script><script src="gallery/clock.js?v=ec2e3029" onerror="noGallery()"></script><script src="gallery/gallery.js?v=925cd0e4" onerror="noGallery()"></script>
+<script src="gallery/pack.js?v=1de16e8a" onerror="noGallery()"></script><script src="gallery/wall.js?v=01894810" onerror="noGallery()"></script><script src="gallery/clock.js?v=ec2e3029" onerror="noGallery()"></script><script src="gallery/gallery.js?v=4693e086" onerror="noGallery()"></script>
 <script>
   // a script that broke, not only one that did not come. Asked of what the script makes, not of the name: the box with
   // id="gallery" answers to window.gallery too, so "if (!window.gallery)" was never so, and a script that broke left
