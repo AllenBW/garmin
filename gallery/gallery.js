@@ -107,6 +107,7 @@ function label(id, meta, plain) {
   if (meta) words.append(el("p", { className: "meta", textContent: meta }));
   card.append(words);
   if (f.u) { const out = f.u[0] !== "#", get = f.go || (f.p ? "Get it for " + f.p : "Get it free"); card.append(el("a", { className: "go", href: f.u }, get + " ", out ? el("small", { textContent: "Connect IQ store" }) : "")); if (out) card.lastChild.setAttribute("aria-label", `${f.n}: ${get} Connect IQ store`); }
+  if (f.b) card.append(el("div", { className: "beside" }, el("p", { textContent: f.b.say }), el("a", { href: f.b.url, textContent: f.b.go })));      // what it has beside it that isn't on that store, a link of its own
 }
 
 /* Which piece the mouse is on: a ring round it and its name, at once and in every view. A finger has no hover: a tap
