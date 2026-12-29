@@ -4,7 +4,7 @@
 const TAU = Math.PI * 2;
 /* s: { min, prev, k: 0..1 how far the new piece has come in, dir: 1 or -1, soft: the old one fades out before it fades in, as under a drag, and doesn't sweep, sec: 0..60, now: the real minute,
         open: 0..1 how far the ring is open, at: the minute under the finger (a fraction),
-        beat: 0..1 the handle calls, hand: draw a hand that shows what to do ("mouse" or "touch") }
+        beat: 0..1 the handle calls, 0 when it doesn't }
    v: { n: pieces, wall(): paints the whole wall, fam: [{ n: name, a, b: its first and last minute }], names: room for them, cell(m): [x, y] in the sheet of small pictures, sheet, pic(m) } */
 function drawClock(g, box, s, v) {
   const { W, H, x: cx, y: cy, R } = box, up = -TAU / 4;
@@ -79,14 +79,12 @@ function drawClock(g, box, s, v) {
   if (!g.roundRect) g.roundRect = (x, y, w, h, r) => { g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };      // Safari before 16, Firefox before 112
   const pill = (w, h) => { g.beginPath(); g.roundRect(-w, -h, w * 2, h * 2, h); };
   g.save(); g.translate(kx, ky); g.rotate(ka + TAU / 4);
-  if (s.beat) for (const b of [s.beat, (s.beat + .5) % 1]) { g.globalAlpha = .85 * (1 - b); g.strokeStyle = "#c92f16"; g.lineWidth = 5; pill(kw + 34 * b, kh + 34 * b); g.stroke(); }
+  if (s.beat) { const b = s.beat; g.globalAlpha = .5 * (1 - b); g.strokeStyle = "#c92f16"; g.lineWidth = 3; pill(kw + 18 * b, kh + 18 * b); g.stroke(); }
   g.globalAlpha = 1; g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = 14; g.shadowOffsetY = 4; g.fillStyle = "#c92f16"; pill(kw, kh); g.fill(); g.shadowColor = "transparent"; g.strokeStyle = "#fff"; g.lineWidth = 3.5; g.stroke();
   g.lineWidth = 4.5; g.lineJoin = g.lineCap = "round"; const t = kh * .36; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * (kw - t * 2.7), -t); g.lineTo(d * (kw - t * 1.6), 0); g.lineTo(d * (kw - t * 2.7), t); g.stroke(); }
   if (o < .6) { g.globalAlpha = 1 - o / .6; g.fillStyle = "#fff"; for (const d of [-1, 0, 1]) { g.beginPath(); g.roundRect(d * 7 - 1.6, -t * .95, 3.2, t * 1.9, 1.6); g.fill(); } }
   g.restore();
   if (kr > 6) { g.save(); g.beginPath(); g.arc(kx, ky, kr, 0, TAU); g.fillStyle = "#000"; g.fill(); g.save(); g.clip(); if (s.min < v.n && v.sheet) { const c = v.cell(s.min); g.drawImage(v.sheet, c[0], c[1], 256, 256, kx - kr, ky - kr, kr * 2, kr * 2); } g.restore(); g.strokeStyle = "#fff"; g.lineWidth = 3; g.stroke(); g.restore(); }
-  if (s.hand === "touch") { g.fillStyle = "rgba(255,255,255,.5)"; g.strokeStyle = "rgba(0,0,0,.55)"; g.lineWidth = 2; g.beginPath(); g.arc(kx, ky, 24, 0, TAU); g.fill(); g.stroke(); }
-  else if (s.hand) { g.save(); g.translate(kx + 6, ky + 8); g.scale(2, 2); g.beginPath(); for (const [i, p] of [[0, 0], [0, 17], [4, 13.4], [6.9, 19.6], [9.7, 18.3], [6.9, 12.2], [12.2, 12.2]].entries()) i ? g.lineTo(...p) : g.moveTo(...p); g.closePath(); g.fillStyle = "#000"; g.strokeStyle = "#fff"; g.lineWidth = 1.6; g.lineJoin = "round"; g.fill(); g.stroke(); g.restore(); }
   return { cx, cy, R, rc, kx, ky, ka, spot: m => [cx + Math.cos(A[m]) * rr, cy + Math.sin(A[m]) * rr, q[m] * o] };
 }
 if (typeof module !== "undefined") module.exports = { drawClock };

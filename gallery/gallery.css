@@ -34,13 +34,13 @@ html.gal #places { position: fixed; }
 #cue p { margin: 0 0 18px; font-size: 16px; }
 #cue button { font: inherit; font-weight: 700; cursor: pointer; border: 0; -webkit-tap-highlight-color: transparent; }
 #cue .big { position: relative; display: block; width: 100%; min-height: 64px; font-size: 22px; color: #fff; background: #c92f16; border-radius: 32px; }
-#cue .big::after { content: ""; position: absolute; inset: 0; border: 3px solid #c92f16; border-radius: 32px; animation: call 1.8s ease-out infinite; pointer-events: none; }
-@keyframes call { from { transform: scale(1); opacity: .8; } to { transform: scale(1.09, 1.4); opacity: 0; } }
+#cue .once::after { content: ""; position: absolute; inset: 0; border: 2px solid #c92f16; border-radius: 32px; opacity: 0; animation: call 1.3s .5s ease-out 1; pointer-events: none; }
+@keyframes call { from { transform: scale(1); opacity: .5; } to { transform: scale(1.04, 1.2); opacity: 0; } }
 #cue .plain { min-height: 48px; padding: 0 16px; font-size: 16px; font-weight: 600; color: #141414; background: none; text-decoration: underline; text-underline-offset: 3px; }
 #cue button:focus-visible { outline: 3px solid #0a5cff; outline-offset: 3px; }
 #rooms button:focus-visible { outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px #0a5cff; }
-.still #cue .big::after { animation: none; opacity: 0; }
-@media (prefers-reduced-motion: reduce) { #cue .big::after { animation: none; opacity: 0; } }
+.still #cue .once::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { #cue .once::after { animation: none; } }
 #rooms button::after { content: ""; position: absolute; inset: -8px 0; }
 #rooms button { position: absolute; transform: translate(4px, -62%); min-height: 24px; padding: 0 10px; font: inherit; font-size: 13px; font-weight: 600; color: #141414; background: #fff; border: 0; border-radius: 16px; white-space: nowrap; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.25), 0 3px 10px rgba(0,0,0,.15); }
 #controls .slide { pointer-events: auto; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; background: #fff; border-radius: 22px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 4px 14px rgba(0,0,0,.12); }
