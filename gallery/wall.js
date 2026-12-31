@@ -65,7 +65,7 @@ class WallScene{
   /* the sheet of small pictures waits until the piece you stand at is there: on a slow line they share it */
   const sheet='gallery/all.webp',atlas=this.tex[sheet]||vis.every(v=>v.p.id[0]!=='+'&&v.R>95&&this.get('faces/'+v.p.id+'.webp').ok)||vis.some(v=>v.R<=95)?this.get(sheet):{ok:false};
   for(const{p,R,X,Y}of vis){gl.uniform1f(P.u('fade'),this.fade?this.fade(p.id):1);gl.uniform1f(P.u('hook'),p.id[0]==='+'?1:0);if(p.id[0]==='+'){gl.uniform4f(P.u('box'),X,Y,R*1.7,R*1.7);gl.uniform1f(P.u('px'),R);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);continue}
-   const i=this.index[p.id];let t=atlas,cell=[i%8/8+.001,(i>>3)/8+.001,.123,.123];
+   const i=this.index[p.id],A=this.env.across||8;let t=atlas,cell=[i%A/A+.001,Math.floor(i/A)/A+.001,1/A-.002,1/A-.002];
    const v=videos[p.id];if(R>95){const s=this.get('faces/'+p.id+'.webp');if(s.ok){t=s;cell=[0,0,1,1]}}
    if(v&&v.readyState>=2&&!v.dead){t={ok:true,t:this.video(v)};cell=[0,0,1,1]}
    if(!t.ok)continue;gl.bindTexture(gl.TEXTURE_2D,t.t);const d=R*2/454;

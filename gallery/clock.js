@@ -5,7 +5,7 @@ const TAU = Math.PI * 2;
 /* s: { min, prev, k: 0..1 how far the new piece has come in, dir: 1 or -1, soft: the old one fades out before it fades in, as under a drag, and doesn't sweep, sec: 0..60, now: the real minute,
         open: 0..1 how far the ring is open, at: the minute under the finger (a fraction),
         beat: 0..1 the handle calls, 0 when it doesn't }
-   v: { n: pieces, wall(): paints the whole wall, fam: [{ n: name, a, b: its first and last minute }], names: room for them, cell(m): [x, y] in the sheet of small pictures, sheet, pic(m) } */
+   v: { n: pieces, wall(): paints the whole wall, fam: [{ n: name, a, b: its first and last minute }], names: room for them, cell(m): [x, y, side] in the sheet of small pictures, as parts of its width, sheet, pic(m) } */
 function drawClock(g, box, s, v) {
   const { W, H, x: cx, y: cy, R } = box, up = -TAU / 4;
   const rc = (R - 13) * (1 - 0.2 * s.open);
@@ -14,7 +14,7 @@ function drawClock(g, box, s, v) {
       g.save(); g.fillStyle = "#000"; g.beginPath(); g.arc(cx, cy, rc, 0, TAU); g.fill(); g.clip();
       const p = v.pic(m), c = v.cell(m);
       if (p) g.drawImage(p, cx - rc, cy - rc, rc * 2, rc * 2);
-      else if (v.sheet) g.drawImage(v.sheet, c[0], c[1], 256, 256, cx - rc, cy - rc, rc * 2, rc * 2);
+      else if (v.sheet) g.drawImage(v.sheet, c[0] * v.sheet.width, c[1] * v.sheet.width, c[2] * v.sheet.width, c[2] * v.sheet.width, cx - rc, cy - rc, rc * 2, rc * 2);
       g.restore();
     } else {            // an empty hook
       g.save(); g.strokeStyle = "rgba(0,0,0,.3)"; g.lineWidth = 1.5; g.setLineDash([3, 7]); g.beginPath(); g.arc(cx, cy, rc - 1, 0, TAU); g.stroke(); g.restore();
@@ -72,7 +72,7 @@ function drawClock(g, box, s, v) {
       continue;
     }
     g.fillStyle = "#000"; g.beginPath(); g.arc(X, Y, r, 0, TAU); g.fill();
-    if (v.sheet) { const c = v.cell(m); g.save(); g.clip(); g.drawImage(v.sheet, c[0], c[1], 256, 256, X - r, Y - r, r * 2, r * 2); g.restore(); }
+    if (v.sheet) { const c = v.cell(m); g.save(); g.clip(); g.drawImage(v.sheet, c[0] * v.sheet.width, c[1] * v.sheet.width, c[2] * v.sheet.width, c[2] * v.sheet.width, X - r, Y - r, r * 2, r * 2); g.restore(); }
   }
   // the handle, always there: a red grip on the track with an arrow each way; opened, it holds the piece itself
   const ka = A[s.min], kx = cx + Math.cos(ka) * rr, ky = cy + Math.sin(ka) * rr, big = v.grip, kr = q[s.min] * o, kw = Math.max(big, kr + 24 * o + big * .35 * o), kh = big * .56;
@@ -84,7 +84,7 @@ function drawClock(g, box, s, v) {
   g.lineWidth = 4.5; g.lineJoin = g.lineCap = "round"; const t = kh * .36; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * (kw - t * 2.7), -t); g.lineTo(d * (kw - t * 1.6), 0); g.lineTo(d * (kw - t * 2.7), t); g.stroke(); }
   if (o < .6) { g.globalAlpha = 1 - o / .6; g.fillStyle = "#fff"; for (const d of [-1, 0, 1]) { g.beginPath(); g.roundRect(d * 7 - 1.6, -t * .95, 3.2, t * 1.9, 1.6); g.fill(); } }
   g.restore();
-  if (kr > 6) { g.save(); g.beginPath(); g.arc(kx, ky, kr, 0, TAU); g.fillStyle = "#000"; g.fill(); g.save(); g.clip(); if (s.min < v.n && v.sheet) { const c = v.cell(s.min); g.drawImage(v.sheet, c[0], c[1], 256, 256, kx - kr, ky - kr, kr * 2, kr * 2); } g.restore(); g.strokeStyle = "#fff"; g.lineWidth = 3; g.stroke(); g.restore(); }
+  if (kr > 6) { g.save(); g.beginPath(); g.arc(kx, ky, kr, 0, TAU); g.fillStyle = "#000"; g.fill(); g.save(); g.clip(); if (s.min < v.n && v.sheet) { const c = v.cell(s.min); g.drawImage(v.sheet, c[0] * v.sheet.width, c[1] * v.sheet.width, c[2] * v.sheet.width, c[2] * v.sheet.width, kx - kr, ky - kr, kr * 2, kr * 2); } g.restore(); g.strokeStyle = "#fff"; g.lineWidth = 3; g.stroke(); g.restore(); }
   return { cx, cy, R, rc, kx, ky, ka, spot: m => [cx + Math.cos(A[m]) * rr, cy + Math.sin(A[m]) * rr, q[m] * o] };
 }
 if (typeof module !== "undefined") module.exports = { drawClock };

@@ -59,7 +59,7 @@ vec3 v=normalize(cameraPosition-vW);float k=mK*(.62+.38*pow(1.-abs(v.y),1.5));gl
 
   /* the rooms */
   const atlas = env.texture('gallery/all.webp'), glowOf = env.glow();
-  const cell = (g, i) => { const u = i % 8 / 8, v = 1 - ((i >> 3) + 1) / 8, a = g.attributes.uv; for (let k = 0; k < a.count; k++) a.setXY(k, u + .0012 + a.getX(k) * .1226, v + .0012 + a.getY(k) * .1226); return g; };
+  const A = env.across || 8, cell = (g, i) => { const u = i % A / A, v = 1 - (Math.floor(i / A) + 1) / A, a = g.attributes.uv; for (let k = 0; k < a.count; k++) a.setXY(k, u + .0012 + a.getX(k) * (1 / A - .0024), v + .0012 + a.getY(k) * (1 / A - .0024)); return g; };
   const inks = new T.MeshBasicMaterial({ map: atlas });
   const disc = (f, x, y, z, r, par, tilt = 0) => {
     const g = new T.Group(); g.position.set(x, y, z); g.rotation.x = -tilt; par.add(g);

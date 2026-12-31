@@ -6,6 +6,9 @@
 if (window.galleryGone) throw Error("the gallery's scripts did not all come: the list is the page");      // one of the others failed and the page said so (noGallery); begun all the same, this took the page back and left it at the top
 const $ = i => document.getElementById(i), root = document.documentElement;
 const DATA = JSON.parse($("pieces").textContent), FACES = DATA.faces;
+/* the sheet of small pictures (gallery/all.webp) is square, this many across and down: tools/site_film.py adds to it as
+   the pieces come to more than it holds, and the sheet stays the size it is */
+const ACROSS = DATA.across || 8;
 const stage = $("stage"), card = $("label"), bar = $("controls"), oclock = $("oclock"), cue = $("cue");
 const HOOKS = { "+soon": { id: "+soon", f: "next", n: "Coming soon", s: "Soon", d: DATA.soon, u: "#soon", go: "What’s coming", w: "#e9e7e1", r: .42 },
                 "+ideas": { id: "+ideas", f: "next", n: "What should be next?", s: "Ideas", d: "Tap an idea or add yours", u: "#ideas", go: "Ideas", w: "#e9e7e1", r: .42 } };
@@ -168,7 +171,7 @@ const wall = {
     c.addEventListener("webglcontextlost", e => { e.preventDefault(); c.remove(); this.c = null; this.S = null; const s = this.stood || this.kind, f = piece[this.focus].f, to = this.entry ? undefined : s === "wall" ? "all" : (s === "family" || s === "pros") && family[f] ? { family: f, pro: s === "pros" } : this.focus; if (now === this) setTimeout(() => { if (now === this) go(this, to); }, 300); });
     if (!this.rings) { this.rings = Object.keys(HOOKS).map(id => Object.assign(el("span", { className: "ring", textContent: HOOKS[id].s, hidden: true }), { id_: id })); for (const s of this.rings) { s.setAttribute("aria-hidden", "true"); stage.append(s); } }
     this.S = new WallScene(gl, {
-      dirty: () => this.touch(),
+      dirty: () => this.touch(), across: ACROSS,
       load: (u, s, then) => pic(u, im => { const k = document.createElement("canvas"); k.width = k.height = s; k.getContext("2d").drawImage(im, 0, 0, s, s); then(k); }),
       upload: (g, k) => { g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, k); k.width = k.height = 0; } }, FACES.map(f => f.id));
     const wx = x => this.cam.x + (x - W() / 2) / this.cam.z, wy = y => this.cam.y + (y - H() / 2) / this.cam.z;
@@ -384,7 +387,7 @@ for (const t in this.on) { const c = this.lay(t); if (!c) continue; const k = sh
     const q = room(), g = this.g; g.setTransform(d, 0, 0, d, 0, 0);
     const y = q.wide ? q.y : q.y + 12, R = (q.wide ? q.size - 44 : Math.min(W() - 46, H() - ways() - 8 - 194 - 44)) / 2; this.L0 = { x: q.x, y: q.y };
     this.L = drawClock(g, { W: W(), H: H(), x: q.x, y, R }, { min: this.min, prev: this.prev, k: this.soft ? k : quick(k), dir: this.dir, sec: n.getSeconds() + (calm.matches ? 0 : n.getMilliseconds() / 1000), now: m, open: ease(this.open), at: this.at, soft: this.soft, beat },
-      { n: this.hung.length, grip: q.wide ? 44 : 37, wall: () => this.wall(), fam: this.fam, names: q.wide, cell: i => { const j = FACES.indexOf(this.hung[i]); return [j % 8 * 256, (j >> 3) * 256]; }, sheet: bit("gallery/all.webp"), pic: i => live(this.hung[i].id) || bit("faces/" + this.hung[i].id + ".webp") });
+      { n: this.hung.length, grip: q.wide ? 44 : 37, wall: () => this.wall(), fam: this.fam, names: q.wide, cell: i => { const j = FACES.indexOf(this.hung[i]); return [j % ACROSS / ACROSS, Math.floor(j / ACROSS) / ACROSS, 1 / ACROSS]; }, sheet: bit("gallery/all.webp"), pic: i => live(this.hung[i].id) || bit("faces/" + this.hung[i].id + ".webp") });
     if (this.over && !this.held) { const m = Math.round(this.at) % 60, s = this.L.spot(m); m === this.min ? pick.off() : pick.on(this.piece(m).id, s[0], s[1], Math.max(s[2], 9)); } else if (this.mid) pick.on(id, this.L.cx, this.L.cy, this.L.rc, undefined, false); else pick.off();
     const h = n.getHours(); oclock.firstChild.textContent = `${h % 12 || 12}:${pad(this.min)}`; oclock.lastChild.textContent = this.hung.length < FACES.length ? `${this.hung.length} of ${FACES.length}, one a minute` : `All ${FACES.length}, one a minute`;      // past sixty the Pros of the oldest families have no minute: "All" would not be so
     if (!hint.seen("clock") && !this.told) { hint.say("clock", mouse ? "Hold and drag round the ring" : "Drag round the ring"); const half = tip.textContent.length * 4.6 + 22, c = Math.cos(this.L.ka), s = Math.sin(this.L.ka), r = 26 + Math.min(Math.abs(c) * half + Math.abs(s) * 24, half) + 8 + 16 * this.open; hint.at(clamp(this.L.kx - c * r, half + 6, W() - half - 6), this.L.ky - s * r); }
@@ -409,11 +412,11 @@ const building = {
     R.localClippingEnabled = true;
     this.cam = new T.PerspectiveCamera(26, 1, 1, 200); this.ray = new T.Raycaster(); this.h = hour();
     const cv = (w, h, fn) => { const k = document.createElement("canvas"); k.width = w; k.height = h; fn(k.getContext("2d")); return new T.CanvasTexture(k); };
-    this.env = { texture: u => { const t = new T.Texture(); pic(u, im => { t.image = im; t.needsUpdate = true; this.touch(); }); return t; }, canvas: cv,
+    this.env = { across: ACROSS, texture: u => { const t = new T.Texture(); pic(u, im => { t.image = im; t.needsUpdate = true; this.touch(); }); return t; }, canvas: cv,
       paper: u => { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"), t = new T.CanvasTexture(c), flat = () => { g.globalAlpha = 1; g.fillStyle = "#c8c8c8"; g.fillRect(0, 0, 256, 256); }; flat(); pic(u, im => { g.globalCompositeOperation = "hard-light"; g.globalAlpha = .3; g.drawImage(im, 0, 0, 256, 256); t.needsUpdate = true; this.touch(); }); return t; },
       /* the colour each face gives off: its own picture, the brightest and strongest of it counted most */
-      glow: () => { let c = null; const late = [], set = (i, to) => to.setRGB(...c[i]); pic("gallery/all.webp", im => { const k = document.createElement("canvas"); k.width = k.height = 128; const g = k.getContext("2d"); g.drawImage(im, 0, 0, 128, 128); const p = g.getImageData(0, 0, 128, 128).data; c = [];
-        for (let i = 0; i < 64; i++) { const s = [1e-6, 1e-6, 1e-6]; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const o = (((i >> 3) * 16 + y) * 128 + i % 8 * 16 + x) * 4, q = [p[o], p[o + 1], p[o + 2]], hi = Math.max(...q), w = hi * (5 + (hi - Math.min(...q)) ** 2 / 90); for (let n = 0; n < 3; n++) s[n] += q[n] * w; } const hi = Math.max(...s), k = .5 + .5 * Math.min(1, (hi - Math.min(...s)) / hi * 1.6); c.push(s.map(v => k * Math.pow(v / hi, 1.7))); }
+      glow: () => { let c = null; const late = [], set = (i, to) => to.setRGB(...c[i]); pic("gallery/all.webp", im => { const A = ACROSS, N = 16 * A, k = document.createElement("canvas"); k.width = k.height = N; const g = k.getContext("2d"); g.drawImage(im, 0, 0, N, N); const p = g.getImageData(0, 0, N, N).data; c = [];
+        for (let i = 0; i < A * A; i++) { const s = [1e-6, 1e-6, 1e-6]; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const o = ((Math.floor(i / A) * 16 + y) * N + i % A * 16 + x) * 4, q = [p[o], p[o + 1], p[o + 2]], hi = Math.max(...q), w = hi * (5 + (hi - Math.min(...q)) ** 2 / 90); for (let n = 0; n < 3; n++) s[n] += q[n] * w; } const hi = Math.max(...s), k = .5 + .5 * Math.min(1, (hi - Math.min(...s)) / hi * 1.6); c.push(s.map(v => k * Math.pow(v / hi, 1.7))); }
         for (const [i, to] of late) set(i, to); this.touch(); }); return (i, to) => c ? set(i, to) : late.push([i, to]); },
       halo: () => cv(128, 128, g => { const r = g.createRadialGradient(64, 64, 24, 64, 64, 64); r.addColorStop(0, "#fff"); r.addColorStop(.45, "#5a5a5a"); r.addColorStop(1, "#000"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }) };
     hands(this.c, {
